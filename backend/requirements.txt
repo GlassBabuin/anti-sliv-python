@@ -1,0 +1,41 @@
+# Anti-Sliv Backend Dependencies
+# Гибкие версии — совместимо с Python 3.12+
+
+# Web Framework
+fastapi>=0.115.2,<1.0
+uvicorn[standard]>=0.30.0
+starlette>=1.0.1
+python-multipart>=0.0.18
+
+# Validation
+pydantic>=2.9.0
+pydantic-settings>=2.5.0
+
+# AI
+google-genai>=1.0.0
+
+# Database (SQLite async)
+aiosqlite>=0.20.0
+SQLAlchemy>=2.0.32
+alembic>=1.13.2
+
+# Cache
+redis>=5.0.0
+hiredis>=2.3.0
+
+# Proxy & Network
+aiohttp>=3.10.0
+aiohttp-socks>=0.9.0
+python-socks[asyncio]>=2.4.0
+
+# Utils
+loguru>=0.7.0
+pytesseract>=0.3.10
+Pillow>=10.4.0
+bcrypt>=4.2.0
+PyJWT>=2.9.0
+
+# Testing
+pytest>=8.0.0
+pytest-asyncio>=0.24.0
+httpx>=0.27.0

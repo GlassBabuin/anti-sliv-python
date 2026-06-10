@@ -1,12 +1,57 @@
 version: '3.8'
 
 services:
-  anti-sliv:
-    build: .
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
     ports:
-      - "7860:7860"
-    env_file:
-      - .env
+      - "5173:5173"
     volumes:
-      - ./anti_sliv.db:/app/anti_sliv.db
-    restart: unless-stopped
+      - ./frontend:/app
+      - /app/node_modules
+    environment:
+      - VITE_API_URL=http://localhost:8000
+    depends_on:
+      - backend
+    networks:
+      - antisliv-net
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./backend:/app
+      - sqlite-data:/app/data
+    environment:
+      - GEMINI_API_KEYS=${GEMINI_API_KEYS:-}
+      - GEMINI_API_KEY=${GEMINI_API_KEY:-}
+      - APP_ENV=development
+      - APP_SECRET_KEY=${APP_SECRET_KEY:-antisliv-docker-secret-key}
+      - CORS_ORIGINS=http://localhost:5173,http://localhost:3000
+      - DATABASE_URL=sqlite+aiosqlite:///data/antisliv.db
+      - REDIS_URL=redis://redis:6379
+    depends_on:
+      - redis
+    networks:
+      - antisliv-net
+
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis-data:/data
+    networks:
+      - antisliv-net
+
+volumes:
+  sqlite-data:
+  redis-data:
+
+networks:
+  antisliv-net:
+    driver: bridge

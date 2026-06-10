@@ -1,0 +1,54 @@
+/* ========================================
+   ANTI-SLIV — Premium Design System 2026
+   ======================================== */
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Reset */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; -webkit-font-smoothing: antialiased; }
+body { font-family: 'Inter', system-ui, sans-serif; background: var(--bg-base); color: var(--text-primary); line-height: 1.65; }
+input, textarea, select, button { font-family: inherit; }
+
+:root {
+  --bg-base: #0A0A0F;
+  --bg-elevated: #12121A;
+  --bg-floating: #1A1A25;
+  --bg-active: #22222E;
+  --text-primary: #FAFAFA;
+  --text-secondary: #A1A1AA;
+  --text-tertiary: #71717A;
+  --text-inverse: #0A0A0F;
+  --border-default: #1E1E2A;
+  --border-strong: #2A2A3A;
+  --accent: #8B5CF6;
+  --accent-hover: #A78BFA;
+  --accent-active: #7C3AED;
+  --accent-subtle: rgba(139, 92, 246, 0.12);
+  --accent-glow: rgba(139, 92, 246, 0.25);
+  --success: #10B981;
+  --warning: #F59E0B;
+  --error: #EF4444;
+  --info: #3B82F6;
+  --score-perfect: #10B981;
+  --score-good: #14B8A6;
+  --score-warning: #F59E0B;
+  --score-bad: #EF4444;
+  --gradient-hero: linear-gradient(180deg, #0A0A0F 0%, #12121A 40%, #1A1028 100%);
+  --gradient-accent: linear-gradient(135deg, #7C3AED 0%, #8B5CF6 100%);
+  --gradient-subtle: linear-gradient(135deg, rgba(139,92,246,0.05), rgba(16,185,129,0.03));
+  --shadow-glow: 0 0 40px rgba(139, 92, 246, 0.15);
+}
+
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
+::selection { background: var(--accent-subtle); color: var(--text-primary); }
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: var(--bg-base); }
+::-webkit-scrollbar-thumb { background: var(--bg-active); border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: var(--border-strong); }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}
