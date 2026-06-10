@@ -20,7 +20,7 @@ yarn-error.log*
 *.swo
 
 # Environment
-backend/.env
+.env
 !.env.example
 
 # Database
