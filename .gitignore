@@ -1,0 +1,11 @@
+venv/
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.Python
+.env
+anti_sliv.db
+*.log
+.idea/
+.vscode/
