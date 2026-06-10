@@ -18,19 +18,19 @@ const libraryLinks = [
 
 export function Footer() {
   return (
-    <footer className="relative mt-24 border-t border-border-default bg-bg-base/95">
-      <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-accent/40 to-transparent" />
+    <footer className="relative mt-24 border-t border-border-default bg-bg-elevated/40">
+      <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-primary/40 to-transparent" />
       <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
         <div className="grid gap-10 lg:grid-cols-[1.35fr_1fr_1fr]">
           <div className="space-y-5">
             <Link to="/" className="inline-flex items-center gap-3">
-              <div className="flex h-11 w-11 items-center justify-center rounded-2xl border border-white/10 bg-gradient-accent text-text-inverse shadow-[0_18px_40px_rgba(124,58,237,0.22)]">
+              <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-primary text-white shadow-primary">
                 <Shield className="h-5 w-5" />
               </div>
               <div>
-                <p className="text-xs uppercase tracking-[0.16em] text-text-tertiary">Premium exam AI</p>
-                <p className="mt-1 text-base font-semibold tracking-tight text-text-primary">
-                  АНТИ<span className="text-accent">СЛИВ</span>
+                <p className="text-[10px] uppercase tracking-widest text-text-tertiary">AI exam checker</p>
+                <p className="mt-1 text-base font-bold tracking-tight text-text-primary">
+                  АНТИ<span className="text-primary">СЛИВ</span>
                 </p>
               </div>
             </Link>
@@ -42,48 +42,44 @@ export function Footer() {
 
             <div className="flex flex-wrap gap-2">
               <span className="inline-flex items-center gap-2 rounded-full border border-border-default bg-bg-elevated px-3 py-1.5 text-xs font-medium text-text-secondary">
-                <Sparkles className="h-3.5 w-3.5 text-accent" />
+                <Sparkles className="h-3.5 w-3.5 text-primary" />
                 Проверка по критериям
               </span>
               <span className="inline-flex items-center gap-2 rounded-full border border-border-default bg-bg-elevated px-3 py-1.5 text-xs font-medium text-text-secondary">
-                <BookOpen className="h-3.5 w-3.5 text-accent" />
+                <BookOpen className="h-3.5 w-3.5 text-primary" />
                 Учебный режим
               </span>
             </div>
           </div>
 
           <div>
-            <h4 className="mb-4 text-xs font-semibold uppercase tracking-[0.16em] text-text-tertiary">Продукт</h4>
+            <h4 className="mb-4 text-[10px] font-semibold uppercase tracking-widest text-text-tertiary">Продукт</h4>
             <ul className="space-y-3">
-              {productLinks.map((item) => (
+              {productLinks.map(item => (
                 <li key={item.to}>
-                  <Link to={item.to} className="text-sm text-text-secondary transition-colors hover:text-text-primary">
-                    {item.label}
-                  </Link>
+                  <Link to={item.to} className="text-sm text-text-secondary transition-colors hover:text-text-primary">{item.label}</Link>
                 </li>
               ))}
             </ul>
           </div>
 
           <div>
-            <h4 className="mb-4 text-xs font-semibold uppercase tracking-[0.16em] text-text-tertiary">Ресурсы и контакты</h4>
+            <h4 className="mb-4 text-[10px] font-semibold uppercase tracking-widest text-text-tertiary">Ресурсы и контакты</h4>
             <ul className="space-y-3">
-              {libraryLinks.map((item) => (
+              {libraryLinks.map(item => (
                 <li key={item.label}>
-                  <a href={item.href} className="text-sm text-text-secondary transition-colors hover:text-text-primary">
-                    {item.label}
-                  </a>
+                  <a href={item.href} className="text-sm text-text-secondary transition-colors hover:text-text-primary">{item.label}</a>
                 </li>
               ))}
               <li className="pt-2">
                 <a href="mailto:support@anti-sliv.ru" className="inline-flex items-center gap-2 text-sm text-text-secondary transition-colors hover:text-text-primary">
-                  <Mail className="h-4 w-4 text-accent" />
+                  <Mail className="h-4 h-4 text-primary" />
                   support@anti-sliv.ru
                 </a>
               </li>
               <li>
                 <div className="inline-flex items-center gap-2 text-sm text-text-secondary">
-                  <MapPin className="h-4 w-4 text-accent" />
+                  <MapPin className="w-4 h-4 text-primary" />
                   Москва, Россия
                 </div>
               </li>

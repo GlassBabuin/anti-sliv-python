@@ -4,6 +4,7 @@ Gemini AI Service — essay checking, chat and topic generation with key rotatio
 
 import asyncio
 import json
+import re
 from pathlib import Path
 
 from google import genai
@@ -17,6 +18,7 @@ from app.services.key_manager import RateLimitAllKeysError, get_key_manager
 
 CACHE_TTL = 86400  # 24 hours
 MAX_RETRIES = 6
+MAX_OUTPUT_TOKENS = 8192  # increased to prevent JSON truncation
 
 
 class GeminiService:
@@ -72,6 +74,72 @@ class GeminiService:
             "billing details",
         )
         return any(marker in text for marker in quota_markers)
+
+    @staticmethod
+    def _repair_json(text: str) -> dict | None:
+        """Attempt to repair truncated or malformed JSON from Gemini.
+
+        Common issues:
+        1. Response truncated due to max_output_tokens — missing closing brackets
+        2. Unterminated strings — string value cut off mid-sentence
+        3. Markdown code block wrappers (```json ... ```)
+        """
+        text = text.strip()
+
+        # Remove markdown wrappers
+        if text.startswith("```"):
+            text = re.sub(r"^```\w*\n?", "", text, count=1)
+            text = re.sub(r"\n?```\s*$", "", text)
+            text = text.strip()
+
+        # Try direct parse
+        try:
+            return json.loads(text)
+        except (json.JSONDecodeError, ValueError):
+            pass
+
+        # Strategy: walk backwards from every '}' or ']', close open brackets, try parse
+        for i in range(len(text) - 1, max(0, len(text) - 2000), -1):
+            if text[i] in ("}", "]"):
+                candidate = text[: i + 1]
+                open_curly = candidate.count("{") - candidate.count("}")
+                open_square = candidate.count("[") - candidate.count("]")
+                if open_curly >= 0 and open_square >= 0:
+                    candidate += "]" * open_square + "}" * open_curly
+                    try:
+                        result = json.loads(candidate)
+                        # Validate it has minimum expected structure
+                        if isinstance(result, dict) and "total_score" in result:
+                            return result
+                    except (json.JSONDecodeError, ValueError):
+                        continue
+
+        # Last resort: regex-extract scores from partial text
+        scores_match = re.findall(r'"id"\s*:\s*"(\w+)"[^}]*?"score"\s*:\s*(\d+)', text)
+        if scores_match:
+            criteria = []
+            for cid, score in scores_match:
+                criteria.append({
+                    "id": cid,
+                    "name": cid,
+                    "max_score": 3,
+                    "score": int(score),
+                    "comment": "Оценка восстановлена из частичного ответа.",
+                    "quote": None,
+                    "suggestion": None,
+                })
+            return {
+                "total_score": sum(c["score"] for c in criteria),
+                "max_score": sum(c["max_score"] for c in criteria),
+                "criteria": criteria,
+                "strengths": ["Ответ был частично усечён"],
+                "weaknesses": [],
+                "recommendations": ["Попробуйте проверить ещё раз для полного разбора"],
+                "error_details": [],
+                "motivational_message": "Частичный результат — попробуйте ещё раз для полной проверки.",
+            }
+
+        return None
 
     @staticmethod
     def _is_temporary_overload_error(error: Exception) -> bool:
@@ -209,7 +277,7 @@ class GeminiService:
                 contents=attempt_prompt,
                 config=types.GenerateContentConfig(
                     temperature=0.2,
-                    max_output_tokens=4096,
+                    max_output_tokens=MAX_OUTPUT_TOKENS,
                     response_mime_type="application/json",
                 ),
             )
@@ -220,7 +288,27 @@ class GeminiService:
                 break
             except Exception as error:
                 parse_error = error
-                logger.error(f"Invalid structured response from Gemini (attempt {parse_attempt + 1}): {error}; body={response.text[:400]}...")
+                raw = response.text if hasattr(response, "text") else str(response)
+                logger.warning(
+                    f"Direct JSON parse failed (attempt {parse_attempt + 1}): {error}. "
+                    f"Attempting repair..."
+                )
+
+                # Try to repair the broken JSON
+                repaired = self._repair_json(raw)
+                if repaired:
+                    try:
+                        result = EssayResult(**repaired)
+                        logger.info(f"JSON repair succeeded on attempt {parse_attempt + 1}")
+                        break
+                    except Exception as repair_error:
+                        parse_error = repair_error
+                        logger.warning(f"Repaired JSON still invalid: {repair_error}")
+
+                logger.error(
+                    f"JSON parse failed (attempt {parse_attempt + 1}): {error}; "
+                    f"body={raw[:500]}..."
+                )
 
         if result is None:
             raise RuntimeError("Gemini вернул невалидный JSON для результата проверки.") from parse_error

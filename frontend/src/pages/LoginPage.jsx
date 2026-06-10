@@ -19,19 +19,16 @@ export function LoginPage() {
     e.preventDefault()
     setError('')
     setLoading(true)
-
     try {
       const res = await fetch(`${API_BASE}/api/v1/auth/login`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ email, password }),
       })
-
       if (!res.ok) {
         const data = await res.json()
         throw new Error(data.detail || 'Ошибка входа')
       }
-
       const data = await res.json()
       login(data.access_token, data.user)
       navigate('/dashboard')
@@ -47,11 +44,11 @@ export function LoginPage() {
       <Card className="w-full max-w-md p-8">
         <div className="text-center mb-8">
           <Link to="/" className="flex items-center justify-center gap-2.5 mb-6">
-            <div className="w-10 h-10 rounded-xl bg-gradient-accent flex items-center justify-center">
-              <Shield className="w-5 h-5 text-white" />
+            <div className="w-10 h-10 rounded-xl bg-gradient-primary flex items-center justify-center text-white shadow-primary">
+              <Shield className="w-5 h-5" />
             </div>
             <span className="text-xl font-bold tracking-tight text-text-primary">
-              АНТИ<span className="text-accent">СЛИВ</span>
+              АНТИ<span className="text-primary">СЛИВ</span>
             </span>
           </Link>
           <h2 className="text-2xl font-bold text-text-primary mb-2">Вход в аккаунт</h2>
@@ -63,7 +60,6 @@ export function LoginPage() {
             <label className="text-sm font-medium text-text-secondary mb-1.5 block">Email</label>
             <Input type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="email@example.com" required />
           </div>
-
           <div>
             <label className="text-sm font-medium text-text-secondary mb-1.5 block">Пароль</label>
             <Input type="password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder="••••••••" required />
@@ -72,12 +68,12 @@ export function LoginPage() {
           {error && <p className="text-sm text-error">{error}</p>}
 
           <Button type="submit" size="lg" className="w-full" loading={loading}>
-            {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : <ArrowRight className="w-4 h-4" />}
+            {!loading && <ArrowRight className="w-4 h-4" />}
             Войти
           </Button>
 
           <p className="text-sm text-center text-text-tertiary">
-            Нет аккаунта? <Link to="/register" className="text-accent hover:underline">Зарегистрируйся</Link>
+            Нет аккаунта? <Link to="/register" className="text-primary hover:underline">Зарегистрируйся</Link>
           </p>
         </form>
       </Card>
