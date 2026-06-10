@@ -190,3 +190,80 @@
 2026-06-11 17:16:00.979 | INFO     | app.api.v1.auth:register:63 - User registered: workspace-final@example.com
 2026-06-11 17:16:05.395 | INFO     | app.db.database:close_db:194 - Database connection closed
 2026-06-11 17:16:05.395 | INFO     | app.main:lifespan:115 - Shutting down Anti-Sliv backend
+2026-06-11 18:40:18.203 | INFO     | app.services.key_manager:__init__:83 - KeyManager: 6 keys loaded. Active: #1 (AIzaSyA...5Ag)
+2026-06-11 18:40:18.204 | WARNING  | app.services.ocr_service:_check_dependencies:62 - Tesseract OCR not available: No module named 'pytesseract'
+2026-06-11 18:40:18.636 | INFO     | app.services.ocr_service:_check_dependencies:67 - OpenCV is available for preprocessing
+2026-06-11 18:40:39.284 | INFO     | app.services.key_manager:__init__:83 - KeyManager: 6 keys loaded. Active: #1 (AIzaSyA...5Ag)
+2026-06-11 18:40:39.285 | WARNING  | app.services.ocr_service:_check_dependencies:62 - Tesseract OCR not available: No module named 'pytesseract'
+2026-06-11 18:40:39.315 | INFO     | app.services.ocr_service:_check_dependencies:67 - OpenCV is available for preprocessing
+2026-06-11 18:40:50.375 | INFO     | app.services.key_manager:__init__:83 - KeyManager: 6 keys loaded. Active: #1 (AIzaSyA...5Ag)
+2026-06-11 18:40:50.896 | WARNING  | app.services.ocr_service:_check_dependencies:62 - Tesseract OCR not available: tesseract is not installed or it's not in your PATH. See README file for more information.
+2026-06-11 18:40:50.915 | INFO     | app.services.ocr_service:_check_dependencies:67 - OpenCV is available for preprocessing
+2026-06-11 18:40:51.012 | INFO     | app.main:lifespan:37 - Starting Anti-Sliv backend (env: development)
+2026-06-11 18:40:51.019 | INFO     | app.db.database:init_db:188 - Database initialised: sqlite+aiosqlite:////home/user/anti-sliv-python/backend/data/antisliv.db
+2026-06-11 18:40:51.028 | WARNING  | app.main:lifespan:71 - Proxy manager init skipped: No module named 'aiohttp_socks'
+2026-06-11 18:40:51.028 | INFO     | app.main:lifespan:76 - Gemini key pool: 6 keys configured
+2026-06-11 18:40:51.029 | INFO     | app.main:lifespan:86 - Key manager initialized: 6 keys available
+2026-06-11 18:40:51.032 | WARNING  | app.main:lifespan:96 - Redis not available: Error Multiple exceptions: [Errno 111] Connect call failed ('::1', 6379, 0, 0), [Errno 111] Connect call failed ('127.0.0.1', 6379) connecting to localhost:6379. — running without cache
+2026-06-11 18:45:41.752 | INFO     | app.services.gemini_service:_generate_content_with_rotation:109 - Gemini request succeeded on key #1
+2026-06-11 18:45:41.753 | ERROR    | app.services.gemini_service:check_essay:223 - Invalid structured response from Gemini (attempt 1): Unterminated string starting at: line 25 column 15 (char 1038); body={
+  "total_score": 17,
+  "max_score": 22,
+  "criteria": [
+    {
+      "id": "K1",
+      "name": "Формулировка проблемы",
+      "max_score": 1,
+      "score": 1,
+      "comment": "Проблема ответственности человека за свои поступки сформулирована верно.",
+      "quote": "Проблема ответственности человека за свои поступки всегда была актуальна.",
+      "suggestion": "Формулировка проблемы корректна."...
+2026-06-11 18:45:42.106 | WARNING  | app.services.gemini_service:_generate_content_with_rotation:136 - Gemini quota exhausted on key #1, rotating
+2026-06-11 18:45:42.106 | WARNING  | app.services.key_manager:mark_exhausted:46 - Key #1 (AIzaSyA...5Ag) exhausted — switching
+2026-06-11 18:45:42.106 | INFO     | app.services.key_manager:mark_current_exhausted:132 - Rotated: #1 -> #2 (AIzaSyD...e6o). Available: 5/6
+2026-06-11 18:46:01.476 | INFO     | app.services.gemini_service:_generate_content_with_rotation:109 - Gemini request succeeded on key #2
+2026-06-11 18:46:01.476 | ERROR    | app.services.gemini_service:check_essay:223 - Invalid structured response from Gemini (attempt 2): Expecting value: line 15 column 12 (char 499); body={
+  "total_score": 17,
+  "max_score": 22,
+  "criteria": [
+    {
+      "id": "K1",
+      "name": "Формулировка проблемы",
+      "max_score": 1,
+      "score": 0,
+      "comment": "Проблема сформулирована слишком общо, не отражает специфики исходного текста.",
+      "quote": "Проблема ответственности человека за свои поступки всегда была актуальна.",
+      "suggestion": "Сформулируйте проблему в вид...
+2026-06-11 18:46:01.825 | WARNING  | app.services.gemini_service:_generate_content_with_rotation:136 - Gemini quota exhausted on key #2, rotating
+2026-06-11 18:46:01.825 | WARNING  | app.services.key_manager:mark_exhausted:46 - Key #2 (AIzaSyD...e6o) exhausted — switching
+2026-06-11 18:46:01.825 | INFO     | app.services.key_manager:mark_current_exhausted:132 - Rotated: #2 -> #3 (AIzaSyC...ihs). Available: 4/6
+2026-06-11 18:46:22.700 | INFO     | app.services.gemini_service:_generate_content_with_rotation:109 - Gemini request succeeded on key #3
+2026-06-11 18:46:22.700 | ERROR    | app.services.gemini_service:check_essay:223 - Invalid structured response from Gemini (attempt 3): Expecting value: line 16 column 14 (char 499); body={
+  "total_score": 12,
+  "max_score": 22,
+  "criteria": [
+    {
+      "id": "K1",
+      "name": "Формулировка проблемы",
+      "max_score": 1,
+      "score": 1,
+      "comment": "Проблема ответственности человека за свои поступки сформулирована верно.",
+      "quote": "Проблема ответственности человека за свои поступки всегда была актуальна.",
+      "suggestion": "Формулировка проблемы может быть ...
+2026-06-11 18:46:22.700 | ERROR    | app.api.v1.essay:check_essay:206 - Essay check failed: Gemini вернул невалидный JSON для результата проверки.
+2026-06-11 18:46:33.500 | INFO     | app.db.database:close_db:194 - Database connection closed
+2026-06-11 18:46:33.500 | INFO     | app.main:lifespan:115 - Shutting down Anti-Sliv backend
+2026-06-11 18:46:46.031 | WARNING  | app.services.key_manager:get_key_manager:263 - No Gemini keys found — running in demo mode. Set GEMINI_API_KEYS=key1,key2,... in .env for AI features.
+2026-06-11 18:46:46.031 | INFO     | app.services.key_manager:__init__:83 - KeyManager: 1 keys loaded. Active: #1 (demo-ke...der)
+2026-06-11 18:46:46.247 | WARNING  | app.services.ocr_service:_check_dependencies:62 - Tesseract OCR not available: tesseract is not installed or it's not in your PATH. See README file for more information.
+2026-06-11 18:46:46.273 | INFO     | app.services.ocr_service:_check_dependencies:67 - OpenCV is available for preprocessing
+2026-06-11 18:46:46.396 | INFO     | app.main:lifespan:37 - Starting Anti-Sliv backend (env: development)
+2026-06-11 18:46:46.403 | INFO     | app.db.database:init_db:188 - Database initialised: sqlite+aiosqlite:////home/user/anti-sliv-python/backend/data/antisliv.db
+2026-06-11 18:46:46.404 | WARNING  | app.main:lifespan:71 - Proxy manager init skipped: No module named 'aiohttp_socks'
+2026-06-11 18:46:46.404 | WARNING  | app.main:lifespan:80 - No Gemini API keys configured — AI checking will fail!
+2026-06-11 18:46:46.404 | INFO     | app.main:lifespan:86 - Key manager initialized: 1 keys available
+2026-06-11 18:46:46.407 | WARNING  | app.main:lifespan:96 - Redis not available: Error Multiple exceptions: [Errno 111] Connect call failed ('::1', 6379, 0, 0), [Errno 111] Connect call failed ('127.0.0.1', 6379) connecting to localhost:6379. — running without cache
+2026-06-11 18:48:48.463 | WARNING  | app.services.gemini_service:check_essay:174 - Running in demo mode — no real Gemini API key configured
+2026-06-11 18:48:48.468 | INFO     | app.api.v1.essay:check_essay:106 - Essay checked in 0.01s — score: 19/22
+2026-06-11 18:48:48.499 | INFO     | app.services.achievement_service:check_and_unlock:132 - Achievement unlocked: user=demo_user, key=score_18
+2026-06-11 18:48:48.499 | INFO     | app.services.achievement_service:check_and_unlock:132 - Achievement unlocked: user=demo_user, key=improvement_5
