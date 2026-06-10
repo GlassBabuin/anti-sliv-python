@@ -53,17 +53,29 @@ logger.add(
 
 def check_python_deps():
     """Проверяет и устанавливает Python зависимости."""
-    required = [
-        "fastapi", "uvicorn", "pydantic", "pydantic-settings",
-        "aiosqlite", "SQLAlchemy", "loguru", "bcrypt", "PyJWT",
-        "aiohttp", "aiohttp-socks", "python-socks",
-    ]
+    required = {
+        "fastapi": "fastapi",
+        "uvicorn": "uvicorn",
+        "pydantic": "pydantic",
+        "pydantic-settings": "pydantic_settings",
+        "aiosqlite": "aiosqlite",
+        "SQLAlchemy": "sqlalchemy",
+        "greenlet": "greenlet",
+        "loguru": "loguru",
+        "bcrypt": "bcrypt",
+        "PyJWT": "jwt",
+        "aiohttp": "aiohttp",
+        "aiohttp-socks": "aiohttp_socks",
+        "python-socks": "python_socks",
+        "PySocks": "socks",
+        "google-api-core": "google.api_core",
+    }
     missing = []
-    for pkg in required:
+    for package_name, import_name in required.items():
         try:
-            __import__(pkg.replace("-", "_"))
+            __import__(import_name)
         except ImportError:
-            missing.append(pkg)
+            missing.append(package_name)
 
     if missing:
         logger.info(f"📦 Устанавливаю: {', '.join(missing)}")
@@ -109,6 +121,17 @@ def check_npm_deps():
     return True
 
 
+def _normalize_env_value(value: str) -> str:
+    """Нормализует значения, случайно вставленные как markdown-ссылки [url](url)."""
+    import re
+
+    value = value.strip()
+    match = re.fullmatch(r"\[(.*?)\]\((.*?)\)", value)
+    if match:
+        return match.group(2).strip()
+    return value
+
+
 def load_env():
     """Загружает .env файл."""
     env_file = PROJECT_ROOT / ".env"
@@ -119,7 +142,12 @@ def load_env():
                 line = line.strip()
                 if line and not line.startswith("#") and "=" in line:
                     key, value = line.split("=", 1)
-                    os.environ[key.strip()] = value.strip()
+                    key = key.strip()
+                    value = _normalize_env_value(value)
+                    if key in os.environ and os.environ[key].strip():
+                        continue
+                    if value:
+                        os.environ[key] = value
     else:
         logger.warning("⚠️ .env не найден — создаю из .env.example")
         example = PROJECT_ROOT / ".env.example"

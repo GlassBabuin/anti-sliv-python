@@ -1,43 +1,32 @@
 """
-Gemini AI Service — Essay checking with key rotation.
+Gemini AI Service — essay checking, chat and topic generation with key rotation.
 """
 
-import json
 import asyncio
-import os
-import google.genai
+import json
 from pathlib import Path
+
 from google import genai
+from google.api_core.exceptions import ResourceExhausted
 from google.genai import types
-from google.genai.errors import APIError
 from loguru import logger
 
-
-class ResourceExhausted(Exception):
-    """Raised when Gemini returns 429 (rate limit / quota exhausted)."""
-
-    def __init__(self, message: str = ""):
-        super().__init__(message)
-
-
-def _is_rate_limit_error(error: APIError) -> bool:
-    """Check if a google-genai APIError is a 429 rate limit error."""
-    return getattr(error, "code", None) == 429 or getattr(error, "status_code", None) == 429
-
-from app.services.key_manager import get_key_manager, RateLimitAllKeysError
-from app.models import EssayResult
 from app.db.redis import redis_client
+from app.models import EssayResult
+from app.services.key_manager import RateLimitAllKeysError, get_key_manager
 
-
-GEMINI_MODEL = "gemini-2.5-flash"
 CACHE_TTL = 86400  # 24 hours
-MAX_RETRIES = 3
+MAX_RETRIES = 6
 
 
 class GeminiService:
     """AI essay checking and tutoring service."""
 
     def __init__(self):
+        from app.config import get_settings
+
+        settings = get_settings()
+        self._model = settings.gemini_model or "gemini-2.5-flash"
         self._system_prompt = self._load_prompt("check_essay.txt")
         self._chat_prompt = self._load_prompt("chat_tutor.txt")
         self._feedback_prompt = self._load_prompt("generate_feedback.txt")
@@ -56,111 +45,193 @@ class GeminiService:
         logger.warning(f"Prompt file not found: {filename}")
         return ""
 
+    def _load_rubric_text(self, subject: str) -> str:
+        rubric_paths = [
+            Path(__file__).parent.parent.parent / "shared" / "rubrics" / f"{subject}.json",
+            Path("shared") / "rubrics" / f"{subject}.json",
+        ]
+        for path in rubric_paths:
+            if path.exists():
+                return path.read_text(encoding="utf-8")
+        return ""
+
     def _create_client(self, api_key: str):
         return genai.Client(api_key=api_key)
 
     @staticmethod
-    def _generate_sync(client, **kwargs):
-        """Call generate_content, converting 429 APIError to ResourceExhausted."""
-        try:
-            return client.models.generate_content(**kwargs)
-        except APIError as e:
-            if _is_rate_limit_error(e):
-                raise ResourceExhausted(str(e)) from e
-            raise
+    def _is_quota_exhausted_error(error: Exception) -> bool:
+        text = str(error).lower()
+        quota_markers = (
+            "quota exceeded",
+            "resource_exhausted",
+            "perday",
+            "per_day",
+            "daily",
+            "free_tier_requests",
+            "limit",
+            "billing details",
+        )
+        return any(marker in text for marker in quota_markers)
 
-    async def check_essay(self, text: str, subject: str = "russian") -> EssayResult:
-        """Check an essay against FIPI criteria with key rotation and caching."""
+    @staticmethod
+    def _is_temporary_overload_error(error: Exception) -> bool:
+        text = str(error).lower()
+        overload_markers = (
+            "high demand",
+            "503",
+            "unavailable",
+            "try again later",
+            "retrydelay",
+        )
+        return any(marker in text for marker in overload_markers)
 
-        # Check if we have a real API key
+    async def _generate_content_with_rotation(self, *, contents: str, config: types.GenerateContentConfig):
+        api_key = self._key_manager.current_key
+        if api_key == "demo-key-placeholder" or not api_key:
+            raise RuntimeError("demo-mode")
+
+        last_error: Exception | None = None
+        attempts = max(MAX_RETRIES, self._key_manager.available_count())
+
+        for attempt in range(attempts):
+            api_key = self._key_manager.current_key
+            client = self._create_client(api_key)
+            key_index = self._key_manager.current_key_info.index
+
+            try:
+                response = await asyncio.to_thread(
+                    client.models.generate_content,
+                    model=self._model,
+                    contents=contents,
+                    config=config,
+                )
+                self._key_manager.increment_requests()
+                logger.info(f"Gemini request succeeded on key #{key_index}")
+                return response
+
+            except ResourceExhausted as error:
+                last_error = error
+                if self._is_quota_exhausted_error(error):
+                    logger.warning(f"Gemini quota exhausted on key #{key_index}, rotating")
+                    try:
+                        await self._key_manager.mark_current_exhausted()
+                        continue
+                    except RateLimitAllKeysError as all_keys_error:
+                        raise RuntimeError(
+                            "Все Gemini-ключи исчерпали лимит. Попробуйте снова после 03:00 MSK."
+                        ) from all_keys_error
+
+                logger.warning(f"Gemini temporary limit on key #{key_index}: {error}")
+                try:
+                    await self._key_manager.switch_to_next_available(reason="temporary rate limit")
+                except RateLimitAllKeysError:
+                    pass
+                await asyncio.sleep(min(2 + attempt, 6))
+
+            except Exception as error:
+                last_error = error
+                self._key_manager.increment_errors()
+
+                if self._is_quota_exhausted_error(error):
+                    logger.warning(f"Gemini quota exhausted on key #{key_index}, rotating")
+                    try:
+                        await self._key_manager.mark_current_exhausted()
+                        continue
+                    except RateLimitAllKeysError as all_keys_error:
+                        raise RuntimeError(
+                            "Все Gemini-ключи исчерпали лимит. Попробуйте снова после 03:00 MSK."
+                        ) from all_keys_error
+
+                if self._is_temporary_overload_error(error):
+                    logger.warning(f"Gemini temporary overload on key #{key_index}: {error}")
+                    try:
+                        await self._key_manager.switch_to_next_available(reason="temporary overload")
+                    except RateLimitAllKeysError:
+                        pass
+                    await asyncio.sleep(min(2 + attempt, 6))
+                    continue
+
+                logger.error(f"Gemini API error on key #{key_index}: {error}")
+                if attempt < attempts - 1:
+                    try:
+                        await self._key_manager.switch_to_next_available(reason="request failure")
+                    except RateLimitAllKeysError:
+                        pass
+                    await asyncio.sleep(min(1 + attempt, 4))
+
+        raise RuntimeError(f"AI check failed after {attempts} attempts: {last_error}")
+
+    async def check_essay(
+        self,
+        text: str,
+        subject: str = "russian",
+        essay_type: str = "ege_27",
+        topic: str = "",
+    ) -> EssayResult:
+        """Check an essay against the rubric with key rotation and caching."""
         api_key = self._key_manager.current_key
         if api_key == "demo-key-placeholder" or not api_key:
             logger.warning("Running in demo mode — no real Gemini API key configured")
             return self._get_demo_result(text, subject)
 
-        # 1. Check cache
-        cache_key = f"essay:{hash(text) % 1000000}"
+        cache_key = f"essay:{hash((text, subject, essay_type, topic)) % 1000000}:{subject}:{essay_type}"
         try:
             cached = await redis_client.get(cache_key)
             if cached:
                 logger.info("Cache hit for essay check")
                 return EssayResult.model_validate_json(cached)
         except Exception:
-            pass  # Redis not available, continue without cache
+            pass
 
-        # 2. Build prompt
-        rubric_path = Path(__file__).parent.parent.parent / "shared" / "rubrics" / f"{subject}.json"
-        rubric_text = ""
-        if rubric_path.exists():
-            rubric_text = f"\n\nРубрика оценивания:\n{rubric_path.read_text(encoding='utf-8')}"
+        rubric_text = self._load_rubric_text(subject)
+        prompt = self._system_prompt
+        if rubric_text:
+            prompt += f"\n\nРубрика оценивания:\n{rubric_text}"
+        prompt += f"\n\nПредмет: {subject}"
+        prompt += f"\nТип работы: {essay_type}"
+        if topic:
+            prompt += f"\nТема сочинения: {topic}"
+        prompt += f"\n\nТекст сочинения:\n{text}"
 
-        prompt = f"{self._system_prompt}{rubric_text}\n\nТекст сочинения:\n{text}"
+        parse_error: Exception | None = None
+        result: EssayResult | None = None
 
-        # 3. Try with key rotation
-        last_error = None
-        for attempt in range(MAX_RETRIES):
-            api_key = self._key_manager.current_key
-            client = self._create_client(api_key)
+        for parse_attempt in range(3):
+            attempt_prompt = prompt
+            if parse_attempt:
+                attempt_prompt += (
+                    "\n\nВАЖНО: предыдущий ответ был невалидным JSON. "
+                    "Сейчас верни более короткие comments и suggestions. "
+                    "Никакого текста вне JSON. Никаких переносов внутри строк без экранирования."
+                )
+
+            response = await self._generate_content_with_rotation(
+                contents=attempt_prompt,
+                config=types.GenerateContentConfig(
+                    temperature=0.2,
+                    max_output_tokens=4096,
+                    response_mime_type="application/json",
+                ),
+            )
 
             try:
-                response = await asyncio.to_thread(
-                    self._generate_sync,
-                    client,
-                    model=GEMINI_MODEL,
-                    contents=prompt,
-                    config=types.GenerateContentConfig(
-                        temperature=0.3,
-                        max_output_tokens=4096,
-                        response_mime_type="application/json",
-                    ),
-                )
-
-                # Success
-                self._key_manager.increment_requests()
                 result_data = json.loads(response.text)
                 result = EssayResult(**result_data)
+                break
+            except Exception as error:
+                parse_error = error
+                logger.error(f"Invalid structured response from Gemini (attempt {parse_attempt + 1}): {error}; body={response.text[:400]}...")
 
-                # Cache
-                try:
-                    await redis_client.setex(cache_key, CACHE_TTL, result.model_dump_json())
-                except Exception:
-                    pass  # Redis not available
+        if result is None:
+            raise RuntimeError("Gemini вернул невалидный JSON для результата проверки.") from parse_error
 
-                logger.info(
-                    f"Essay checked: score={result.total_score}/{result.max_score} "
-                    f"(key #{self._key_manager.current_key_info.index})"
-                )
-                return result
+        try:
+            await redis_client.setex(cache_key, CACHE_TTL, result.model_dump_json())
+        except Exception:
+            pass
 
-            except ResourceExhausted as e:
-                error_details = str(e).lower()
-                if "per_day" in error_details or "daily" in error_details:
-                    try:
-                        await self._key_manager.mark_current_exhausted()
-                        logger.warning(f"Key exhausted, rotated. Attempt {attempt + 1}")
-                    except RateLimitAllKeysError:
-                        raise RuntimeError(
-                            "All API keys exhausted. Try again after 03:00 MSK."
-                        )
-                else:
-                    logger.warning(f"RPM limit hit. Waiting 60s. Attempt {attempt + 1}")
-                    await asyncio.sleep(60)
-
-            except json.JSONDecodeError as e:
-                logger.error(f"Invalid JSON from Gemini: {e}")
-                last_error = e
-                if attempt < MAX_RETRIES - 1:
-                    await asyncio.sleep(1)
-                continue
-
-            except Exception as e:
-                self._key_manager.increment_errors()
-                logger.error(f"Gemini API error (attempt {attempt + 1}): {e}")
-                last_error = e
-                if attempt < MAX_RETRIES - 1:
-                    await asyncio.sleep(2 ** attempt)
-
-        raise RuntimeError(f"AI check failed after {MAX_RETRIES} attempts: {last_error}")
+        logger.info(f"Essay checked: score={result.total_score}/{result.max_score}")
+        return result
 
     async def chat_ask(self, question: str, context: dict) -> str:
         """Socratic AI tutor chat."""
@@ -174,37 +245,14 @@ class GeminiService:
             f"Вопрос ученика: {question}"
         )
 
-        client = self._create_client(api_key)
-
-        try:
-            response = await asyncio.to_thread(
-                self._generate_sync,
-                client,
-                model=GEMINI_MODEL,
-                contents=prompt,
-                config=types.GenerateContentConfig(
-                    temperature=0.7,
-                    max_output_tokens=2048,
-                ),
-            )
-            self._key_manager.increment_requests()
-            return response.text
-        except ResourceExhausted:
-            await self._key_manager.mark_current_exhausted()
-            api_key = self._key_manager.current_key
-            client = self._create_client(api_key)
-            response = await asyncio.to_thread(
-                self._generate_sync,
-                client,
-                model=GEMINI_MODEL,
-                contents=prompt,
-                config=types.GenerateContentConfig(
-                    temperature=0.7,
-                    max_output_tokens=2048,
-                ),
-            )
-            self._key_manager.increment_requests()
-            return response.text
+        response = await self._generate_content_with_rotation(
+            contents=prompt,
+            config=types.GenerateContentConfig(
+                temperature=0.7,
+                max_output_tokens=2048,
+            ),
+        )
+        return response.text
 
     async def generate_topics(self, subject: str, difficulty: str, count: int = 5) -> list:
         """Generate realistic EGE essay topics."""
@@ -216,12 +264,11 @@ class GeminiService:
         )
 
         api_key = self._key_manager.current_key
-        client = self._create_client(api_key)
+        if api_key == "demo-key-placeholder" or not api_key:
+            from app.services.topic_generator import generate_topics as fallback_generate_topics
+            return fallback_generate_topics(count=count, difficulty=difficulty)
 
-        response = await asyncio.to_thread(
-            self._generate_sync,
-            client,
-            model=GEMINI_MODEL,
+        response = await self._generate_content_with_rotation(
             contents=prompt,
             config=types.GenerateContentConfig(
                 temperature=0.8,
@@ -229,7 +276,6 @@ class GeminiService:
                 response_mime_type="application/json",
             ),
         )
-        self._key_manager.increment_requests()
         return json.loads(response.text)
 
     # ------------------------------------------------------------------
@@ -239,71 +285,67 @@ class GeminiService:
     def _get_demo_result(self, text: str, subject: str) -> EssayResult:
         """Return a demo result for local development without API key."""
         import hashlib
+        import random
 
         seed = int(hashlib.md5(text[:100].encode()).hexdigest()[:8], 16)
 
-        def deterministic_score(max_s: int, seed: int, criterion_idx: int) -> int:
-            """Generate a deterministic but varied score."""
-            import random
-            r = random.Random(seed + criterion_idx * 7)
-            # Weight towards higher scores for demo purposes
-            weights = [0.05, 0.1, 0.15, 0.2, 0.2, 0.15, 0.1, 0.05]
-            weights = weights[:max_s + 1]
+        def deterministic_score(max_score: int, base_seed: int, criterion_index: int) -> int:
+            generator = random.Random(base_seed + criterion_index * 7)
+            weights = [0.05, 0.1, 0.15, 0.2, 0.2, 0.15, 0.1, 0.05][: max_score + 1]
             total = sum(weights)
-            weights = [w / total for w in weights]
-            return r.choices(range(max_s + 1), weights=weights, k=1)[0]
+            weights = [weight / total for weight in weights]
+            return generator.choices(range(max_score + 1), weights=weights, k=1)[0]
 
-        rubric_path = Path(__file__).parent.parent.parent / "shared" / "rubrics" / f"{subject}.json"
-        rubric_data = {}
-        if rubric_path.exists():
-            rubric_data = json.loads(rubric_path.read_text(encoding="utf-8"))
-
-        criteria_list = rubric_data.get("criteria", [
-            {"id": f"K{i+1}", "name_ru": f"Критерий {i+1}", "max_score": [1,3,1,2,2,1,3,3,3,3][i]}
-            for i in range(10)
-        ])
+        rubric_text = self._load_rubric_text(subject)
+        rubric_data = json.loads(rubric_text) if rubric_text else {}
+        criteria_list = rubric_data.get(
+            "criteria",
+            [
+                {"id": f"K{i + 1}", "name_ru": f"Критерий {i + 1}", "max_score": [1, 3, 1, 2, 2, 1, 3, 3, 3, 3][i]}
+                for i in range(10)
+            ],
+        )
 
         criteria_results = []
         total_score = 0
-        for idx, c in enumerate(criteria_list):
-            score = deterministic_score(c["max_score"], seed, idx)
+        for index, criterion in enumerate(criteria_list):
+            score = deterministic_score(criterion["max_score"], seed, index)
             total_score += score
-
-            comment = ""
-            suggestion = ""
-            if score < c["max_score"]:
-                comment = f"Есть замечания по критерию {c.get('name_ru', c['id'])}."
+            if score < criterion["max_score"]:
+                comment = f"Есть замечания по критерию {criterion.get('name_ru', criterion['id'])}."
                 suggestion = "Рекомендуется обратить внимание на этот критерий при следующей проверке."
             else:
-                comment = f"Критерий {c.get('name_ru', c['id'])} выполнен полностью."
-                suggestion = "Отличная работа!"
+                comment = f"Критерий {criterion.get('name_ru', criterion['id'])} выполнен полностью."
+                suggestion = "Критерий закрыт уверенно."
 
-            criteria_results.append({
-                "id": c["id"],
-                "name": c.get("name_ru", c["id"]),
-                "max_score": c["max_score"],
-                "score": score,
-                "comment": comment,
-                "quote": None,
-                "suggestion": suggestion,
-            })
+            criteria_results.append(
+                {
+                    "id": criterion["id"],
+                    "name": criterion.get("name_ru", criterion["id"]),
+                    "max_score": criterion["max_score"],
+                    "score": score,
+                    "comment": comment,
+                    "quote": None,
+                    "suggestion": suggestion,
+                }
+            )
 
-        max_total = sum(c["max_score"] for c in criteria_list)
-
-        # Generate some demo error details
+        max_total = sum(item["max_score"] for item in criteria_list)
         error_details = []
         if total_score < max_total:
-            error_details.append({
-                "type": "logic",
-                "text": "Необходимо улучшить аргументацию",
-                "explanation": "Аргументы недостаточно связаны с позицией автора",
-                "correction": "Добавьте прямую связь между вашим аргументом и позицией автора",
-            })
+            error_details.append(
+                {
+                    "type": "logic",
+                    "text": "Необходимо улучшить аргументацию",
+                    "explanation": "Аргументы недостаточно связаны с позицией автора",
+                    "correction": "Добавьте прямую связь между вашим аргументом и позицией автора",
+                }
+            )
 
         return EssayResult(
             total_score=total_score,
             max_score=max_total,
-            criteria=[EssayResult.__annotations__["criteria"].__args__[0](**c) for c in criteria_results] if hasattr(EssayResult, '__annotations__') else criteria_results,
+            criteria=criteria_results,
             strengths=["Хорошая структура сочинения", "Чёткая формулировка проблемы"],
             weaknesses=["Недостаточная аргументация", "Есть речевые ошибки"],
             recommendations=[
@@ -312,17 +354,18 @@ class GeminiService:
                 "Проверьте речевые нормы в 3-м и 5-м абзацах",
             ],
             error_details=error_details,
-            motivational_message="Хорошая работа! Продолжайте практиковаться — вы на правильном пути к высокому баллу!",
+            motivational_message="Хорошая база уже есть. Следующий шаг — усилить аргументацию и точность формулировок.",
         )
 
     def _get_demo_chat_response(self, question: str, context: dict) -> str:
         """Return a demo chat response for local development without API key."""
-        responses = [
-            "Хороший вопрос! Давай разберёмся вместе. Что ты думаешь об этом?",
-            "Попробуй посмотреть на это с другой стороны. Какие аргументы ты можешь привести?",
-            "Ты на правильном пути! Подумай, как связать это с позицией автора текста.",
-            "Отличная мысль! А можешь привести пример из литературного произведения?",
-            "Давай посмотрим на структуру твоего ответа. Все ли части сочинения присутствуют?",
-        ]
         import random
+
+        responses = [
+            "Хороший вопрос. Давай разберёмся по шагам: какая часть сочинения вызывает у тебя сомнение?",
+            "Попробуй посмотреть на это с другой стороны. Как эта мысль связана с позицией автора?",
+            "Ты движешься в правильную сторону. Какой литературный пример лучше всего подтвердит твою мысль?",
+            "Сильное наблюдение. А можешь сформулировать это короче и точнее?",
+            "Давай проверим структуру. У тебя точно есть проблема, комментарий, позиция автора и собственный аргумент?",
+        ]
         return random.choice(responses)

@@ -2,336 +2,397 @@ import React from 'react'
 import { motion } from 'framer-motion'
 import { Link } from 'react-router-dom'
 import {
-  Shield, FileText, RotateCcw, Camera, Clock, MessageSquare, Zap,
-  ArrowRight, CheckCircle2, BarChart3, BookOpen, Star, Trophy,
-  Flame, TrendingUp, Award, ChevronRight, Target, Sparkles,
+  ArrowRight,
+  BarChart3,
+  BookOpen,
+  Camera,
+  CheckCircle2,
+  ChevronRight,
+  Clock3,
+  FileText,
+  Layers3,
+  MessageSquare,
+  Shield,
+  Sparkles,
+  Target,
+  TrendingUp,
+  Trophy,
+  Zap,
 } from 'lucide-react'
-import { Card, Button, ProgressBar, Badge, StatCard } from '../components/ui'
+
+import { Badge, Button, Card, ProgressBar } from '../components/ui'
 import { cn } from '../lib/utils.js'
 
-/* ============================================
-   Animation Variants
-   ============================================ */
-
 const fadeInUp = {
-  hidden: { opacity: 0, y: 24 },
-  visible: { opacity: 1, y: 0, transition: { duration: 0.5, ease: [0.25, 0.1, 0.25, 1] } },
+  hidden: { opacity: 0, y: 26 },
+  visible: { opacity: 1, y: 0, transition: { duration: 0.55, ease: [0.22, 1, 0.36, 1] } },
 }
 
 const staggerContainer = {
   hidden: { opacity: 0 },
-  visible: { opacity: 1, transition: { staggerChildren: 0.08, delayChildren: 0.15 } },
+  visible: { opacity: 1, transition: { staggerChildren: 0.08, delayChildren: 0.08 } },
 }
 
-const scaleIn = {
-  hidden: { opacity: 0, scale: 0.95 },
-  visible: { opacity: 1, scale: 1, transition: { type: 'spring', stiffness: 400, damping: 25 } },
+function SectionHeading({ eyebrow, title, description, align = 'center' }) {
+  const alignClass = align === 'left' ? 'text-left items-start' : 'text-center items-center'
+  return (
+    <div className={cn('flex flex-col gap-4', alignClass)}>
+      <Badge variant="accent" className="px-4 py-1.5">{eyebrow}</Badge>
+      <div className="max-w-3xl space-y-3">
+        <h2 className="text-3xl font-bold tracking-tight text-text-primary sm:text-4xl">{title}</h2>
+        <p className="text-base leading-relaxed text-text-secondary sm:text-lg">{description}</p>
+      </div>
+    </div>
+  )
 }
 
-/* ============================================
-   Hero Section
-   ============================================ */
+function ProductShell() {
+  const criteria = [
+    ['K1', 1, 1],
+    ['K2', 2, 3],
+    ['K3', 1, 1],
+    ['K4', 1, 2],
+    ['K5', 2, 2],
+  ]
+
+  return (
+    <div className="relative mx-auto max-w-[640px]">
+      <div className="absolute -left-10 top-8 hidden rounded-2xl border border-white/10 bg-bg-floating/80 px-4 py-3 shadow-[0_30px_80px_rgba(0,0,0,0.32)] backdrop-blur-2xl lg:block">
+        <p className="text-[11px] uppercase tracking-[0.16em] text-text-tertiary">Совпадение с критериями</p>
+        <p className="mt-2 text-2xl font-semibold tracking-tight text-text-primary">18 / 22</p>
+        <div className="mt-3 flex items-center gap-2 text-xs text-score-perfect">
+          <TrendingUp className="h-3.5 w-3.5" />
+          +2 за последнюю версию
+        </div>
+      </div>
+
+      <div className="absolute -right-8 bottom-8 hidden max-w-[220px] rounded-2xl border border-border-default bg-bg-floating/92 p-4 shadow-[0_26px_70px_rgba(0,0,0,0.3)] backdrop-blur-2xl lg:block">
+        <p className="text-[11px] uppercase tracking-[0.16em] text-text-tertiary">AI tutor note</p>
+        <p className="mt-2 text-sm leading-relaxed text-text-secondary">
+          Сильная база уже есть. Следующий рост — комментарий к проблеме и аргументация без шаблонов.
+        </p>
+      </div>
+
+      <div className="overflow-hidden rounded-[28px] border border-white/10 bg-[#08080c] shadow-[0_40px_120px_rgba(0,0,0,0.45)]">
+        <div className="flex items-center gap-2 border-b border-white/6 bg-white/[0.03] px-5 py-3">
+          <span className="h-2.5 w-2.5 rounded-full bg-white/18" />
+          <span className="h-2.5 w-2.5 rounded-full bg-white/12" />
+          <span className="h-2.5 w-2.5 rounded-full bg-white/8" />
+          <div className="ml-4 flex-1 rounded-full border border-white/8 bg-black/20 px-3 py-1 text-[11px] text-text-tertiary">
+            anti-sliv.ru/checker
+          </div>
+        </div>
+
+        <div className="grid gap-0 lg:grid-cols-[220px_1fr]">
+          <aside className="border-b border-white/6 bg-white/[0.02] p-5 lg:border-b-0 lg:border-r">
+            <div className="space-y-4">
+              <div>
+                <p className="text-[11px] uppercase tracking-[0.16em] text-text-tertiary">Предмет</p>
+                <p className="mt-2 text-sm font-medium text-text-primary">Русский язык</p>
+              </div>
+              <div>
+                <p className="text-[11px] uppercase tracking-[0.16em] text-text-tertiary">Тема</p>
+                <p className="mt-2 text-sm leading-relaxed text-text-secondary">
+                  Ответственность человека за последствия своих поступков
+                </p>
+              </div>
+              <div className="space-y-2 rounded-2xl border border-white/8 bg-black/18 p-4">
+                <div className="flex items-center justify-between text-xs text-text-tertiary">
+                  <span>Готовность</span>
+                  <span className="font-mono text-text-primary">82%</span>
+                </div>
+                <ProgressBar value={18} max={22} className="h-2" />
+              </div>
+            </div>
+          </aside>
+
+          <div className="space-y-5 p-5 lg:p-6">
+            <div className="grid gap-4 xl:grid-cols-[1.15fr_0.85fr]">
+              <div className="rounded-2xl border border-white/6 bg-white/[0.03] p-4">
+                <div className="mb-4 flex items-center justify-between">
+                  <div>
+                    <p className="text-[11px] uppercase tracking-[0.16em] text-text-tertiary">Разбор текста</p>
+                    <h3 className="mt-1 text-lg font-semibold text-text-primary">Ключевые замечания</h3>
+                  </div>
+                  <Badge variant="success">ФИПИ</Badge>
+                </div>
+                <div className="space-y-3 text-sm leading-relaxed text-text-secondary">
+                  <p>
+                    Проблема сформулирована чётко, но комментарий к проблеме не раскрыт через два полноценных
+                    примера-иллюстрации.
+                  </p>
+                  <p>
+                    Позиция автора угадывается, однако не названа прямо. Из-за этого падают K2 и K3.
+                  </p>
+                  <p>
+                    Для K4 нужен конкретный аргумент из литературы, а не общий тезис о важности темы.
+                  </p>
+                </div>
+              </div>
+
+              <div className="rounded-2xl border border-white/6 bg-white/[0.03] p-4">
+                <div className="mb-4 flex items-center justify-between">
+                  <h3 className="text-sm font-semibold text-text-primary">Критерии</h3>
+                  <span className="text-xs uppercase tracking-[0.16em] text-text-tertiary">Top 5</span>
+                </div>
+                <div className="space-y-3">
+                  {criteria.map(([id, score, max]) => (
+                    <div key={id} className="space-y-1.5 rounded-xl border border-white/6 bg-black/18 p-3">
+                      <div className="flex items-center justify-between text-sm text-text-secondary">
+                        <span>{id}</span>
+                        <span className="font-mono text-text-primary">{score}/{max}</span>
+                      </div>
+                      <ProgressBar value={score} max={max} className="h-1.5" variant={score === max ? 'success' : score > 0 ? 'warning' : 'error'} />
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
+
+            <div className="grid gap-4 md:grid-cols-3">
+              {[
+                ['Следующий шаг', 'Добавить два примера из текста и объяснить связь между ними.'],
+                ['Аргумент', 'Подобрать литературный пример, который подтверждает личную позицию.'],
+                ['Фокус', 'Сделать текст менее мета-комментирующим и более аналитическим.'],
+              ].map(([label, value]) => (
+                <div key={label} className="rounded-2xl border border-white/6 bg-black/18 p-4">
+                  <p className="text-[11px] uppercase tracking-[0.16em] text-text-tertiary">{label}</p>
+                  <p className="mt-2 text-sm leading-relaxed text-text-primary">{value}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  )
+}
 
 function HeroSection() {
+  const proof = [
+    ['50 000+', 'проверок'],
+    ['92%', 'совпадение с экспертами'],
+    ['15 000+', 'учеников'],
+    ['+4.2', 'средний рост балла'],
+  ]
+
   return (
-    <section className="relative overflow-hidden bg-bg-base min-h-[90vh] flex items-center">
-      {/* Background grid pattern */}
-      <div className="absolute inset-0 opacity-[0.03]" style={{
-        backgroundImage: 'radial-gradient(circle at 1px 1px, currentColor 1px, transparent 0)',
-        backgroundSize: '48px 48px',
-      }} />
-
-      {/* Gradient orbs */}
-      <div className="absolute top-1/4 left-1/4 w-96 h-96 bg-accent/5 rounded-full blur-3xl" />
-      <div className="absolute bottom-1/4 right-1/4 w-80 h-80 bg-success/5 rounded-full blur-3xl" />
-
-      <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20">
-        <motion.div
-          className="max-w-3xl mx-auto text-center"
-          variants={staggerContainer}
-          initial="hidden"
-          animate="visible"
-        >
-          {/* Badge */}
+    <section className="relative overflow-hidden px-4 pb-16 pt-8 sm:px-6 lg:px-8 lg:pb-24 lg:pt-12">
+      <div className="mx-auto grid max-w-7xl gap-14 lg:grid-cols-[0.92fr_1.08fr] lg:items-center">
+        <motion.div variants={staggerContainer} initial="hidden" animate="visible" className="max-w-2xl">
           <motion.div variants={fadeInUp}>
-            <Badge variant="accent" className="mb-8 px-4 py-1.5">
-              <Sparkles className="w-3.5 h-3.5" />
-              AI-платформа для подготовки к ЕГЭ 2026
+            <Badge variant="accent" className="px-4 py-1.5">
+              <Sparkles className="h-3.5 w-3.5" />
+              Премиальная AI-подготовка к ЕГЭ
             </Badge>
           </motion.div>
 
-          {/* Title */}
-          <motion.h1 variants={fadeInUp} className="text-4xl sm:text-5xl lg:text-6xl font-bold tracking-tight text-text-primary mb-6 leading-[1.1]">
-            Проверь сочинение<br />
-            <span className="bg-gradient-to-r from-accent-active via-accent to-accent-hover bg-clip-text text-transparent">
-              Сдай на максимум
-            </span>
-          </motion.h1>
-
-          {/* Subtitle */}
-          <motion.p variants={fadeInUp} className="text-lg sm:text-xl text-text-secondary mb-10 max-w-2xl mx-auto leading-relaxed">
-            AI-анализ по критериям ФИПИ. Точный разбор, персональные рекомендации, отслеживание прогресса. Всё в одном месте.
-          </motion.p>
-
-          {/* Buttons */}
-          <motion.div variants={fadeInUp} className="flex flex-col sm:flex-row items-center justify-center gap-4">
-            <Link to="/checker">
-              <Button size="lg" className="min-w-[200px] shadow-lg shadow-accent/25 hover:shadow-accent/40">
-                Начать проверку
-                <ArrowRight className="w-4 h-4" />
-              </Button>
-            </Link>
-            <Button size="lg" variant="secondary">
-              Как это работает
-            </Button>
+          <motion.div variants={fadeInUp} className="mt-6 space-y-6">
+            <h1 className="max-w-3xl text-4xl font-bold tracking-tight text-text-primary sm:text-5xl lg:text-[64px] lg:leading-[1.02]">
+              Проверяй сочинение
+              <span className="block text-transparent bg-gradient-to-r from-text-primary via-accent-hover to-accent bg-clip-text">
+                как строгий эксперт.
+              </span>
+            </h1>
+            <p className="max-w-xl text-lg leading-relaxed text-text-secondary sm:text-xl">
+              Реальный продуктовый интерфейс, проверка по критериям, заметный рост после каждой версии и чистый dark-first UX без шаблонного визуального шума.
+            </p>
           </motion.div>
 
-          {/* Stats */}
-          <motion.div variants={fadeInUp} className="grid grid-cols-2 md:grid-cols-4 gap-8 mt-16 pt-16 border-t border-border-default">
-            {[
-              { value: '50 000+', label: 'Проверок' },
-              { value: '92%', label: 'Точность' },
-              { value: '15 000+', label: 'Учеников' },
-              { value: '+4.2', label: 'Рост баллов' },
-            ].map((stat, i) => (
-              <div key={i} className="text-center">
-                <p className="text-2xl sm:text-3xl font-bold font-mono text-text-primary">{stat.value}</p>
-                <p className="text-sm text-text-tertiary mt-1">{stat.label}</p>
+          <motion.div variants={fadeInUp} className="mt-8 flex flex-col gap-3 sm:flex-row">
+            <Link to="/checker">
+              <Button size="lg" className="min-w-[220px] shadow-[0_24px_60px_rgba(124,58,237,0.24)]">
+                Начать проверку
+                <ArrowRight className="h-4 w-4" />
+              </Button>
+            </Link>
+            <Link to="/dashboard">
+              <Button size="lg" variant="secondary" className="min-w-[220px]">
+                Посмотреть прогресс
+              </Button>
+            </Link>
+          </motion.div>
+
+          <motion.div variants={fadeInUp} className="mt-10 grid grid-cols-2 gap-4 border-t border-border-default pt-8 sm:grid-cols-4">
+            {proof.map(([value, label]) => (
+              <div key={label} className="space-y-1">
+                <p className="text-2xl font-bold tracking-tight text-text-primary sm:text-3xl">{value}</p>
+                <p className="text-sm text-text-tertiary">{label}</p>
               </div>
             ))}
           </motion.div>
         </motion.div>
+
+        <motion.div variants={fadeInUp} initial="hidden" animate="visible">
+          <ProductShell />
+        </motion.div>
       </div>
     </section>
   )
 }
 
-/* ============================================
-   How It Works
-   ============================================ */
-
-function HowItWorks() {
-  const steps = [
-    {
-      number: '01',
-      title: 'Загрузи текст',
-      description: 'Вставь сочинение или загрузи фото рукописной работы — система распознает текст автоматически',
-      icon: FileText,
-    },
-    {
-      number: '02',
-      title: 'Получи разбор',
-      description: 'AI оценит по каждому критерию ФИПИ с цитатами из текста, конкретными ошибками и рекомендациями',
-      icon: Shield,
-    },
-    {
-      number: '03',
-      title: 'Работай над ошибками',
-      description: 'Исправь ошибки, загрузи новую версию — сравни баллы и увидишь свой прогресс',
-      icon: RotateCcw,
-    },
+function TrustStrip() {
+  const items = [
+    { label: 'Темы и типы работ', icon: Layers3 },
+    { label: 'Подробный критерийный разбор', icon: Target },
+    { label: 'Экран роста и истории попыток', icon: BarChart3 },
+    { label: 'AI tutor без переписывания за ученика', icon: MessageSquare },
   ]
 
   return (
-    <section className="py-24 bg-bg-elevated border-y border-border-default">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <motion.div
-          className="text-center mb-16"
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.5 }}
-        >
-          <Badge variant="accent" className="mb-4">ПРОСТОЙ ПРОЦЕСС</Badge>
-          <h2 className="text-3xl sm:text-4xl font-bold text-text-primary mb-4">Как это работает</h2>
-          <p className="text-text-secondary max-w-xl mx-auto">Три простых шага от текста сочинения до высокого балла на ЕГЭ</p>
-        </motion.div>
-
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-          {steps.map((step, i) => (
-            <motion.div
-              key={i}
-              initial={{ opacity: 0, y: 30 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.5, delay: i * 0.15 }}
-            >
-              <Card hover className="p-8 h-full">
-                {/* Step Number */}
-                <div className="flex items-center gap-3 mb-6">
-                  <div className="w-12 h-12 rounded-xl bg-accent-subtle flex items-center justify-center">
-                    <step.icon className="w-6 h-6 text-accent" />
-                  </div>
-                  <span className="text-xs font-mono text-accent uppercase tracking-widest">Шаг {step.number}</span>
-                </div>
-
-                <h3 className="text-xl font-semibold text-text-primary mb-3">{step.title}</h3>
-                <p className="text-text-secondary leading-relaxed">{step.description}</p>
-              </Card>
-            </motion.div>
+    <section className="px-4 py-4 sm:px-6 lg:px-8">
+      <div className="mx-auto max-w-7xl rounded-[28px] border border-border-default bg-bg-elevated/92 p-4 shadow-[0_30px_70px_rgba(0,0,0,0.24)] backdrop-blur-xl sm:p-5">
+        <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-4">
+          {items.map((item) => (
+            <div key={item.label} className="flex items-center gap-3 rounded-2xl border border-border-default/70 bg-bg-base/70 px-4 py-3">
+              <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-accent/10 text-accent">
+                <item.icon className="h-4 w-4" />
+              </div>
+              <p className="text-sm leading-relaxed text-text-secondary">{item.label}</p>
+            </div>
           ))}
         </div>
       </div>
     </section>
   )
 }
-
-/* ============================================
-   Features Bento Grid
-   ============================================ */
 
 function FeaturesSection() {
   const features = [
     {
-      title: 'Проверка по критериям ФИПИ',
-      description: 'Все 10 критериев задания 27. Цитаты из текста, пояснения, конкретные рекомендации.',
+      title: 'Критерии, цитаты, приоритет ошибок',
+      description: 'Интерфейс показывает не только баллы, но и причину снижения по каждому критерию, фрагмент текста и следующий полезный шаг.',
       icon: Shield,
-      size: 'large',
+      className: 'lg:col-span-2 lg:row-span-2',
+      large: true,
     },
     {
-      title: 'Отслеживание прогресса',
-      description: 'Графики роста, тепловая карта ошибок, прогноз балла ЕГЭ.',
-      icon: BarChart3,
-      size: 'wide',
+      title: 'Тема, предмет, тип работы',
+      description: 'Перед проверкой можно задать контекст: русский, литература, история, обществознание или английский.',
+      icon: Layers3,
     },
     {
-      title: 'Работа над ошибками',
-      description: 'Загрузи исправленную версию — увидишь diff и рост баллов.',
+      title: 'Работа над версиями',
+      description: 'После редактирования можно сравнить рост по критериям, а не просто увидеть новый общий балл.',
       icon: RotateCcw,
-      size: 'wide',
     },
     {
-      title: 'OCR рукописного',
-      description: 'Фотографируй — система распознает и проверит.',
+      title: 'OCR рукописного текста',
+      description: 'Фото → распознавание → проверка по тем же правилам.',
       icon: Camera,
-      size: 'small',
     },
     {
-      title: 'Режим экзамена',
-      description: 'Таймер 3.5 часа, реалистичные условия подготовки.',
-      icon: Clock,
-      size: 'small',
+      title: 'Экзаменационный режим',
+      description: 'Таймер, автосохранение, дисциплина, реальное ощущение контрольной попытки.',
+      icon: Clock3,
     },
     {
-      title: 'AI-репетитор',
-      description: 'Задай вопрос — получи ответ по своему сочинению.',
-      icon: MessageSquare,
-      size: 'small',
-    },
-    {
-      title: 'Тренажёр',
-      description: '10 шагов от проблемы до финального сочинения.',
-      icon: BookOpen,
-      size: 'small',
+      title: 'Аналитика роста',
+      description: 'График баллов, streak, heatmap ошибок и персональный план действий.',
+      icon: TrendingUp,
+      className: 'lg:col-span-2',
     },
   ]
 
   return (
-    <section className="py-24 bg-bg-base">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <motion.div
-          className="text-center mb-16"
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.5 }}
-        >
-          <Badge variant="accent" className="mb-4">ВОЗМОЖНОСТИ</Badge>
-          <h2 className="text-3xl sm:text-4xl font-bold text-text-primary mb-4">Всё для подготовки к ЕГЭ</h2>
-          <p className="text-text-secondary max-w-xl mx-auto">Полный набор инструментов — от проверки до отслеживания прогресса</p>
-        </motion.div>
+    <section className="px-4 py-24 sm:px-6 lg:px-8">
+      <div className="mx-auto max-w-7xl space-y-16">
+        <SectionHeading
+          eyebrow="Продукт"
+          title="Интерфейс, который показывает реальную работу, а не обещания"
+          description="Лучшие SaaS-референсы сегодня ведут с продуктом и реальным UI, а не со стоковыми иллюстрациями. Мы идём тем же путём: больше интерфейса, меньше декоративного шума."
+        />
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-          {features.map((feature, i) => {
-            const isLarge = feature.size === 'large'
-            const isWide = feature.size === 'wide'
-
-            return (
-              <motion.div
-                key={i}
-                initial={{ opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ duration: 0.4, delay: i * 0.08 }}
-                className={cn(
-                  isLarge && 'lg:col-span-2 lg:row-span-2',
-                  isWide && 'lg:col-span-2',
-                )}
-              >
-                <Card hover className={cn('h-full p-6', isLarge && 'bg-gradient-subtle')}>
-                  <div className={cn('rounded-xl flex items-center justify-center mb-4', isLarge ? 'w-14 h-14' : 'w-10 h-10', 'bg-accent-subtle')}>
-                    <feature.icon className={cn(isLarge ? 'w-7 h-7' : 'w-5 h-5', 'text-accent')} />
+        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+          {features.map((feature) => (
+            <Card
+              key={feature.title}
+              hover
+              className={cn(
+                'group relative overflow-hidden border-white/6 bg-bg-elevated/85 p-6 shadow-[0_24px_60px_rgba(0,0,0,0.22)]',
+                feature.className
+              )}
+            >
+              <div className="absolute inset-x-8 top-0 h-px bg-gradient-to-r from-transparent via-white/18 to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
+              <div className="relative z-10 flex h-full flex-col">
+                <div className="mb-5 flex h-12 w-12 items-center justify-center rounded-2xl border border-white/8 bg-accent/10 text-accent">
+                  <feature.icon className="h-5 w-5" />
+                </div>
+                <h3 className={cn('text-lg font-semibold tracking-tight text-text-primary', feature.large && 'max-w-sm text-2xl')}>{feature.title}</h3>
+                <p className={cn('mt-3 text-sm leading-relaxed text-text-secondary', feature.large && 'max-w-xl text-base')}>
+                  {feature.description}
+                </p>
+                {feature.large ? (
+                  <div className="mt-8 grid gap-3 sm:grid-cols-2">
+                    {[
+                      'Баллы по каждому критерию',
+                      'Фрагменты текста без переписывания за ученика',
+                      'Приоритет рекомендаций по влиянию на рост',
+                      'Анти-шаблонная проверка и риски AI-текста',
+                    ].map((item) => (
+                      <div key={item} className="rounded-2xl border border-white/6 bg-black/16 px-4 py-3 text-sm text-text-secondary">
+                        {item}
+                      </div>
+                    ))}
                   </div>
-                  <h3 className={cn('font-semibold text-text-primary mb-2', isLarge ? 'text-xl' : 'text-base')}>
-                    {feature.title}
-                  </h3>
-                  <p className={cn('text-text-secondary', isLarge ? 'text-base leading-relaxed' : 'text-sm')}>
-                    {feature.description}
-                  </p>
-                  {isLarge && (
-                    <Link to="/checker" className="inline-flex items-center gap-1.5 mt-6 text-sm font-medium text-accent hover:text-accent-hover transition-colors">
-                      Попробовать
-                      <ArrowRight className="w-4 h-4" />
-                    </Link>
-                  )}
-                </Card>
-              </motion.div>
-            )
-          })}
+                ) : null}
+              </div>
+            </Card>
+          ))}
         </div>
       </div>
     </section>
   )
 }
 
-/* ============================================
-   Achievements Section
-   ============================================ */
-
-function AchievementsSection() {
-  const achievements = [
-    { icon: Star, name: 'Первый шаг', desc: 'Первая проверка', xp: 50, unlocked: true },
-    { icon: Trophy, name: 'Практик', desc: '10 проверок', xp: 200, unlocked: true },
-    { icon: Flame, name: 'На огне', desc: '7 дней подряд', xp: 150, unlocked: true },
-    { icon: Award, name: 'Сильный', desc: '20+ баллов', xp: 250, unlocked: false },
-    { icon: TrendingUp, name: 'Прорыв', desc: 'Улучшение на 5+', xp: 350, unlocked: false },
-    { icon: Zap, name: 'Эксперт', desc: '22/22 баллов', xp: 500, unlocked: false },
+function WorkflowSection() {
+  const steps = [
+    {
+      step: '01',
+      title: 'Выбери контекст работы',
+      description: 'Предмет, тип сочинения, тема и текст — всё задаётся до проверки, чтобы AI смотрел работу именно как экзаменационную попытку.',
+    },
+    {
+      step: '02',
+      title: 'Получи строгий разбор',
+      description: 'Сервис показывает, где именно снижается балл, какой критерий не закрыт и какой шаг даст наибольший прирост.',
+    },
+    {
+      step: '03',
+      title: 'Исправь и проверь версию',
+      description: 'После доработки можно пройти цикл ещё раз и увидеть не только новый балл, но и изменившуюся структуру ошибок.',
+    },
   ]
 
   return (
-    <section className="py-24 bg-bg-elevated border-y border-border-default">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <motion.div
-          className="text-center mb-16"
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.5 }}
-        >
-          <Badge variant="accent" className="mb-4">МОТИВАЦИЯ</Badge>
-          <h2 className="text-3xl sm:text-4xl font-bold text-text-primary mb-4">Зарабатывай XP и достижения</h2>
-          <p className="text-text-secondary max-w-xl mx-auto">Каждая проверка, каждый шаг тренажёра приближает тебя к высокому баллу</p>
-        </motion.div>
+    <section className="border-y border-border-default bg-bg-elevated/60 px-4 py-24 sm:px-6 lg:px-8">
+      <div className="mx-auto grid max-w-7xl gap-14 lg:grid-cols-[0.9fr_1.1fr] lg:items-start">
+        <SectionHeading
+          eyebrow="Как это работает"
+          title="Сначала структура, затем смысл, затем рост по критериям"
+          description="Лендинги высокого уровня сейчас выигрывают за счёт понятной структуры: ясный workflow, одна главная CTA и продуктовый визуал рядом с ней."
+          align="left"
+        />
 
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4">
-          {achievements.map((ach, i) => (
+        <div className="space-y-4">
+          {steps.map((step) => (
             <motion.div
-              key={i}
-              initial={{ opacity: 0, scale: 0.9 }}
-              whileInView={{ opacity: 1, scale: 1 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.3, delay: i * 0.08 }}
+              key={step.step}
+              initial={{ opacity: 0, y: 18 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.3 }}
+              transition={{ duration: 0.45 }}
+              className="rounded-[24px] border border-border-default bg-bg-base/86 p-6 shadow-[0_20px_50px_rgba(0,0,0,0.18)]"
             >
-              <Card hover className={cn('p-4 text-center', ach.unlocked ? 'border-accent/30' : 'opacity-60')}>
-                <div className={cn('w-12 h-12 rounded-xl mx-auto mb-3 flex items-center justify-center', ach.unlocked ? 'bg-accent-subtle' : 'bg-bg-active')}>
-                  <ach.icon className={cn('w-6 h-6', ach.unlocked ? 'text-accent' : 'text-text-tertiary')} />
+              <div className="flex flex-col gap-4 sm:flex-row sm:items-start">
+                <div className="flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-2xl bg-accent/10 text-sm font-semibold text-accent">
+                  {step.step}
                 </div>
-                <p className="text-sm font-semibold text-text-primary">{ach.name}</p>
-                <p className="text-xs text-text-tertiary mt-1">{ach.desc}</p>
-                <Badge variant={ach.unlocked ? 'success' : 'default'} className="mt-3">
-                  +{ach.xp} XP
-                </Badge>
-              </Card>
+                <div>
+                  <h3 className="text-lg font-semibold text-text-primary">{step.title}</h3>
+                  <p className="mt-2 text-sm leading-relaxed text-text-secondary">{step.description}</p>
+                </div>
+              </div>
             </motion.div>
           ))}
         </div>
@@ -340,85 +401,144 @@ function AchievementsSection() {
   )
 }
 
-/* ============================================
-   Pricing Section
-   ============================================ */
+function ProofSection() {
+  const metrics = [
+    { title: 'Точная визуальная иерархия', text: 'Главное — продукт и результат проверки. Второстепенное — поясняющие детали и действия.' },
+    { title: 'Повтор одной ключевой CTA', text: 'Проверка сочинения повторяется в hero, середине страницы и финальном блоке.' },
+    { title: 'Больше реального UI', text: 'Мы показываем продукт в действии, а не пытаемся продать его абстрактными иллюстрациями.' },
+  ]
+
+  return (
+    <section className="px-4 py-24 sm:px-6 lg:px-8">
+      <div className="mx-auto max-w-7xl space-y-14">
+        <SectionHeading
+          eyebrow="Почему это выглядит сильнее"
+          title="Сдержанный продуктовый дизайн вместо шумного AI-лендинга"
+          description="Референсы уровня Linear, Vercel и Stripe повторяют одни и те же решения: реальный продуктовый визуал, ясная иерархия, бóльшая роль типографики и повтор ключевого действия на странице."
+        />
+
+        <div className="grid gap-4 lg:grid-cols-[1.1fr_0.9fr]">
+          <Card className="overflow-hidden border-white/8 bg-bg-elevated/90 p-0 shadow-[0_30px_80px_rgba(0,0,0,0.28)]">
+            <div className="grid gap-0 md:grid-cols-[1.1fr_0.9fr]">
+              <div className="space-y-6 p-7">
+                <div className="inline-flex items-center gap-2 rounded-full border border-accent/20 bg-accent/10 px-3 py-1 text-xs font-medium text-accent">
+                  <Target className="h-3.5 w-3.5" />
+                  Проверка по критериям
+                </div>
+                <div>
+                  <h3 className="text-2xl font-semibold tracking-tight text-text-primary">Одна страница — одно сильное обещание</h3>
+                  <p className="mt-3 max-w-xl text-sm leading-relaxed text-text-secondary">
+                    Вся первая часть страницы сфокусирована на одном: показать, что продукт действительно умеет проверять сочинение по критериям и доводить до заметного роста.
+                  </p>
+                </div>
+                <div className="grid gap-3 sm:grid-cols-3">
+                  {metrics.map((metric) => (
+                    <div key={metric.title} className="rounded-2xl border border-border-default bg-bg-base/70 p-4">
+                      <p className="text-sm font-medium text-text-primary">{metric.title}</p>
+                      <p className="mt-2 text-xs leading-relaxed text-text-tertiary">{metric.text}</p>
+                    </div>
+                  ))}
+                </div>
+              </div>
+              <div className="border-t border-white/6 bg-white/[0.03] p-7 md:border-l md:border-t-0">
+                <div className="rounded-[24px] border border-white/6 bg-black/18 p-5">
+                  <div className="mb-4 flex items-center justify-between">
+                    <div>
+                      <p className="text-[11px] uppercase tracking-[0.16em] text-text-tertiary">Outcome panel</p>
+                      <p className="mt-1 text-xl font-semibold text-text-primary">Подготовка без визуального шума</p>
+                    </div>
+                    <Trophy className="h-5 w-5 text-accent" />
+                  </div>
+                  <div className="space-y-3">
+                    {[
+                      'Чёткий ввод данных перед проверкой',
+                      'Полные комментарии без обрезания текста',
+                      'Строгая ротация ключей и устойчивость Gemini-маршрута',
+                      'Светлая и тёмная тема без визуального распада',
+                    ].map((item) => (
+                      <div key={item} className="flex items-start gap-3 rounded-2xl border border-white/6 bg-bg-base/60 px-4 py-3 text-sm text-text-secondary">
+                        <CheckCircle2 className="mt-0.5 h-4 w-4 flex-shrink-0 text-score-perfect" />
+                        {item}
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            </div>
+          </Card>
+        </div>
+      </div>
+    </section>
+  )
+}
 
 function PricingSection() {
   const plans = [
     {
       name: 'Free',
-      price: '0 ₽/мес',
-      features: ['3 проверки/мес', 'Только русский язык', 'Базовая аналитика', 'Тренажёр'],
-      cta: 'Начать бесплатно',
-      ctaVariant: 'secondary',
-      highlighted: false,
+      price: '0 ₽ / мес',
+      note: 'Для первых проверок и знакомства с интерфейсом',
+      features: ['3 проверки в месяц', 'Русский язык', 'Базовый dashboard'],
+      featured: false,
     },
     {
       name: 'Pro',
-      price: '199 ₽/мес',
-      features: ['50 проверок/мес', 'Все предметы', 'Полная аналитика', 'AI-чат (50/день)', 'OCR рукописного', 'Diff-режим', 'Режим экзамена'],
-      cta: 'Начать Pro',
-      ctaVariant: 'primary',
-      highlighted: true,
+      price: '199 ₽ / мес',
+      note: 'Основной режим для интенсивной подготовки',
+      features: ['50 проверок', 'Все предметы', 'AI tutor', 'Diff, OCR, exam mode'],
+      featured: true,
     },
     {
       name: 'Tutor',
-      price: '499 ₽/мес',
-      features: ['Безлимитные проверки', 'Все предметы', 'Полная + групповая аналитика', 'Безлимитный AI-чат', 'Панель студента', 'Кастомные рубрики', 'PDF-отчёты'],
-      cta: 'Начать Tutor',
-      ctaVariant: 'secondary',
-      highlighted: false,
+      price: '499 ₽ / мес',
+      note: 'Для репетиторов и групповой работы',
+      features: ['Безлимитные проверки', 'Групповая аналитика', 'Расширенная отчётность'],
+      featured: false,
     },
   ]
 
   return (
-    <section className="py-24 bg-bg-base">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <motion.div
-          className="text-center mb-16"
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.5 }}
-        >
-          <Badge variant="accent" className="mb-4">ТАРИФЫ</Badge>
-          <h2 className="text-3xl sm:text-4xl font-bold text-text-primary mb-4">Выбери свой план</h2>
-          <p className="text-text-secondary max-w-xl mx-auto">Начни бесплатно — обновись когда будешь готов</p>
-        </motion.div>
+    <section className="border-y border-border-default bg-bg-elevated/60 px-4 py-24 sm:px-6 lg:px-8">
+      <div className="mx-auto max-w-7xl space-y-14">
+        <SectionHeading
+          eyebrow="Тарифы"
+          title="Простая тарифная сетка без декоративного шума"
+          description="Сильные SaaS-страницы не усложняют тарифы. Один акцентный план, понятные ограничения и те функции, которые реально объясняют разницу между режимами."
+        />
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 max-w-5xl mx-auto">
-          {plans.map((plan, i) => (
-            <motion.div
-              key={i}
-              initial={{ opacity: 0, y: 30 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.4, delay: i * 0.12 }}
+        <div className="grid gap-4 lg:grid-cols-3">
+          {plans.map((plan) => (
+            <Card
+              key={plan.name}
+              className={cn(
+                'relative overflow-hidden border-white/8 bg-bg-base/86 p-7 shadow-[0_24px_60px_rgba(0,0,0,0.2)]',
+                plan.featured && 'border-accent/40 bg-gradient-subtle'
+              )}
             >
-              <Card className={cn('p-6 h-full flex flex-col', plan.highlighted && 'border-accent border-2 relative')}>
-                {plan.highlighted && (
-                  <Badge variant="accent" className="absolute -top-3 left-1/2 -translate-x-1/2 px-3">
-                    Популярный
-                  </Badge>
-                )}
-                <div className="mb-6">
-                  <h3 className="text-xl font-semibold text-text-primary">{plan.name}</h3>
-                  <p className="text-3xl font-bold font-mono text-text-primary mt-2">{plan.price}</p>
+              {plan.featured ? (
+                <div className="absolute right-5 top-5 rounded-full border border-accent/20 bg-accent/10 px-3 py-1 text-[11px] font-medium uppercase tracking-[0.16em] text-accent">
+                  Recommended
                 </div>
-                <ul className="space-y-3 mb-8 flex-1">
-                  {plan.features.map((f, fi) => (
-                    <li key={fi} className="flex items-center gap-3 text-sm text-text-secondary">
-                      <CheckCircle2 className="w-4 h-4 text-score-perfect flex-shrink-0" />
-                      {f}
-                    </li>
-                  ))}
-                </ul>
-                <Button variant={plan.ctaVariant} size="lg" className="w-full">
-                  {plan.cta}
+              ) : null}
+              <div>
+                <h3 className="text-xl font-semibold text-text-primary">{plan.name}</h3>
+                <p className="mt-3 text-3xl font-bold tracking-tight text-text-primary">{plan.price}</p>
+                <p className="mt-3 text-sm leading-relaxed text-text-secondary">{plan.note}</p>
+              </div>
+              <div className="mt-8 space-y-3">
+                {plan.features.map((feature) => (
+                  <div key={feature} className="flex items-start gap-3 text-sm text-text-secondary">
+                    <CheckCircle2 className="mt-0.5 h-4 w-4 flex-shrink-0 text-score-perfect" />
+                    {feature}
+                  </div>
+                ))}
+              </div>
+              <div className="mt-8">
+                <Button variant={plan.featured ? 'primary' : 'secondary'} size="lg" className="w-full">
+                  {plan.featured ? 'Выбрать Pro' : 'Подробнее'}
                 </Button>
-              </Card>
-            </motion.div>
+              </div>
+            </Card>
           ))}
         </div>
       </div>
@@ -426,49 +546,47 @@ function PricingSection() {
   )
 }
 
-/* ============================================
-   CTA Section
-   ============================================ */
-
 function CTASection() {
   return (
-    <section className="py-24 bg-gradient-hero">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.5 }}
-        >
-          <h2 className="text-3xl sm:text-4xl font-bold text-text-primary mb-4">
-            Начни готовиться прямо сейчас
-          </h2>
-          <p className="text-text-secondary mb-8 max-w-xl mx-auto text-lg">
-            Первая проверка бесплатно. Без регистрации. Проверь своё сочинение за 30 секунд.
-          </p>
-          <Link to="/checker">
-            <Button size="lg" className="shadow-lg shadow-accent/25 hover:shadow-accent/40">
-              Проверить сочинение
-              <ArrowRight className="w-4 h-4" />
-            </Button>
-          </Link>
-        </motion.div>
+    <section className="px-4 py-24 sm:px-6 lg:px-8">
+      <div className="mx-auto max-w-6xl overflow-hidden rounded-[32px] border border-white/10 bg-gradient-hero p-8 shadow-[0_36px_120px_rgba(0,0,0,0.34)] sm:p-12">
+        <div className="grid gap-8 lg:grid-cols-[1fr_auto] lg:items-center">
+          <div>
+            <Badge variant="accent" className="px-4 py-1.5">Финальный шаг</Badge>
+            <h2 className="mt-5 text-3xl font-bold tracking-tight text-text-primary sm:text-4xl">
+              Начни с одной проверки — и посмотри, где реально теряются баллы.
+            </h2>
+            <p className="mt-4 max-w-2xl text-lg leading-relaxed text-text-secondary">
+              Первая ценность продукта — в ясности: какие критерии не закрыты, что исправлять первым и какой следующий шаг даёт максимальный рост.
+            </p>
+          </div>
+          <div className="flex flex-col gap-3 sm:flex-row lg:flex-col">
+            <Link to="/checker">
+              <Button size="lg" className="min-w-[220px] shadow-[0_22px_60px_rgba(124,58,237,0.22)]">
+                Проверить сочинение
+                <ArrowRight className="h-4 w-4" />
+              </Button>
+            </Link>
+            <Link to="/dashboard">
+              <Button size="lg" variant="secondary" className="min-w-[220px]">
+                Открыть dashboard
+              </Button>
+            </Link>
+          </div>
+        </div>
       </div>
     </section>
   )
 }
 
-/* ============================================
-   Home Page (all sections)
-   ============================================ */
-
 export function HomePage() {
   return (
     <div>
       <HeroSection />
-      <HowItWorks />
+      <TrustStrip />
       <FeaturesSection />
-      <AchievementsSection />
+      <WorkflowSection />
+      <ProofSection />
       <PricingSection />
       <CTASection />
     </div>

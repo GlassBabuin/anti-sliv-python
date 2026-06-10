@@ -25,6 +25,11 @@ cd ../frontend
 npm install
 npm run dev
 
+# Optional: verify Gemini route / proxy before full launch
+python run.py --proxy-test
+# Force proxy route check even if direct access works
+PROXY_FORCE=1 python run.py --proxy-test
+
 # Open http://localhost:5173
 ```
 

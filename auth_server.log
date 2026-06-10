@@ -1,0 +1,17 @@
+15:36:04 | WARNING  | app.services.key_manager:get_key_manager - No Gemini keys found — running in demo mode. Set GEMINI_API_KEYS=key1,key2,... in .env for AI features.
+15:36:04 | INFO     | app.services.key_manager:__init__ - KeyManager: 1 keys loaded. Active: #1 (demo-ke...der)
+15:36:04 | WARNING  | app.services.ocr_service:_check_dependencies - Tesseract OCR not available: tesseract is not installed or it's not in your PATH. See README file for more information.
+15:36:04 | INFO     | app.services.ocr_service:_check_dependencies - OpenCV is available for preprocessing
+INFO:     Started server process [937]
+INFO:     Waiting for application startup.
+15:36:04 | INFO     | app.main:lifespan - Starting Anti-Sliv backend (env: development)
+15:36:04 | INFO     | app.db.database:init_db - Database initialised: sqlite+aiosqlite:////home/user/anti-sliv-python/backend/data/antisliv.db
+15:36:04 | WARNING  | app.main:lifespan - No Gemini API keys configured — AI checking will fail!
+15:36:04 | INFO     | app.main:lifespan - Key manager initialized: 1 keys available
+15:36:04 | WARNING  | app.main:lifespan - Redis not available: Error 111 connecting to localhost:6379. 111. — running without cache
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://127.0.0.1:8006 (Press CTRL+C to quit)
+15:36:07 | INFO     | app.api.v1.auth:register - User registered: test@example.com
+INFO:     127.0.0.1:50140 - "POST /api/v1/auth/register HTTP/1.1" 200 OK
+15:36:07 | INFO     | app.api.v1.auth:login - User logged in: test@example.com
+INFO:     127.0.0.1:50148 - "POST /api/v1/auth/login HTTP/1.1" 200 OK

@@ -137,6 +137,27 @@ class GeminiKeyManager:
 
             raise RateLimitAllKeysError(self._all_exhausted_message())
 
+    async def switch_to_next_available(self, reason: str = "temporary error") -> str:
+        """Rotate to the next non-exhausted key without marking current exhausted."""
+        async with self._lock:
+            current = self._keys[self._current_idx]
+            total = len(self._keys)
+
+            for offset in range(1, total + 1):
+                next_idx = (self._current_idx + offset) % total
+                candidate = self._keys[next_idx]
+                if not candidate.exhausted:
+                    if next_idx == self._current_idx:
+                        return candidate.key
+                    self._current_idx = next_idx
+                    logger.info(
+                        f"Switched key: #{current.index} -> #{candidate.index} "
+                        f"({candidate.short}) due to {reason}"
+                    )
+                    return candidate.key
+
+            raise RateLimitAllKeysError(self._all_exhausted_message())
+
     async def handle_429(self, response_headers: dict) -> str | None:
         """
         Handle 429 response from Gemini API.

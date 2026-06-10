@@ -11,10 +11,12 @@ pydantic-settings==2.5.0
 
 # Google Gemini
 google-genai==1.0.0
+google-api-core==2.25.1
 
 # Database (local SQLite + async ORM)
 aiosqlite==0.20.0
 SQLAlchemy==2.0.32
+greenlet==3.2.2
 alembic==1.13.2
 
 # Redis (optional cache)
@@ -25,6 +27,7 @@ hiredis==2.3.2
 aiohttp==3.10.0
 aiohttp-socks==0.8.4
 python-socks[asyncio]==2.4.4
+PySocks==1.7.1
 
 # Logging
 loguru==0.7.2

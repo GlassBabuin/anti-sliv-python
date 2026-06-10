@@ -1,0 +1,15 @@
+{
+  "subject": "english",
+  "task": "ege_english",
+  "year": 2026,
+  "max_total_score": 22,
+  "criteria": [
+    {"id": "K1", "name_ru": "Task achievement", "max_score": 3},
+    {"id": "K2", "name_ru": "Organisation", "max_score": 3},
+    {"id": "K3", "name_ru": "Argumentation", "max_score": 3},
+    {"id": "K4", "name_ru": "Vocabulary", "max_score": 3},
+    {"id": "K5", "name_ru": "Grammar", "max_score": 3},
+    {"id": "K6", "name_ru": "Style and register", "max_score": 3},
+    {"id": "K7", "name_ru": "Spelling and punctuation", "max_score": 4}
+  ]
+}

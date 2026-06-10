@@ -1,0 +1,17 @@
+15:35:33 | WARNING  | app.services.key_manager:get_key_manager - No Gemini keys found — running in demo mode. Set GEMINI_API_KEYS=key1,key2,... in .env for AI features.
+15:35:33 | INFO     | app.services.key_manager:__init__ - KeyManager: 1 keys loaded. Active: #1 (demo-ke...der)
+15:35:33 | WARNING  | app.services.ocr_service:_check_dependencies - Tesseract OCR not available: tesseract is not installed or it's not in your PATH. See README file for more information.
+15:35:33 | INFO     | app.services.ocr_service:_check_dependencies - OpenCV is available for preprocessing
+INFO:     Started server process [872]
+INFO:     Waiting for application startup.
+15:35:33 | INFO     | app.main:lifespan - Starting Anti-Sliv backend (env: development)
+15:35:33 | INFO     | app.db.database:init_db - Database initialised: sqlite+aiosqlite:////home/user/anti-sliv-python/backend/data/antisliv.db
+15:35:33 | WARNING  | app.main:lifespan - No Gemini API keys configured — AI checking will fail!
+15:35:33 | INFO     | app.main:lifespan - Key manager initialized: 1 keys available
+15:35:33 | WARNING  | app.main:lifespan - Redis not available: Error 111 connecting to localhost:6379. 111. — running without cache
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://127.0.0.1:8003 (Press CTRL+C to quit)
+15:35:36 | WARNING  | app.services.gemini_service:check_essay - Running in demo mode — no real Gemini API key configured
+15:35:36 | INFO     | app.api.v1.essay:check_essay - Essay checked in 0.00s — score: 16/22
+15:35:36 | ERROR    | app.api.v1.essay:check_essay - Unexpected error in essay check: 'CriterionResult' object has no attribute 'get'
+INFO:     127.0.0.1:36754 - "POST /api/v1/essay/check HTTP/1.1" 500 Internal Server Error

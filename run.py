@@ -105,6 +105,17 @@ def install_python_deps():
         logger.error(f"❌ Ошибка: {result.stderr[:200]}")
 
 
+def _normalize_env_value(value: str) -> str:
+    """Нормализует значения, случайно вставленные в markdown-формате [url](url)."""
+    import re
+
+    value = value.strip()
+    match = re.fullmatch(r"\[(.*?)\]\((.*?)\)", value)
+    if match:
+        return match.group(2).strip()
+    return value
+
+
 def load_env():
     """Загружает .env"""
     env_file = BACKEND_DIR / ".env"
@@ -115,7 +126,13 @@ def load_env():
                 line = line.strip()
                 if line and not line.startswith("#") and "=" in line:
                     key, value = line.split("=", 1)
-                    os.environ[key.strip()] = value.strip()
+                    key = key.strip()
+                    value = _normalize_env_value(value)
+                    # Не затираем уже переданные переменные окружения пустыми значениями из .env
+                    if key in os.environ and os.environ[key].strip():
+                        continue
+                    if value:
+                        os.environ[key] = value
 
         keys = os.environ.get("GEMINI_API_KEYS", "")
         if keys:
@@ -172,24 +189,19 @@ def install_node_deps():
 # ══════════════════════════════════════════════════════════════
 
 async def run_proxy_manager():
-    """Запускает Proxy Manager v6.0"""
+    """Проверяет прямой маршрут / активирует прокси для Gemini."""
     logger.info("🌐 Этап: Proxy Manager v6.0...")
 
     try:
         sys.path.insert(0, str(BACKEND_DIR / "app" / "proxy"))
-        from proxy_manager import XrayManager, ensure_proxy_active
-
-        installed = await XrayManager.ensure_installed()
-        if not installed:
-            logger.warning("⚠️ Xray не установлен — работаю без прокси")
-            return False
+        from proxy_manager import ensure_proxy_active
 
         success = await ensure_proxy_active()
         if success:
-            logger.info("✅ Прокси активен!")
+            logger.info("✅ Маршрут до Gemini активен!")
             return True
         else:
-            logger.warning("⚠️ Не удалось активировать прокси")
+            logger.warning("⚠️ Не удалось поднять рабочий маршрут до Gemini")
             return False
 
     except ImportError:
@@ -234,13 +246,59 @@ def init_key_manager():
         return None
 
 
+async def run_gemini_smoke_test() -> bool:
+    """Проверяет, что текущий маршрут действительно даёт ответ Gemini."""
+    logger.info("🧪 Этап: Gemini smoke test...")
+
+    keys: list[str] = []
+    seen: set[str] = set()
+    for raw in (os.getenv("GEMINI_API_KEYS") or "").split(","):
+        key = raw.strip()
+        if key and key not in seen:
+            seen.add(key)
+            keys.append(key)
+    single = (os.getenv("GEMINI_API_KEY") or "").strip()
+    if single and single not in seen:
+        keys.append(single)
+
+    if not keys:
+        logger.warning("⚠️ Нет Gemini ключа для smoke test")
+        return False
+
+    def _call(key: str) -> str:
+        from google import genai
+
+        client = genai.Client(api_key=key)
+        response = client.models.generate_content(
+            model="gemini-2.5-flash",
+            contents="Ответь одним словом: работает",
+        )
+        return (response.text or "").strip()
+
+    errors: list[str] = []
+    for idx, key in enumerate(keys, 1):
+        try:
+            answer = await asyncio.to_thread(_call, key)
+            logger.info(f"✅ Gemini smoke test successful on key #{idx}: {answer!r}")
+            return True
+        except Exception as e:
+            errors.append(f"key#{idx}: {e}")
+
+    logger.error(f"❌ Gemini smoke test failed on all keys: {'; '.join(errors[:4])}")
+    return False
+
+
 # ══════════════════════════════════════════════════════════════
 # ЭТАП 4: BACKEND SERVER
 # ══════════════════════════════════════════════════════════════
 
 def start_backend():
     """Запускает FastAPI Backend"""
-    logger.info(f"🚀 Этап: Backend на http://0.0.0.0:{BACKEND_PORT}")
+    reload_enabled = (os.getenv("BACKEND_RELOAD") or "0").strip().lower() in {"1", "true", "yes", "on"}
+    logger.info(
+        f"🚀 Этап: Backend на http://0.0.0.0:{BACKEND_PORT} "
+        f"(reload={'on' if reload_enabled else 'off'})"
+    )
 
     env = os.environ.copy()
     env["PYTHONPATH"] = str(BACKEND_DIR)
@@ -250,13 +308,37 @@ def start_backend():
         "app.main:app",
         "--host", "0.0.0.0",
         "--port", str(BACKEND_PORT),
-        "--reload",
     ]
+    if reload_enabled:
+        cmd.append("--reload")
 
     process = subprocess.Popen(cmd, cwd=BACKEND_DIR, env=env)
     child_processes.append(process)
-    time.sleep(2)
     return process
+
+
+def wait_for_backend_ready(process, timeout: int = 30) -> bool:
+    """Wait until backend answers /health or exits with an error."""
+    import urllib.request
+    import urllib.error
+
+    health_url = f"http://127.0.0.1:{BACKEND_PORT}/health"
+    deadline = time.time() + timeout
+
+    while time.time() < deadline:
+        if process.poll() is not None:
+            logger.error(f"❌ Backend завершился с кодом {process.returncode}")
+            return False
+        try:
+            with urllib.request.urlopen(health_url, timeout=2) as response:
+                if response.status == 200:
+                    logger.info("✅ Backend health check passed")
+                    return True
+        except Exception:
+            time.sleep(0.5)
+
+    logger.error("❌ Backend не ответил на /health в отведённое время")
+    return False
 
 
 # ══════════════════════════════════════════════════════════════
@@ -329,9 +411,7 @@ async def main_async(args):
     # 2. Proxy Manager
     if not args.no_proxy:
         logger.info("🔍 Этап 2/5: Proxy Manager v6.0...")
-        proxy_ok = await run_proxy_manager()
-        if proxy_ok:
-            asyncio.create_task(run_proxy_monitoring())
+        await run_proxy_manager()
     else:
         logger.info("⏭️ Этап 2/5: Пропускаю Proxy Manager (--no-proxy)")
 
@@ -339,9 +419,16 @@ async def main_async(args):
     logger.info("🔍 Этап 3/5: Key Manager...")
     init_key_manager()
 
+    # Optional smoke test without starting servers
+    if args.proxy_test:
+        await run_gemini_smoke_test()
+        return None, None
+
     # 4. Backend
     logger.info("🔍 Этап 4/5: Backend...")
     backend_proc = start_backend()
+    if not wait_for_backend_ready(backend_proc):
+        return None, None
 
     # 5. Frontend
     frontend_proc = None
@@ -359,10 +446,20 @@ def main():
     parser = argparse.ArgumentParser(description="Anti-Sliv Launcher v6.0")
     parser.add_argument("--no-proxy", action="store_true", help="Не запускать Proxy Manager")
     parser.add_argument("--backend-only", action="store_true", help="Только бэкенд, без фронтенда")
+    parser.add_argument("--proxy-test", action="store_true", help="Только проверить маршрут до Gemini и завершиться")
     args = parser.parse_args()
 
     # Запуск асинхронной части
     backend_proc, frontend_proc = asyncio.run(main_async(args))
+
+    if args.proxy_test:
+        logger.info("🏁 Proxy/Gemini self-test завершён")
+        return
+
+    if backend_proc is None:
+        logger.error("⛔ Launcher остановлен: backend не запустился корректно")
+        stop_proxy()
+        sys.exit(1)
 
     # Регистрация обработчиков сигналов
     signal.signal(signal.SIGINT, shutdown)

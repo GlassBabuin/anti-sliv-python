@@ -6,13 +6,31 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Reset */
-*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-html { scroll-behavior: smooth; -webkit-font-smoothing: antialiased; }
-body { font-family: 'Inter', system-ui, sans-serif; background: var(--bg-base); color: var(--text-primary); line-height: 1.65; }
-input, textarea, select, button { font-family: inherit; }
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
 
-:root {
+html {
+  scroll-behavior: smooth;
+  -webkit-font-smoothing: antialiased;
+}
+
+body {
+  font-family: 'Inter', system-ui, sans-serif;
+  background: var(--bg-base);
+  color: var(--text-primary);
+  line-height: 1.65;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+input, textarea, select, button {
+  font-family: inherit;
+}
+
+:root,
+:root[data-theme="dark"] {
   --bg-base: #0A0A0F;
   --bg-elevated: #12121A;
   --bg-floating: #1A1A25;
@@ -38,35 +56,11 @@ input, textarea, select, button { font-family: inherit; }
   --score-bad: #EF4444;
   --gradient-hero: linear-gradient(180deg, #0A0A0F 0%, #12121A 40%, #1A1028 100%);
   --gradient-accent: linear-gradient(135deg, #7C3AED 0%, #8B5CF6 100%);
-  --gradient-subtle: linear-gradient(135deg, rgba(139,92,246,0.05), rgba(16,185,129,0.03));
+  --gradient-subtle: linear-gradient(135deg, rgba(139, 92, 246, 0.05), rgba(16, 185, 129, 0.03));
   --shadow-glow: 0 0 40px rgba(139, 92, 246, 0.15);
-  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
-  --shadow-md: 0 4px 8px rgba(0, 0, 0, 0.35);
-  --shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.4);
-  --shadow-xl: 0 16px 48px rgba(0, 0, 0, 0.5);
-  /* RGB-каналы для Tailwind opacity-вариантов (bg-accent/5 и т.п.) */
-  --accent-rgb: 139 92 246;
-  --success-rgb: 16 185 129;
-  --warning-rgb: 245 158 11;
-  --error-rgb: 239 68 68;
-  --info-rgb: 59 130 246;
-  --bg-base-rgb: 10 10 15;
-  --bg-elevated-rgb: 18 18 26;
-  --bg-floating-rgb: 26 26 37;
-  --bg-active-rgb: 34 34 46;
 }
 
-:root {
-  --surface-glass: rgba(255, 255, 255, 0.02);
-  --surface-glass-border: rgba(255, 255, 255, 0.05);
-  --overlay: rgba(0, 0, 0, 0.6);
-  color-scheme: dark;
-}
-
-/* ========================================
-   Light Mode (Secondary) — per DESIGN_SYSTEM.md 1.2
-   ======================================== */
-[data-theme="light"] {
+:root[data-theme="light"] {
   --bg-base: #FFFFFF;
   --bg-elevated: #F8F9FA;
   --bg-floating: #FFFFFF;
@@ -82,50 +76,51 @@ input, textarea, select, button { font-family: inherit; }
   --accent-active: #5B21B6;
   --accent-subtle: rgba(124, 58, 237, 0.08);
   --accent-glow: rgba(124, 58, 237, 0.2);
-  --success: #047857;
-  --warning: #B45309;
+  --success: #059669;
+  --warning: #D97706;
   --error: #DC2626;
   --info: #2563EB;
-  --score-perfect: #047857;
-  --score-good: #0F766E;
-  --score-warning: #B45309;
+  --score-perfect: #059669;
+  --score-good: #0D9488;
+  --score-warning: #D97706;
   --score-bad: #DC2626;
-  --gradient-hero: linear-gradient(180deg, #FFFFFF 0%, #F8F9FA 40%, #F3EEFC 100%);
-  --gradient-accent: linear-gradient(135deg, #6D28D9 0%, #7C3AED 100%);
-  --gradient-subtle: linear-gradient(135deg, rgba(124,58,237,0.05), rgba(5,150,105,0.03));
-  --shadow-glow: 0 0 40px rgba(124, 58, 237, 0.12);
-  --shadow-sm: 0 1px 2px rgba(10, 10, 15, 0.06);
-  --shadow-md: 0 4px 8px rgba(10, 10, 15, 0.08);
-  --shadow-lg: 0 8px 24px rgba(10, 10, 15, 0.1);
-  --shadow-xl: 0 16px 48px rgba(10, 10, 15, 0.14);
-  /* RGB-каналы для Tailwind opacity-вариантов */
-  --accent-rgb: 124 58 237;
-  --success-rgb: 4 120 87;
-  --warning-rgb: 180 83 9;
-  --error-rgb: 220 38 38;
-  --info-rgb: 37 99 235;
-  --bg-base-rgb: 255 255 255;
-  --bg-elevated-rgb: 248 249 250;
-  --bg-floating-rgb: 255 255 255;
-  --bg-active-rgb: 241 243 245;
-  /* Surface glass — на белом фоне белая прозрачность не видна */
-  --surface-glass: rgba(10, 10, 15, 0.03);
-  --surface-glass-border: rgba(10, 10, 15, 0.08);
-  /* Modal overlay чуть светлее, чтобы не «давил» */
-  --overlay: rgba(10, 10, 15, 0.4);
-  color-scheme: light;
+  --gradient-hero: linear-gradient(180deg, #FFFFFF 0%, #F8F9FA 40%, #F4F1FF 100%);
+  --gradient-accent: linear-gradient(135deg, #7C3AED 0%, #8B5CF6 100%);
+  --gradient-subtle: linear-gradient(135deg, rgba(124, 58, 237, 0.08), rgba(13, 148, 136, 0.04));
+  --shadow-glow: 0 0 30px rgba(124, 58, 237, 0.12);
 }
 
-[data-theme="light"] ::-webkit-scrollbar-track { background: var(--bg-elevated); }
-[data-theme="light"] ::-webkit-scrollbar-thumb { background: var(--border-strong); }
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
 
-:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
-::selection { background: var(--accent-subtle); color: var(--text-primary); }
-::-webkit-scrollbar { width: 6px; }
-::-webkit-scrollbar-track { background: var(--bg-base); }
-::-webkit-scrollbar-thumb { background: var(--bg-active); border-radius: 3px; }
-::-webkit-scrollbar-thumb:hover { background: var(--border-strong); }
+::selection {
+  background: var(--accent-subtle);
+  color: var(--text-primary);
+}
+
+::-webkit-scrollbar {
+  width: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--bg-base);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--bg-active);
+  border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--border-strong);
+}
 
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
 }

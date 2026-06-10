@@ -1,49 +1,69 @@
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
 
-function applyTheme(theme) {
+const applyTheme = (theme) => {
+  if (typeof document === 'undefined') return
   document.documentElement.setAttribute('data-theme', theme)
 }
 
 export const useUIStore = create(
   persist(
-    (set) => ({
+    (set, get) => ({
       theme: 'dark',
       sidebarOpen: false,
       toasts: [],
       token: null,
       user: null,
+      isAuthenticated: false,
 
-      login: (token, user) => set({ token, user }),
-      logout: () => set({ token: null, user: null }),
+      hydrateUI: () => {
+        const { theme } = get()
+        applyTheme(theme || 'dark')
+      },
 
       setTheme: (theme) => {
         applyTheme(theme)
         set({ theme })
       },
 
-      toggleTheme: () => set((s) => {
-        const next = s.theme === 'dark' ? 'light' : 'dark'
+      toggleTheme: () => {
+        const next = get().theme === 'dark' ? 'light' : 'dark'
         applyTheme(next)
-        return { theme: next }
+        set({ theme: next })
+      },
+
+      login: (token, user) => set({
+        token,
+        user,
+        isAuthenticated: Boolean(token && user),
       }),
 
-      toggleSidebar: () => set((s) => ({ sidebarOpen: !s.sidebarOpen })),
+      logout: () => set({
+        token: null,
+        user: null,
+        isAuthenticated: false,
+      }),
 
-      addToast: (toast) => set((s) => ({
-        toasts: [...s.toasts, { id: Date.now(), ...toast }]
+      toggleSidebar: () => set((state) => ({ sidebarOpen: !state.sidebarOpen })),
+
+      addToast: (toast) => set((state) => ({
+        toasts: [...state.toasts, { id: Date.now() + Math.random(), ...toast }],
       })),
 
-      removeToast: (id) => set((s) => ({
-        toasts: s.toasts.filter(t => t.id !== id)
+      removeToast: (id) => set((state) => ({
+        toasts: state.toasts.filter((toast) => toast.id !== id),
       })),
     }),
     {
       name: 'ui-storage',
-      partialize: (s) => ({ theme: s.theme, token: s.token, user: s.user }),
+      partialize: (state) => ({
+        theme: state.theme,
+        token: state.token,
+        user: state.user,
+        isAuthenticated: state.isAuthenticated,
+      }),
       onRehydrateStorage: () => (state) => {
-        // Применяем сохранённую тему к <html> после восстановления из localStorage
-        applyTheme(state?.theme || 'dark')
+        state?.hydrateUI?.()
       },
     }
   )

@@ -1,59 +1,101 @@
 import React from 'react'
 import { Link } from 'react-router-dom'
-import { Shield } from 'lucide-react'
+import { BookOpen, Mail, MapPin, Shield, Sparkles } from 'lucide-react'
+
+const productLinks = [
+  { to: '/checker', label: 'Проверка сочинения' },
+  { to: '/dashboard', label: 'Прогресс и аналитика' },
+  { to: '/trainer', label: 'Тренажёр' },
+  { to: '/exam', label: 'Режим экзамена' },
+]
+
+const libraryLinks = [
+  { label: 'Критерии ФИПИ 2026', href: '#' },
+  { label: 'Банк аргументов', href: '#' },
+  { label: 'Темы для практики', href: '#' },
+  { label: 'FAQ', href: '#' },
+]
 
 export function Footer() {
   return (
-    <footer className="border-t border-border-default bg-bg-elevated">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-          {/* Brand */}
-          <div className="md:col-span-1">
-            <Link to="/" className="flex items-center gap-2.5 mb-4">
-              <div className="w-8 h-8 rounded-lg bg-gradient-accent flex items-center justify-center">
-                <Shield className="w-4 h-4 text-white" />
+    <footer className="relative mt-24 border-t border-border-default bg-bg-base/95">
+      <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-accent/40 to-transparent" />
+      <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
+        <div className="grid gap-10 lg:grid-cols-[1.35fr_1fr_1fr]">
+          <div className="space-y-5">
+            <Link to="/" className="inline-flex items-center gap-3">
+              <div className="flex h-11 w-11 items-center justify-center rounded-2xl border border-white/10 bg-gradient-accent text-text-inverse shadow-[0_18px_40px_rgba(124,58,237,0.22)]">
+                <Shield className="h-5 w-5" />
               </div>
-              <span className="text-lg font-bold tracking-tight text-text-primary">
-                АНТИ<span className="text-accent">СЛИВ</span>
-              </span>
+              <div>
+                <p className="text-xs uppercase tracking-[0.16em] text-text-tertiary">Premium exam AI</p>
+                <p className="mt-1 text-base font-semibold tracking-tight text-text-primary">
+                  АНТИ<span className="text-accent">СЛИВ</span>
+                </p>
+              </div>
             </Link>
-            <p className="text-sm text-text-tertiary leading-relaxed">
-              AI-платформа для проверки сочинений ЕГЭ. Точный разбор по критериям ФИПИ, персональные рекомендации, отслеживание прогресса.
+
+            <p className="max-w-xl text-sm leading-relaxed text-text-secondary">
+              Платформа для серьёзной подготовки к ЕГЭ: строгая проверка по критериям,
+              качественный разбор ошибок, аналитика роста и учебный режим без визуального шума.
             </p>
+
+            <div className="flex flex-wrap gap-2">
+              <span className="inline-flex items-center gap-2 rounded-full border border-border-default bg-bg-elevated px-3 py-1.5 text-xs font-medium text-text-secondary">
+                <Sparkles className="h-3.5 w-3.5 text-accent" />
+                Проверка по критериям
+              </span>
+              <span className="inline-flex items-center gap-2 rounded-full border border-border-default bg-bg-elevated px-3 py-1.5 text-xs font-medium text-text-secondary">
+                <BookOpen className="h-3.5 w-3.5 text-accent" />
+                Учебный режим
+              </span>
+            </div>
           </div>
 
-          {/* Navigation */}
           <div>
-            <h4 className="text-sm font-semibold text-text-primary uppercase tracking-wider mb-4">Навигация</h4>
-            <ul className="space-y-2.5">
-              <li><Link to="/" className="text-sm text-text-tertiary hover:text-text-primary transition-colors">Главная</Link></li>
-              <li><Link to="/checker" className="text-sm text-text-tertiary hover:text-text-primary transition-colors">Проверка сочинения</Link></li>
-              <li><Link to="/dashboard" className="text-sm text-text-tertiary hover:text-text-primary transition-colors">Личный кабинет</Link></li>
-              <li><Link to="/trainer" className="text-sm text-text-tertiary hover:text-text-primary transition-colors">Тренажёр</Link></li>
-              <li><Link to="/exam" className="text-sm text-text-tertiary hover:text-text-primary transition-colors">Режим экзамена</Link></li>
+            <h4 className="mb-4 text-xs font-semibold uppercase tracking-[0.16em] text-text-tertiary">Продукт</h4>
+            <ul className="space-y-3">
+              {productLinks.map((item) => (
+                <li key={item.to}>
+                  <Link to={item.to} className="text-sm text-text-secondary transition-colors hover:text-text-primary">
+                    {item.label}
+                  </Link>
+                </li>
+              ))}
             </ul>
           </div>
 
-          {/* Resources */}
           <div>
-            <h4 className="text-sm font-semibold text-text-primary uppercase tracking-wider mb-4">Ресурсы</h4>
-            <ul className="space-y-2.5">
-              <li><a href="#" className="text-sm text-text-tertiary hover:text-text-primary transition-colors">Критерии ФИПИ 2026</a></li>
-              <li><a href="#" className="text-sm text-text-tertiary hover:text-text-primary transition-colors">Банк аргументов</a></li>
-              <li><a href="#" className="text-sm text-text-tertiary hover:text-text-primary transition-colors">Генератор тем</a></li>
-              <li><a href="#" className="text-sm text-text-tertiary hover:text-text-primary transition-colors">FAQ</a></li>
+            <h4 className="mb-4 text-xs font-semibold uppercase tracking-[0.16em] text-text-tertiary">Ресурсы и контакты</h4>
+            <ul className="space-y-3">
+              {libraryLinks.map((item) => (
+                <li key={item.label}>
+                  <a href={item.href} className="text-sm text-text-secondary transition-colors hover:text-text-primary">
+                    {item.label}
+                  </a>
+                </li>
+              ))}
+              <li className="pt-2">
+                <a href="mailto:support@anti-sliv.ru" className="inline-flex items-center gap-2 text-sm text-text-secondary transition-colors hover:text-text-primary">
+                  <Mail className="h-4 w-4 text-accent" />
+                  support@anti-sliv.ru
+                </a>
+              </li>
+              <li>
+                <div className="inline-flex items-center gap-2 text-sm text-text-secondary">
+                  <MapPin className="h-4 w-4 text-accent" />
+                  Москва, Россия
+                </div>
+              </li>
             </ul>
           </div>
         </div>
 
-        {/* Bottom */}
-        <div className="border-t border-border-default mt-8 pt-8 flex flex-col sm:flex-row items-center justify-between gap-4">
-          <p className="text-xs text-text-tertiary">
-            &copy; 2026 Anti-Sliv. Все права защищены.
-          </p>
-          <div className="flex items-center gap-6">
-            <a href="#" className="text-xs text-text-tertiary hover:text-text-primary transition-colors">Политика конфиденциальности</a>
-            <a href="#" className="text-xs text-text-tertiary hover:text-text-primary transition-colors">Условия использования</a>
+        <div className="mt-12 flex flex-col gap-4 border-t border-border-default pt-6 text-xs text-text-tertiary sm:flex-row sm:items-center sm:justify-between">
+          <p>© 2026 Anti-Sliv. Все права защищены.</p>
+          <div className="flex items-center gap-5">
+            <a href="#" className="transition-colors hover:text-text-primary">Политика конфиденциальности</a>
+            <a href="#" className="transition-colors hover:text-text-primary">Условия использования</a>
           </div>
         </div>
       </div>

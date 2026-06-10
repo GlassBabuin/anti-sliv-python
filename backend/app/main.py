@@ -8,6 +8,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from loguru import logger
 import sys
 import os
+import asyncio
 
 # Remove default loguru handler
 logger.remove()
@@ -34,9 +35,40 @@ async def lifespan(app: FastAPI):
 
     settings = get_settings()
     logger.info(f"Starting Anti-Sliv backend (env: {settings.app_env})")
+    app.state.proxy_ready = False
+    app.state.proxy_mode = "none"
+    app.state.proxy_monitor_task = None
 
     # Init database
     await init_db()
+
+    # Proxy bootstrap
+    try:
+        from app.proxy import ensure_proxy_active, start_proxy_background, stop_proxy
+
+        proxy_related_env = any([
+            (settings.proxy_subscription_vless or "").strip(),
+            (settings.proxy_subscription_ss or "").strip(),
+            (os.getenv("HTTP_PROXY") or "").strip(),
+            (os.getenv("HTTPS_PROXY") or "").strip(),
+            (os.getenv("ALL_PROXY") or "").strip(),
+        ])
+        auto_start = (os.getenv("PROXY_AUTO_START") or "1").strip().lower() not in {"0", "false", "no", "off"}
+
+        if proxy_related_env and auto_start:
+            proxy_ok = await ensure_proxy_active()
+            app.state.proxy_ready = proxy_ok
+            app.state.proxy_mode = "proxy" if proxy_ok and any((os.getenv(name) or "").strip() for name in ("HTTP_PROXY", "HTTPS_PROXY", "ALL_PROXY")) else "direct"
+            if proxy_ok:
+                logger.info(f"Proxy route ready for Gemini (mode: {app.state.proxy_mode})")
+                app.state.proxy_monitor_task = asyncio.create_task(start_proxy_background())
+            else:
+                logger.warning("Proxy route could not be established — Gemini may be unavailable in restricted regions")
+        else:
+            app.state.proxy_mode = "direct"
+            logger.info("Proxy auto-start skipped — using direct Gemini route if available")
+    except Exception as e:
+        logger.warning(f"Proxy manager init skipped: {e}")
 
     # Log key pool info
     if settings.gemini_api_keys:
@@ -64,6 +96,20 @@ async def lifespan(app: FastAPI):
         logger.warning(f"Redis not available: {e} — running without cache")
 
     yield
+
+    monitor_task = getattr(app.state, "proxy_monitor_task", None)
+    if monitor_task:
+        monitor_task.cancel()
+        try:
+            await monitor_task
+        except asyncio.CancelledError:
+            pass
+
+    try:
+        from app.proxy import stop_proxy
+        stop_proxy()
+    except Exception:
+        pass
 
     await close_db()
     logger.info("Shutting down Anti-Sliv backend")
@@ -103,4 +149,11 @@ app.include_router(topics.router, prefix="/api/v1/topics", tags=["Topics"])
 
 @app.get("/health")
 async def health():
-    return {"status": "ok", "version": "1.0.0", "env": settings.app_env}
+    return {
+        "status": "ok",
+        "version": "1.0.0",
+        "env": settings.app_env,
+        "proxy_mode": getattr(app.state, "proxy_mode", "unknown"),
+        "proxy_ready": getattr(app.state, "proxy_ready", False),
+        "has_proxy_env": any((os.getenv(name) or "").strip() for name in ("HTTP_PROXY", "HTTPS_PROXY", "ALL_PROXY")),
+    }

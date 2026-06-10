@@ -97,6 +97,35 @@ Run → Edit Configurations → + → Python
 - Command: `run`
 - Scripts: `dev`
 
+### Проверка прокси и Gemini ДО запуска
+
+Если хочешь сначала убедиться, что маршрут до Gemini работает, запусти self-test:
+
+```bash
+python run.py --proxy-test
+```
+
+Если сервер находится вне РФ и Gemini доступен напрямую, launcher так и напишет, что прокси не нужен.
+Если ты хочешь принудительно проверить именно прокси-маршрут, включи:
+
+```bash
+PROXY_FORCE=1 python run.py --proxy-test
+```
+
+Полезные переменные:
+
+```bash
+PROXY_FORCE=1                # всегда использовать/проверять прокси, даже если direct route работает
+PROXY_MAX_NODES=6            # сколько нод из подписки пробовать при старте
+PROXY_MONITOR_INTERVAL=300   # интервал перепроверки в секундах
+PROXY_LOCAL_SOCKS_PORT=10808 # локальный SOCKS5 порт Xray
+```
+
+Логи:
+- launcher: `logs/launcher_YYYY-MM-DD.log`
+- backend: `backend/logs/app_YYYY-MM-DD.log`
+- proxy/xray: `backend/logs/proxy_manager.log`
+
 ### Шаг 6: Запусти!
 
 **Вариант A — Полный запуск (один клик):**

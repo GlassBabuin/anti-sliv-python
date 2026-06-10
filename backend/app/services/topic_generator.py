@@ -1,111 +1,106 @@
 """
-Topic Generator — generates realistic EGE essay topics using argument bank.
+Topic Generator — generates realistic EGE essay topics by subject.
 """
 
 import random
-from app.services.argument_bank import ALL_ARGUMENTS, get_random_arguments
 
+from app.services.argument_bank import ALL_ARGUMENTS
 
-# EGE-style topic templates
-TOPIC_TEMPLATES = [
-    {
-        "intro": "Каждый человек хотя бы раз задумывался о том,",
-        "themes": [
-            "какова истинная цена человеческой жизни",
-            "можно ли простить предательство",
-            "что важнее — правда или спокойствие",
-            "способен ли один человек изменить мир",
-            "где граница между смелостью и безрассудством",
-        ],
-    },
-    {
-        "intro": "Почему люди иногда выбирают путь, который ведёт к разрушению?",
-        "themes": [],
-    },
-    {
-        "intro": "В чём заключается истинное величие человека?",
-        "themes": [],
-    },
-    {
-        "intro": "Может ли наука заменить совесть?",
-        "themes": [],
-    },
-    {
-        "intro": "Почему так важно помнить прошлое?",
-        "themes": [],
-    },
-    {
-        "intro": "Что делает человека по-настоящему счастливым?",
-        "themes": [],
-    },
-    {
-        "intro": "Всегда ли цель оправдывает средства?",
-        "themes": [],
-    },
-    {
-        "intro": "Как связаны свобода и ответственность?",
-        "themes": [],
-    },
-    {
-        "intro": "Почему люди боятся быть собой?",
-        "themes": [],
-    },
-    {
-        "intro": "В чём сила и слабость современного общества?",
-        "themes": [],
-    },
+SUBJECT_TEMPLATES = {
+    "russian": [
+        "Каждый человек хотя бы раз задумывался о том, {theme}.",
+        "Почему люди иногда выбирают путь, который ведёт к разрушению?",
+        "В чём заключается истинное величие человека?",
+        "Что делает человека по-настоящему счастливым?",
+        "Всегда ли цель оправдывает средства?",
+        "Как связаны свобода и ответственность?",
+    ],
+    "literature": [
+        "Как литература помогает понять природу человека?",
+        "Почему конфликт ценностей остаётся центральной темой искусства?",
+        "Можно ли назвать героя по-настоящему свободным?",
+        "Как произведения русской классики раскрывают проблему нравственного выбора?",
+    ],
+    "social_studies": [
+        "Почему личная ответственность важна для общества?",
+        "Как соотносятся свобода личности и интересы государства?",
+        "Всегда ли закон и справедливость совпадают?",
+        "Почему гражданская активность влияет на будущее страны?",
+    ],
+    "history": [
+        "Почему важно изучать причины исторических событий, а не только их последствия?",
+        "Как роль личности влияет на ход истории?",
+        "Можно ли избежать повторения исторических ошибок?",
+        "Почему реформы нередко вызывают сопротивление общества?",
+    ],
+    "english": [
+        "Why is personal responsibility important in modern society?",
+        "Can technology improve human relationships?",
+        "What makes a person morally strong?",
+        "Why do people need historical memory?",
+    ],
+}
+
+THEMES = [
+    "какова истинная цена человеческой жизни",
+    "можно ли простить предательство",
+    "что важнее — правда или спокойствие",
+    "способен ли один человек изменить мир",
+    "где граница между смелостью и безрассудством",
 ]
 
 
-def generate_topic(difficulty: str = "medium") -> dict:
+
+def generate_topic(subject: str = "russian", difficulty: str = "medium") -> dict:
     """Generate a single EGE-style topic."""
-    template = random.choice(TOPIC_TEMPLATES)
+    templates = SUBJECT_TEMPLATES.get(subject, SUBJECT_TEMPLATES["russian"])
+    template = random.choice(templates)
+    theme = random.choice(THEMES)
+    title = template.format(theme=theme) if "{theme}" in template else template
+    argument = random.choice(ALL_ARGUMENTS)
 
-    # Generate text snippet
-    arg = random.choice(ALL_ARGUMENTS)
+    snippet_prefix = {
+        "russian": "Размышляя над этим вопросом, автор обращается к истории, которая может служить примером.",
+        "literature": "Автор текста связывает проблему с конфликтом характеров и нравственным выбором героев.",
+        "social_studies": "Автор рассматривает проблему через призму общественных отношений, права и ответственности.",
+        "history": "Автор обращается к историческим примерам, чтобы показать причины и последствия человеческих решений.",
+        "english": "The author reflects on the issue through an example that reveals human values and choices.",
+    }.get(subject, "Автор рассматривает проблему через конкретный пример.")
 
-    if template["themes"]:
-        theme = random.choice(template["themes"])
-        text_snippet = f"{template['intro']} {theme} "
-    else:
-        text_snippet = f"{template['intro']} "
-
-    # Add some filler text in the style of FIPI
-    text_snippet += (
-        f"Размышляя над этим вопросом, автор обращается к истории, "
-        f"которая может служить примером. "
-        f"«{arg.description[:100]}...» "
-        f"Этот пример заставляет задуматься о том, "
-        f"какие ценности определяют нашу жизнь и выбор."
+    text_snippet = (
+        f"{title} {snippet_prefix} "
+        f"«{argument.description[:140]}...» "
+        f"Этот пример подводит к размышлению о том, какие ценности определяют позицию человека."
     )
 
-    # Generate hints
     hints = [
-        f"Подумай о том, как {arg.problem_keywords[0]} связана с темой текста",
-        f"Приведи пример из {arg.source}",
-        f"Сформулируй свою позицию по проблеме",
+        f"Подумай, как тема связана с понятием «{argument.problem_keywords[0]}»",
+        f"Подбери аргумент из источника: {argument.source}",
+        "Сформулируй чёткую позицию и приведи объяснение связи аргумента с проблемой",
     ]
 
     return {
-        "topic": template["intro"],
+        "subject": subject,
+        "topic": title,
         "text_snippet": text_snippet,
         "hints": hints,
         "difficulty": difficulty,
         "suggested_argument": {
-            "title": arg.title,
-            "source": arg.source,
-            "keywords": arg.problem_keywords[:3],
+            "title": argument.title,
+            "source": argument.source,
+            "keywords": argument.problem_keywords[:3],
         },
     }
 
 
-def generate_topics(count: int = 5, difficulty: str = "medium") -> list[dict]:
-    """Generate multiple EGE-style topics."""
-    topics = []
-    seen = set()
 
-    for _ in range(count):
-        topic = generate_topic(difficulty)
+def generate_topics(count: int = 5, difficulty: str = "medium", subject: str = "russian") -> list[dict]:
+    """Generate multiple EGE-style topics."""
+    topics: list[dict] = []
+    seen: set[str] = set()
+
+    while len(topics) < count and len(seen) < 100:
+        topic = generate_topic(subject=subject, difficulty=difficulty)
         if topic["topic"] not in seen:
             seen.add(topic["topic"])
             topics.append(topic)

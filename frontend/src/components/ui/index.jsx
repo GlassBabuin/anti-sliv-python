@@ -14,7 +14,7 @@ export const Button = React.forwardRef(({
   const base = 'inline-flex items-center justify-center gap-2 rounded-lg font-medium transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-bg-base disabled:pointer-events-none disabled:opacity-50 select-none'
 
   const variants = {
-    primary: 'bg-gradient-accent text-text-inverse hover:shadow-[0_0_20px_var(--accent-glow)] hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.98]',
+    primary: 'bg-gradient-accent text-text-inverse hover:shadow-[0_0_20px_rgba(139,92,246,0.3)] hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.98]',
     secondary: 'bg-transparent border border-border-strong text-text-primary hover:bg-bg-active hover:border-border-strong',
     ghost: 'bg-transparent text-text-secondary hover:bg-bg-active hover:text-text-primary',
     danger: 'bg-error/10 text-error border border-error/20 hover:bg-error/20',
@@ -50,7 +50,7 @@ export const Card = ({ className, children, hover = false, accent = false, glass
   <div className={cn(
     'rounded-xl transition-all duration-200',
     accent && 'bg-bg-elevated border border-accent/20 border-l-[3px] border-l-accent',
-    glass && 'backdrop-blur-xl border bg-[var(--surface-glass)] border-[var(--surface-glass-border)]',
+    glass && 'bg-white/[0.02] backdrop-blur-xl border border-white/[0.05]',
     hover && 'bg-bg-elevated border border-border-default hover:border-border-strong hover:-translate-y-0.5 hover:shadow-lg',
     !accent && !glass && !hover && 'bg-bg-elevated border border-border-default',
     className
@@ -86,7 +86,6 @@ export const Textarea = React.forwardRef(({ className, error, ...props }, ref) =
 export const Badge = ({ variant = 'default', className, children, dot }) => {
   const variants = {
     default: 'bg-accent/10 text-accent border border-accent/15',
-    accent: 'bg-accent/10 text-accent border border-accent/15',
     success: 'bg-success/10 text-success border border-success/20',
     warning: 'bg-warning/10 text-warning border border-warning/20',
     error: 'bg-error/10 text-error border border-error/20',
@@ -136,7 +135,7 @@ export const Modal = ({ open, onClose, title, children, className }) => {
   if (!open) return null
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-      <div className="absolute inset-0 bg-[var(--overlay)] backdrop-blur-sm" onClick={onClose} />
+      <div className="absolute inset-0 bg-black/60 backdrop-blur-sm" onClick={onClose} />
       <div className={cn('relative bg-bg-floating border border-border-strong rounded-2xl p-8 max-w-md w-full shadow-xl', className)}>
         {title && <h3 className="text-lg font-semibold text-text-primary mb-4">{title}</h3>}
         {children}

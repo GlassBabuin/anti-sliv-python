@@ -32,6 +32,10 @@ data/*.db
 logs/
 *.log
 
+# Proxy manager runtime / binaries
+backend/app/proxy/.xray/
+backend/app/proxy/.runtime/
+
 # OS
 .DS_Store
 Thumbs.db

@@ -1,0 +1,15 @@
+{
+  "subject": "social_studies",
+  "task": "ege_social",
+  "year": 2026,
+  "max_total_score": 22,
+  "criteria": [
+    {"id": "K1", "name_ru": "Понимание проблемы", "max_score": 3},
+    {"id": "K2", "name_ru": "Теоретическая точность", "max_score": 3},
+    {"id": "K3", "name_ru": "Аргументация", "max_score": 3},
+    {"id": "K4", "name_ru": "Использование обществоведческих понятий", "max_score": 3},
+    {"id": "K5", "name_ru": "Логика и структура", "max_score": 3},
+    {"id": "K6", "name_ru": "Речевая грамотность", "max_score": 3},
+    {"id": "K7", "name_ru": "Орфография и пунктуация", "max_score": 4}
+  ]
+}

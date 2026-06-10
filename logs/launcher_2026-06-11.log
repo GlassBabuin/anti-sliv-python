@@ -1,0 +1,216 @@
+2026-06-11 15:57:43.285 | INFO     | __main__:main_async:362 - 🔍 Этап 1/5: Проверка зависимостей...
+2026-06-11 15:57:43.285 | INFO     | __main__:check_python:87 - ✅ Python 3.13.13
+2026-06-11 15:57:43.286 | INFO     | __main__:install_python_deps:97 - 📦 Установка Python зависимостей...
+2026-06-11 15:57:43.969 | INFO     | __main__:install_python_deps:103 - ✅ Python зависимости готовы
+2026-06-11 15:57:43.969 | INFO     | __main__:load_env:123 - 📄 Загружаю .env
+2026-06-11 15:57:43.969 | INFO     | __main__:load_env:140 - 🔑 Найдено 6 Gemini ключей
+2026-06-11 15:57:43.974 | INFO     | __main__:check_node:160 - ✅ Node.js v20.20.2
+2026-06-11 15:57:43.975 | INFO     | __main__:main_async:371 - 🔍 Этап 2/5: Proxy Manager v6.0...
+2026-06-11 15:57:43.975 | INFO     | __main__:run_proxy_manager:193 - 🌐 Этап: Proxy Manager v6.0...
+2026-06-11 15:57:59.993 | INFO     | __main__:run_proxy_manager:201 - ✅ Маршрут до Gemini активен!
+2026-06-11 15:57:59.994 | INFO     | __main__:main_async:377 - 🔍 Этап 3/5: Key Manager...
+2026-06-11 15:57:59.994 | INFO     | __main__:init_key_manager:233 - 🔑 Этап: Key Manager...
+2026-06-11 15:58:00.103 | INFO     | app.services.key_manager:__init__:83 - KeyManager: 6 keys loaded. Active: #1 (AIzaSyA...5Ag)
+2026-06-11 15:58:00.103 | INFO     | __main__:init_key_manager:240 - ✅ Key Manager: 6 ключей доступно
+2026-06-11 15:58:00.103 | INFO     | __main__:init_key_manager:241 - 📊 Статус ключей:
+  [OK] Key #1 (AIzaSyA...5Ag) req=0 err=0 <- ACTIVE
+  [OK] Key #2 (AIzaSyD...e6o) req=0 err=0
+  [OK] Key #3 (AIzaSyC...ihs) req=0 err=0
+  [OK] Key #4 (AIzaSyC...BpA) req=0 err=0
+  [OK] Key #5 (AIzaSyC...Nwg) req=0 err=0
+  [OK] Key #6 (AIzaSyC...7gI) req=0 err=0
+2026-06-11 15:58:00.104 | INFO     | __main__:main_async:386 - 🔍 Этап 4/5: Backend...
+2026-06-11 15:58:00.104 | INFO     | __main__:start_backend:283 - 🚀 Этап: Backend на http://0.0.0.0:8000
+2026-06-11 15:58:02.107 | INFO     | __main__:main:421 - 🎉 Anti-Sliv запущен успешно!
+2026-06-11 15:58:02.107 | INFO     | __main__:main:422 -    📡 Backend API:  http://localhost:8000
+2026-06-11 15:58:02.107 | INFO     | __main__:main:423 -    📡 API Docs:     http://localhost:8000/docs
+2026-06-11 15:58:02.107 | INFO     | __main__:main:426 -    ⛔ Ctrl+C для остановки
+2026-06-11 15:58:10.950 | INFO     | __main__:shutdown:336 - ⛔ Остановка всех серверов...
+2026-06-11 15:58:10.950 | INFO     | __main__:shutdown:340 -    Остановка PID 1985...
+2026-06-11 15:58:15.952 | INFO     | __main__:stop_proxy:329 - 🛑 Proxy Manager остановлен
+2026-06-11 15:58:15.953 | INFO     | __main__:shutdown:348 - ✅ Все серверы остановлены
+2026-06-11 16:08:31.601 | INFO     | __main__:main_async:376 - 🔍 Этап 1/5: Проверка зависимостей...
+2026-06-11 16:08:31.601 | INFO     | __main__:check_python:87 - ✅ Python 3.13.13
+2026-06-11 16:08:31.602 | INFO     | __main__:install_python_deps:97 - 📦 Установка Python зависимостей...
+2026-06-11 16:08:32.458 | INFO     | __main__:install_python_deps:103 - ✅ Python зависимости готовы
+2026-06-11 16:08:32.459 | INFO     | __main__:load_env:123 - 📄 Загружаю .env
+2026-06-11 16:08:32.460 | INFO     | __main__:load_env:140 - 🔑 Найдено 2 Gemini ключей
+2026-06-11 16:08:32.473 | INFO     | __main__:check_node:160 - ✅ Node.js v20.20.2
+2026-06-11 16:08:32.474 | INFO     | __main__:main_async:385 - 🔍 Этап 2/5: Proxy Manager v6.0...
+2026-06-11 16:08:32.474 | INFO     | __main__:run_proxy_manager:193 - 🌐 Этап: Proxy Manager v6.0...
+2026-06-11 16:08:45.411 | INFO     | __main__:run_proxy_manager:201 - ✅ Маршрут до Gemini активен!
+2026-06-11 16:08:45.411 | INFO     | __main__:main_async:391 - 🔍 Этап 3/5: Key Manager...
+2026-06-11 16:08:45.412 | INFO     | __main__:init_key_manager:233 - 🔑 Этап: Key Manager...
+2026-06-11 16:08:45.521 | INFO     | app.services.key_manager:__init__:83 - KeyManager: 2 keys loaded. Active: #1 (BAD_KEY...KEY)
+2026-06-11 16:08:45.521 | INFO     | __main__:init_key_manager:240 - ✅ Key Manager: 2 ключей доступно
+2026-06-11 16:08:45.521 | INFO     | __main__:init_key_manager:241 - 📊 Статус ключей:
+  [OK] Key #1 (BAD_KEY...KEY) req=0 err=0 <- ACTIVE
+  [OK] Key #2 (AIzaSyD...e6o) req=0 err=0
+2026-06-11 16:08:45.521 | INFO     | __main__:run_gemini_smoke_test:251 - 🧪 Этап: Gemini smoke test...
+2026-06-11 16:08:48.967 | INFO     | __main__:run_gemini_smoke_test:282 - ✅ Gemini smoke test successful on key #2: 'Да'
+2026-06-11 16:08:48.968 | INFO     | __main__:main:426 - 🏁 Proxy/Gemini self-test завершён
+2026-06-11 16:09:22.384 | INFO     | __main__:main_async:381 - 🔍 Этап 1/5: Проверка зависимостей...
+2026-06-11 16:09:22.384 | INFO     | __main__:check_python:87 - ✅ Python 3.13.13
+2026-06-11 16:09:22.384 | INFO     | __main__:install_python_deps:97 - 📦 Установка Python зависимостей...
+2026-06-11 16:09:23.050 | INFO     | __main__:install_python_deps:103 - ✅ Python зависимости готовы
+2026-06-11 16:09:23.051 | INFO     | __main__:load_env:123 - 📄 Загружаю .env
+2026-06-11 16:09:23.051 | INFO     | __main__:load_env:140 - 🔑 Найдено 6 Gemini ключей
+2026-06-11 16:09:23.055 | INFO     | __main__:check_node:160 - ✅ Node.js v20.20.2
+2026-06-11 16:09:23.056 | INFO     | __main__:main_async:390 - 🔍 Этап 2/5: Proxy Manager v6.0...
+2026-06-11 16:09:23.056 | INFO     | __main__:run_proxy_manager:193 - 🌐 Этап: Proxy Manager v6.0...
+2026-06-11 16:09:53.522 | INFO     | __main__:main_async:381 - 🔍 Этап 1/5: Проверка зависимостей...
+2026-06-11 16:09:53.522 | INFO     | __main__:check_python:87 - ✅ Python 3.13.13
+2026-06-11 16:09:53.522 | INFO     | __main__:install_python_deps:97 - 📦 Установка Python зависимостей...
+2026-06-11 16:09:54.194 | INFO     | __main__:install_python_deps:103 - ✅ Python зависимости готовы
+2026-06-11 16:09:54.194 | INFO     | __main__:load_env:123 - 📄 Загружаю .env
+2026-06-11 16:09:54.195 | INFO     | __main__:load_env:140 - 🔑 Найдено 6 Gemini ключей
+2026-06-11 16:09:54.199 | INFO     | __main__:check_node:160 - ✅ Node.js v20.20.2
+2026-06-11 16:09:54.199 | INFO     | __main__:main_async:390 - 🔍 Этап 2/5: Proxy Manager v6.0...
+2026-06-11 16:09:54.199 | INFO     | __main__:run_proxy_manager:193 - 🌐 Этап: Proxy Manager v6.0...
+2026-06-11 16:10:40.126 | INFO     | __main__:run_proxy_manager:201 - ✅ Маршрут до Gemini активен!
+2026-06-11 16:10:40.127 | INFO     | __main__:main_async:396 - 🔍 Этап 3/5: Key Manager...
+2026-06-11 16:10:40.127 | INFO     | __main__:init_key_manager:233 - 🔑 Этап: Key Manager...
+2026-06-11 16:10:40.290 | INFO     | app.services.key_manager:__init__:83 - KeyManager: 6 keys loaded. Active: #1 (AIzaSyA...5Ag)
+2026-06-11 16:10:40.291 | INFO     | __main__:init_key_manager:240 - ✅ Key Manager: 6 ключей доступно
+2026-06-11 16:10:40.291 | INFO     | __main__:init_key_manager:241 - 📊 Статус ключей:
+  [OK] Key #1 (AIzaSyA...5Ag) req=0 err=0 <- ACTIVE
+  [OK] Key #2 (AIzaSyD...e6o) req=0 err=0
+  [OK] Key #3 (AIzaSyC...ihs) req=0 err=0
+  [OK] Key #4 (AIzaSyC...BpA) req=0 err=0
+  [OK] Key #5 (AIzaSyC...Nwg) req=0 err=0
+  [OK] Key #6 (AIzaSyC...7gI) req=0 err=0
+2026-06-11 16:10:40.291 | INFO     | __main__:main_async:405 - 🔍 Этап 4/5: Backend...
+2026-06-11 16:10:40.291 | INFO     | __main__:start_backend:298 - 🚀 Этап: Backend на http://0.0.0.0:8000 (reload=off)
+2026-06-11 16:10:42.295 | INFO     | __main__:main:440 - 🎉 Anti-Sliv запущен успешно!
+2026-06-11 16:10:42.295 | INFO     | __main__:main:441 -    📡 Backend API:  http://localhost:8000
+2026-06-11 16:10:42.296 | INFO     | __main__:main:442 -    📡 API Docs:     http://localhost:8000/docs
+2026-06-11 16:10:42.296 | INFO     | __main__:main:445 -    ⛔ Ctrl+C для остановки
+2026-06-11 16:11:11.327 | INFO     | __main__:run_proxy_manager:201 - ✅ Маршрут до Gemini активен!
+2026-06-11 16:11:11.327 | INFO     | __main__:main_async:396 - 🔍 Этап 3/5: Key Manager...
+2026-06-11 16:11:11.327 | INFO     | __main__:init_key_manager:233 - 🔑 Этап: Key Manager...
+2026-06-11 16:11:11.520 | INFO     | app.services.key_manager:__init__:83 - KeyManager: 6 keys loaded. Active: #1 (AIzaSyA...5Ag)
+2026-06-11 16:11:11.520 | INFO     | __main__:init_key_manager:240 - ✅ Key Manager: 6 ключей доступно
+2026-06-11 16:11:11.520 | INFO     | __main__:init_key_manager:241 - 📊 Статус ключей:
+  [OK] Key #1 (AIzaSyA...5Ag) req=0 err=0 <- ACTIVE
+  [OK] Key #2 (AIzaSyD...e6o) req=0 err=0
+  [OK] Key #3 (AIzaSyC...ihs) req=0 err=0
+  [OK] Key #4 (AIzaSyC...BpA) req=0 err=0
+  [OK] Key #5 (AIzaSyC...Nwg) req=0 err=0
+  [OK] Key #6 (AIzaSyC...7gI) req=0 err=0
+2026-06-11 16:11:11.520 | INFO     | __main__:main_async:405 - 🔍 Этап 4/5: Backend...
+2026-06-11 16:11:11.521 | INFO     | __main__:start_backend:298 - 🚀 Этап: Backend на http://0.0.0.0:8000 (reload=off)
+2026-06-11 16:11:13.526 | INFO     | __main__:main:440 - 🎉 Anti-Sliv запущен успешно!
+2026-06-11 16:11:13.527 | INFO     | __main__:main:441 -    📡 Backend API:  http://localhost:8000
+2026-06-11 16:11:13.527 | INFO     | __main__:main:442 -    📡 API Docs:     http://localhost:8000/docs
+2026-06-11 16:11:13.527 | INFO     | __main__:main:445 -    ⛔ Ctrl+C для остановки
+2026-06-11 16:11:42.465 | INFO     | __main__:main_async:381 - 🔍 Этап 1/5: Проверка зависимостей...
+2026-06-11 16:11:42.466 | INFO     | __main__:check_python:87 - ✅ Python 3.13.13
+2026-06-11 16:11:42.466 | INFO     | __main__:install_python_deps:97 - 📦 Установка Python зависимостей...
+2026-06-11 16:11:43.642 | INFO     | __main__:install_python_deps:103 - ✅ Python зависимости готовы
+2026-06-11 16:11:43.642 | INFO     | __main__:load_env:123 - 📄 Загружаю .env
+2026-06-11 16:11:43.643 | INFO     | __main__:load_env:140 - 🔑 Найдено 6 Gemini ключей
+2026-06-11 16:11:43.895 | INFO     | __main__:check_node:160 - ✅ Node.js v20.20.2
+2026-06-11 16:11:43.895 | INFO     | __main__:main_async:390 - 🔍 Этап 2/5: Proxy Manager v6.0...
+2026-06-11 16:11:43.896 | INFO     | __main__:run_proxy_manager:193 - 🌐 Этап: Proxy Manager v6.0...
+2026-06-11 16:12:02.321 | INFO     | __main__:run_proxy_manager:201 - ✅ Маршрут до Gemini активен!
+2026-06-11 16:12:02.321 | INFO     | __main__:main_async:396 - 🔍 Этап 3/5: Key Manager...
+2026-06-11 16:12:02.321 | INFO     | __main__:init_key_manager:233 - 🔑 Этап: Key Manager...
+2026-06-11 16:12:02.506 | INFO     | app.services.key_manager:__init__:83 - KeyManager: 6 keys loaded. Active: #1 (AIzaSyA...5Ag)
+2026-06-11 16:12:02.506 | INFO     | __main__:init_key_manager:240 - ✅ Key Manager: 6 ключей доступно
+2026-06-11 16:12:02.506 | INFO     | __main__:init_key_manager:241 - 📊 Статус ключей:
+  [OK] Key #1 (AIzaSyA...5Ag) req=0 err=0 <- ACTIVE
+  [OK] Key #2 (AIzaSyD...e6o) req=0 err=0
+  [OK] Key #3 (AIzaSyC...ihs) req=0 err=0
+  [OK] Key #4 (AIzaSyC...BpA) req=0 err=0
+  [OK] Key #5 (AIzaSyC...Nwg) req=0 err=0
+  [OK] Key #6 (AIzaSyC...7gI) req=0 err=0
+2026-06-11 16:12:02.507 | INFO     | __main__:run_gemini_smoke_test:251 - 🧪 Этап: Gemini smoke test...
+2026-06-11 16:12:09.217 | INFO     | __main__:run_gemini_smoke_test:282 - ✅ Gemini smoke test successful on key #2: 'Работает'
+2026-06-11 16:12:09.219 | INFO     | __main__:main:431 - 🏁 Proxy/Gemini self-test завершён
+2026-06-11 16:12:23.116 | INFO     | __main__:shutdown:355 - ⛔ Остановка всех серверов...
+2026-06-11 16:12:23.116 | INFO     | __main__:shutdown:359 -    Остановка PID 2393...
+2026-06-11 16:12:28.120 | INFO     | __main__:stop_proxy:348 - 🛑 Proxy Manager остановлен
+2026-06-11 16:12:28.121 | INFO     | __main__:shutdown:367 - ✅ Все серверы остановлены
+2026-06-11 16:12:33.213 | INFO     | __main__:main_async:381 - 🔍 Этап 1/5: Проверка зависимостей...
+2026-06-11 16:12:33.214 | INFO     | __main__:check_python:87 - ✅ Python 3.13.13
+2026-06-11 16:12:33.214 | INFO     | __main__:install_python_deps:97 - 📦 Установка Python зависимостей...
+2026-06-11 16:12:33.879 | INFO     | __main__:install_python_deps:103 - ✅ Python зависимости готовы
+2026-06-11 16:12:33.879 | INFO     | __main__:load_env:123 - 📄 Загружаю .env
+2026-06-11 16:12:33.879 | INFO     | __main__:load_env:140 - 🔑 Найдено 6 Gemini ключей
+2026-06-11 16:12:33.884 | INFO     | __main__:check_node:160 - ✅ Node.js v20.20.2
+2026-06-11 16:12:33.884 | INFO     | __main__:main_async:390 - 🔍 Этап 2/5: Proxy Manager v6.0...
+2026-06-11 16:12:33.885 | INFO     | __main__:run_proxy_manager:193 - 🌐 Этап: Proxy Manager v6.0...
+2026-06-11 16:12:50.993 | INFO     | __main__:run_proxy_manager:201 - ✅ Маршрут до Gemini активен!
+2026-06-11 16:12:50.993 | INFO     | __main__:main_async:396 - 🔍 Этап 3/5: Key Manager...
+2026-06-11 16:12:50.993 | INFO     | __main__:init_key_manager:233 - 🔑 Этап: Key Manager...
+2026-06-11 16:12:51.095 | INFO     | app.services.key_manager:__init__:83 - KeyManager: 6 keys loaded. Active: #1 (AIzaSyA...5Ag)
+2026-06-11 16:12:51.095 | INFO     | __main__:init_key_manager:240 - ✅ Key Manager: 6 ключей доступно
+2026-06-11 16:12:51.095 | INFO     | __main__:init_key_manager:241 - 📊 Статус ключей:
+  [OK] Key #1 (AIzaSyA...5Ag) req=0 err=0 <- ACTIVE
+  [OK] Key #2 (AIzaSyD...e6o) req=0 err=0
+  [OK] Key #3 (AIzaSyC...ihs) req=0 err=0
+  [OK] Key #4 (AIzaSyC...BpA) req=0 err=0
+  [OK] Key #5 (AIzaSyC...Nwg) req=0 err=0
+  [OK] Key #6 (AIzaSyC...7gI) req=0 err=0
+2026-06-11 16:12:51.095 | INFO     | __main__:main_async:405 - 🔍 Этап 4/5: Backend...
+2026-06-11 16:12:51.095 | INFO     | __main__:start_backend:298 - 🚀 Этап: Backend на http://0.0.0.0:8000 (reload=off)
+2026-06-11 16:12:53.098 | INFO     | __main__:main:440 - 🎉 Anti-Sliv запущен успешно!
+2026-06-11 16:12:53.098 | INFO     | __main__:main:441 -    📡 Backend API:  http://localhost:8000
+2026-06-11 16:12:53.098 | INFO     | __main__:main:442 -    📡 API Docs:     http://localhost:8000/docs
+2026-06-11 16:12:53.098 | INFO     | __main__:main:445 -    ⛔ Ctrl+C для остановки
+2026-06-11 16:13:12.078 | INFO     | __main__:shutdown:355 - ⛔ Остановка всех серверов...
+2026-06-11 16:13:12.078 | INFO     | __main__:shutdown:359 -    Остановка PID 2622...
+2026-06-11 16:13:17.079 | INFO     | __main__:stop_proxy:348 - 🛑 Proxy Manager остановлен
+2026-06-11 16:13:17.079 | INFO     | __main__:shutdown:367 - ✅ Все серверы остановлены
+2026-06-11 16:19:09.088 | INFO     | __main__:main_async:404 - 🔍 Этап 1/5: Проверка зависимостей...
+2026-06-11 16:19:09.088 | INFO     | __main__:check_python:87 - ✅ Python 3.13.13
+2026-06-11 16:19:09.089 | INFO     | __main__:install_python_deps:97 - 📦 Установка Python зависимостей...
+2026-06-11 16:19:09.810 | INFO     | __main__:install_python_deps:103 - ✅ Python зависимости готовы
+2026-06-11 16:19:09.810 | INFO     | __main__:load_env:123 - 📄 Загружаю .env
+2026-06-11 16:19:09.811 | INFO     | __main__:load_env:140 - 🔑 Найдено 6 Gemini ключей
+2026-06-11 16:19:09.816 | INFO     | __main__:check_node:160 - ✅ Node.js v20.20.2
+2026-06-11 16:19:09.816 | INFO     | __main__:main_async:413 - 🔍 Этап 2/5: Proxy Manager v6.0...
+2026-06-11 16:19:09.816 | INFO     | __main__:run_proxy_manager:193 - 🌐 Этап: Proxy Manager v6.0...
+2026-06-11 16:19:27.697 | INFO     | __main__:run_proxy_manager:201 - ✅ Маршрут до Gemini активен!
+2026-06-11 16:19:27.698 | INFO     | __main__:main_async:419 - 🔍 Этап 3/5: Key Manager...
+2026-06-11 16:19:27.698 | INFO     | __main__:init_key_manager:233 - 🔑 Этап: Key Manager...
+2026-06-11 16:19:27.808 | INFO     | app.services.key_manager:__init__:83 - KeyManager: 6 keys loaded. Active: #1 (AIzaSyA...5Ag)
+2026-06-11 16:19:27.808 | INFO     | __main__:init_key_manager:240 - ✅ Key Manager: 6 ключей доступно
+2026-06-11 16:19:27.808 | INFO     | __main__:init_key_manager:241 - 📊 Статус ключей:
+  [OK] Key #1 (AIzaSyA...5Ag) req=0 err=0 <- ACTIVE
+  [OK] Key #2 (AIzaSyD...e6o) req=0 err=0
+  [OK] Key #3 (AIzaSyC...ihs) req=0 err=0
+  [OK] Key #4 (AIzaSyC...BpA) req=0 err=0
+  [OK] Key #5 (AIzaSyC...Nwg) req=0 err=0
+  [OK] Key #6 (AIzaSyC...7gI) req=0 err=0
+2026-06-11 16:19:27.809 | INFO     | __main__:main_async:428 - 🔍 Этап 4/5: Backend...
+2026-06-11 16:19:27.809 | INFO     | __main__:start_backend:298 - 🚀 Этап: Backend на http://0.0.0.0:8000 (reload=off)
+2026-06-11 16:19:31.317 | INFO     | __main__:wait_for_backend_ready:335 - ✅ Backend health check passed
+2026-06-11 16:19:31.320 | INFO     | __main__:main:470 - 🎉 Anti-Sliv запущен успешно!
+2026-06-11 16:19:31.320 | INFO     | __main__:main:471 -    📡 Backend API:  http://localhost:8000
+2026-06-11 16:19:31.321 | INFO     | __main__:main:472 -    📡 API Docs:     http://localhost:8000/docs
+2026-06-11 16:19:31.321 | INFO     | __main__:main:475 -    ⛔ Ctrl+C для остановки
+2026-06-11 17:16:57.485 | INFO     | __main__:main_async:404 - 🔍 Этап 1/5: Проверка зависимостей...
+2026-06-11 17:16:57.487 | INFO     | __main__:check_python:87 - ✅ Python 3.13.13
+2026-06-11 17:16:57.488 | INFO     | __main__:install_python_deps:97 - 📦 Установка Python зависимостей...
+2026-06-11 17:16:58.824 | INFO     | __main__:install_python_deps:103 - ✅ Python зависимости готовы
+2026-06-11 17:16:58.825 | INFO     | __main__:load_env:123 - 📄 Загружаю .env
+2026-06-11 17:16:58.826 | INFO     | __main__:load_env:140 - 🔑 Найдено 6 Gemini ключей
+2026-06-11 17:16:58.832 | INFO     | __main__:check_node:160 - ✅ Node.js v20.20.2
+2026-06-11 17:16:58.832 | INFO     | __main__:main_async:413 - 🔍 Этап 2/5: Proxy Manager v6.0...
+2026-06-11 17:16:58.833 | INFO     | __main__:run_proxy_manager:193 - 🌐 Этап: Proxy Manager v6.0...
+2026-06-11 17:17:16.461 | INFO     | __main__:run_proxy_manager:201 - ✅ Маршрут до Gemini активен!
+2026-06-11 17:17:16.462 | INFO     | __main__:main_async:419 - 🔍 Этап 3/5: Key Manager...
+2026-06-11 17:17:16.462 | INFO     | __main__:init_key_manager:233 - 🔑 Этап: Key Manager...
+2026-06-11 17:17:16.735 | INFO     | app.services.key_manager:__init__:83 - KeyManager: 6 keys loaded. Active: #1 (AIzaSyA...5Ag)
+2026-06-11 17:17:16.736 | INFO     | __main__:init_key_manager:240 - ✅ Key Manager: 6 ключей доступно
+2026-06-11 17:17:16.736 | INFO     | __main__:init_key_manager:241 - 📊 Статус ключей:
+  [OK] Key #1 (AIzaSyA...5Ag) req=0 err=0 <- ACTIVE
+  [OK] Key #2 (AIzaSyD...e6o) req=0 err=0
+  [OK] Key #3 (AIzaSyC...ihs) req=0 err=0
+  [OK] Key #4 (AIzaSyC...BpA) req=0 err=0
+  [OK] Key #5 (AIzaSyC...Nwg) req=0 err=0
+  [OK] Key #6 (AIzaSyC...7gI) req=0 err=0
+2026-06-11 17:17:16.736 | INFO     | __main__:run_gemini_smoke_test:251 - 🧪 Этап: Gemini smoke test...
+2026-06-11 17:17:22.220 | INFO     | __main__:run_gemini_smoke_test:282 - ✅ Gemini smoke test successful on key #3: 'Да.'
+2026-06-11 17:17:22.222 | INFO     | __main__:main:456 - 🏁 Proxy/Gemini self-test завершён

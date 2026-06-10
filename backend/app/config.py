@@ -2,13 +2,19 @@
 Anti-Sliv Configuration — SQLite + Gemini + JWT
 """
 
-from pydantic_settings import BaseSettings
 from functools import lru_cache
-from pathlib import Path
+
+from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
 class Settings(BaseSettings):
-    """Application settings loaded from .env file"""
+    """Application settings loaded from .env file."""
+
+    model_config = SettingsConfigDict(
+        env_file=".env",
+        env_file_encoding="utf-8",
+        extra="ignore",  # do not crash on new env vars added by launcher/proxy manager
+    )
 
     # App
     app_env: str = "development"
@@ -26,13 +32,18 @@ class Settings(BaseSettings):
     # Redis (optional cache)
     redis_url: str = "redis://localhost:6379"
 
-    # Proxy Manager
+    # Proxy Manager subscriptions
     proxy_subscription_vless: str = ""
     proxy_subscription_ss: str = ""
 
-    class Config:
-        env_file = ".env"
-        env_file_encoding = "utf-8"
+    # Proxy runtime tuning
+    proxy_force: bool = False
+    proxy_max_nodes: int = 20
+    proxy_parallel_probes: int = 4
+    proxy_monitor_interval: int = 300
+    proxy_local_socks_port: int = 10808
+    proxy_activation_candidates: int = 3
+    proxy_auto_start: bool = True
 
 
 @lru_cache()

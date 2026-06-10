@@ -14,7 +14,7 @@ from app.db.database import (
     Achievement as DBAchievement,
 )
 from app.services.achievement_service import AchievementService, ACHIEVEMENTS
-from app.services.scoring_service import calculate_level
+from app.services.scoring_service import calculate_level, xp_until_next_level
 
 router = APIRouter()
 
@@ -119,7 +119,7 @@ async def get_progress(
     )
     achievements_unlocked = ach_result.scalar_one() or 0
 
-    next_level_xp = calculate_level(user.xp + 1)
+    next_level_xp = xp_until_next_level(user.xp)
 
     return ProgressStats(
         total_checks=total_checks,

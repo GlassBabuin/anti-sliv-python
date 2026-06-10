@@ -1,0 +1,15 @@
+{
+  "subject": "literature",
+  "task": "ege_literature",
+  "year": 2026,
+  "max_total_score": 22,
+  "criteria": [
+    {"id": "K1", "name_ru": "Понимание темы", "max_score": 3},
+    {"id": "K2", "name_ru": "Анализ произведения", "max_score": 3},
+    {"id": "K3", "name_ru": "Аргументация и цитаты", "max_score": 3},
+    {"id": "K4", "name_ru": "Композиция и логика", "max_score": 3},
+    {"id": "K5", "name_ru": "Литературоведческая точность", "max_score": 3},
+    {"id": "K6", "name_ru": "Речевая выразительность", "max_score": 3},
+    {"id": "K7", "name_ru": "Орфография и пунктуация", "max_score": 4}
+  ]
+}

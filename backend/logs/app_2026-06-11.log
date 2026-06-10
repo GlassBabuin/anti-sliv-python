@@ -1,0 +1,192 @@
+2026-06-11 15:58:02.108 | INFO     | app.services.key_manager:__init__:83 - KeyManager: 6 keys loaded. Active: #1 (AIzaSyA...5Ag)
+2026-06-11 15:58:02.417 | WARNING  | app.services.ocr_service:_check_dependencies:62 - Tesseract OCR not available: tesseract is not installed or it's not in your PATH. See README file for more information.
+2026-06-11 15:58:02.533 | INFO     | app.services.ocr_service:_check_dependencies:67 - OpenCV is available for preprocessing
+2026-06-11 15:58:02.599 | INFO     | app.main:lifespan:37 - Starting Anti-Sliv backend (env: development)
+2026-06-11 15:58:02.620 | INFO     | app.db.database:init_db:188 - Database initialised: sqlite+aiosqlite:///data/antisliv.db
+2026-06-11 15:58:03.865 | INFO     | app.main:lifespan:63 - Proxy route ready for Gemini (mode: proxy)
+2026-06-11 15:58:03.865 | INFO     | app.main:lifespan:76 - Gemini key pool: 6 keys configured
+2026-06-11 15:58:03.865 | INFO     | app.main:lifespan:86 - Key manager initialized: 6 keys available
+2026-06-11 15:58:03.867 | WARNING  | app.main:lifespan:96 - Redis not available: Error 111 connecting to localhost:6379. 111. — running without cache
+2026-06-11 15:58:11.096 | INFO     | app.db.database:close_db:194 - Database connection closed
+2026-06-11 15:58:11.096 | INFO     | app.main:lifespan:115 - Shutting down Anti-Sliv backend
+2026-06-11 15:58:53.850 | INFO     | app.services.key_manager:__init__:83 - KeyManager: 2 keys loaded. Active: #1 (AIzaSyA...5Ag)
+2026-06-11 15:58:54.015 | WARNING  | app.services.ocr_service:_check_dependencies:62 - Tesseract OCR not available: tesseract is not installed or it's not in your PATH. See README file for more information.
+2026-06-11 15:58:54.035 | INFO     | app.services.ocr_service:_check_dependencies:67 - OpenCV is available for preprocessing
+2026-06-11 15:58:54.094 | INFO     | app.main:lifespan:37 - Starting Anti-Sliv backend (env: development)
+2026-06-11 15:58:54.100 | INFO     | app.db.database:init_db:188 - Database initialised: sqlite+aiosqlite:////home/user/anti-sliv-python/backend/data/antisliv.db
+2026-06-11 15:58:58.716 | INFO     | app.main:lifespan:63 - Proxy route ready for Gemini (mode: proxy)
+2026-06-11 15:58:58.716 | INFO     | app.main:lifespan:76 - Gemini key pool: 2 keys configured
+2026-06-11 15:58:58.717 | INFO     | app.main:lifespan:86 - Key manager initialized: 2 keys available
+2026-06-11 15:58:58.718 | WARNING  | app.main:lifespan:96 - Redis not available: Error 111 connecting to localhost:6379. 111. — running without cache
+2026-06-11 15:59:10.358 | INFO     | app.db.database:close_db:194 - Database connection closed
+2026-06-11 15:59:10.358 | INFO     | app.main:lifespan:115 - Shutting down Anti-Sliv backend
+2026-06-11 16:10:42.077 | INFO     | app.services.key_manager:__init__:83 - KeyManager: 6 keys loaded. Active: #1 (AIzaSyA...5Ag)
+2026-06-11 16:10:42.246 | WARNING  | app.services.ocr_service:_check_dependencies:62 - Tesseract OCR not available: tesseract is not installed or it's not in your PATH. See README file for more information.
+2026-06-11 16:10:42.267 | INFO     | app.services.ocr_service:_check_dependencies:67 - OpenCV is available for preprocessing
+2026-06-11 16:10:42.328 | INFO     | app.main:lifespan:37 - Starting Anti-Sliv backend (env: development)
+2026-06-11 16:10:42.334 | INFO     | app.db.database:init_db:188 - Database initialised: sqlite+aiosqlite:///data/antisliv.db
+2026-06-11 16:10:43.644 | INFO     | app.main:lifespan:63 - Proxy route ready for Gemini (mode: proxy)
+2026-06-11 16:10:43.645 | INFO     | app.main:lifespan:76 - Gemini key pool: 6 keys configured
+2026-06-11 16:10:43.645 | INFO     | app.main:lifespan:86 - Key manager initialized: 6 keys available
+2026-06-11 16:10:43.647 | WARNING  | app.main:lifespan:96 - Redis not available: Error 111 connecting to localhost:6379. 111. — running without cache
+2026-06-11 16:11:14.949 | INFO     | app.services.key_manager:__init__:83 - KeyManager: 6 keys loaded. Active: #1 (AIzaSyA...5Ag)
+2026-06-11 16:11:15.848 | WARNING  | app.services.ocr_service:_check_dependencies:62 - Tesseract OCR not available: tesseract is not installed or it's not in your PATH. See README file for more information.
+2026-06-11 16:11:16.580 | INFO     | app.services.ocr_service:_check_dependencies:67 - OpenCV is available for preprocessing
+2026-06-11 16:11:16.692 | INFO     | app.main:lifespan:37 - Starting Anti-Sliv backend (env: development)
+2026-06-11 16:11:16.731 | INFO     | app.db.database:init_db:188 - Database initialised: sqlite+aiosqlite:///data/antisliv.db
+2026-06-11 16:11:18.479 | INFO     | app.main:lifespan:63 - Proxy route ready for Gemini (mode: proxy)
+2026-06-11 16:11:18.479 | INFO     | app.main:lifespan:76 - Gemini key pool: 6 keys configured
+2026-06-11 16:11:18.479 | INFO     | app.main:lifespan:86 - Key manager initialized: 6 keys available
+2026-06-11 16:11:18.493 | WARNING  | app.main:lifespan:96 - Redis not available: Error 111 connecting to localhost:6379. 111. — running without cache
+2026-06-11 16:11:18.494 | INFO     | app.db.database:close_db:194 - Database connection closed
+2026-06-11 16:11:18.494 | INFO     | app.main:lifespan:115 - Shutting down Anti-Sliv backend
+2026-06-11 16:12:23.241 | INFO     | app.db.database:close_db:194 - Database connection closed
+2026-06-11 16:12:23.242 | INFO     | app.main:lifespan:115 - Shutting down Anti-Sliv backend
+2026-06-11 16:12:52.755 | INFO     | app.services.key_manager:__init__:83 - KeyManager: 6 keys loaded. Active: #1 (AIzaSyA...5Ag)
+2026-06-11 16:12:53.002 | WARNING  | app.services.ocr_service:_check_dependencies:62 - Tesseract OCR not available: tesseract is not installed or it's not in your PATH. See README file for more information.
+2026-06-11 16:12:53.036 | INFO     | app.services.ocr_service:_check_dependencies:67 - OpenCV is available for preprocessing
+2026-06-11 16:12:53.101 | INFO     | app.main:lifespan:37 - Starting Anti-Sliv backend (env: development)
+2026-06-11 16:12:53.109 | INFO     | app.db.database:init_db:188 - Database initialised: sqlite+aiosqlite:///data/antisliv.db
+2026-06-11 16:12:55.745 | INFO     | app.main:lifespan:63 - Proxy route ready for Gemini (mode: proxy)
+2026-06-11 16:12:55.745 | INFO     | app.main:lifespan:76 - Gemini key pool: 6 keys configured
+2026-06-11 16:12:55.746 | INFO     | app.main:lifespan:86 - Key manager initialized: 6 keys available
+2026-06-11 16:12:55.747 | WARNING  | app.main:lifespan:96 - Redis not available: Error 111 connecting to localhost:6379. 111. — running without cache
+2026-06-11 16:13:12.200 | INFO     | app.db.database:close_db:194 - Database connection closed
+2026-06-11 16:13:12.200 | INFO     | app.main:lifespan:115 - Shutting down Anti-Sliv backend
+2026-06-11 16:19:29.401 | INFO     | app.services.key_manager:__init__:83 - KeyManager: 6 keys loaded. Active: #1 (AIzaSyA...5Ag)
+2026-06-11 16:19:29.567 | WARNING  | app.services.ocr_service:_check_dependencies:62 - Tesseract OCR not available: tesseract is not installed or it's not in your PATH. See README file for more information.
+2026-06-11 16:19:29.590 | INFO     | app.services.ocr_service:_check_dependencies:67 - OpenCV is available for preprocessing
+2026-06-11 16:19:29.651 | INFO     | app.main:lifespan:37 - Starting Anti-Sliv backend (env: development)
+2026-06-11 16:19:29.657 | INFO     | app.db.database:init_db:188 - Database initialised: sqlite+aiosqlite:///data/antisliv.db
+2026-06-11 16:19:30.911 | INFO     | app.main:lifespan:63 - Proxy route ready for Gemini (mode: proxy)
+2026-06-11 16:19:30.912 | INFO     | app.main:lifespan:76 - Gemini key pool: 6 keys configured
+2026-06-11 16:19:30.912 | INFO     | app.main:lifespan:86 - Key manager initialized: 6 keys available
+2026-06-11 16:19:30.914 | WARNING  | app.main:lifespan:96 - Redis not available: Error 111 connecting to localhost:6379. 111. — running without cache
+2026-06-11 16:58:39.401 | INFO     | app.db.database:close_db:194 - Database connection closed
+2026-06-11 16:58:39.403 | INFO     | app.main:lifespan:115 - Shutting down Anti-Sliv backend
+2026-06-11 16:59:06.847 | INFO     | app.services.key_manager:__init__:83 - KeyManager: 6 keys loaded. Active: #1 (AIzaSyA...5Ag)
+2026-06-11 16:59:07.476 | WARNING  | app.services.ocr_service:_check_dependencies:62 - Tesseract OCR not available: tesseract is not installed or it's not in your PATH. See README file for more information.
+2026-06-11 16:59:07.967 | INFO     | app.services.ocr_service:_check_dependencies:67 - OpenCV is available for preprocessing
+2026-06-11 16:59:08.033 | INFO     | app.main:lifespan:37 - Starting Anti-Sliv backend (env: development)
+2026-06-11 16:59:08.043 | INFO     | app.db.database:init_db:188 - Database initialised: sqlite+aiosqlite:////home/user/anti-sliv-python/backend/data/antisliv.db
+2026-06-11 16:59:25.274 | INFO     | app.main:lifespan:63 - Proxy route ready for Gemini (mode: proxy)
+2026-06-11 16:59:25.274 | INFO     | app.main:lifespan:76 - Gemini key pool: 6 keys configured
+2026-06-11 16:59:25.274 | INFO     | app.main:lifespan:86 - Key manager initialized: 6 keys available
+2026-06-11 16:59:25.276 | WARNING  | app.main:lifespan:96 - Redis not available: Error 111 connecting to localhost:6379. 111. — running without cache
+2026-06-11 16:59:36.770 | ERROR    | app.services.gemini_service:check_essay:134 - Gemini API error (attempt 1): 429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://ai.google.dev/gemini-api/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. \n* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_requests, limit: 20, model: gemini-2.5-flash\nPlease retry in 23.341529759s.', 'status': 'RESOURCE_EXHAUSTED', 'details': [{'@type': 'type.googleapis.com/google.rpc.Help', 'links': [{'description': 'Learn more about Gemini API quotas', 'url': 'https://ai.google.dev/gemini-api/docs/rate-limits'}]}, {'@type': 'type.googleapis.com/google.rpc.QuotaFailure', 'violations': [{'quotaMetric': 'generativelanguage.googleapis.com/generate_content_free_tier_requests', 'quotaId': 'GenerateRequestsPerDayPerProjectPerModel-FreeTier', 'quotaDimensions': {'model': 'gemini-2.5-flash', 'location': 'global'}, 'quotaValue': '20'}]}, {'@type': 'type.googleapis.com/google.rpc.RetryInfo', 'retryDelay': '23s'}]}}
+2026-06-11 16:59:39.129 | ERROR    | app.services.gemini_service:check_essay:134 - Gemini API error (attempt 2): 429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://ai.google.dev/gemini-api/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. \n* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_requests, limit: 20, model: gemini-2.5-flash\nPlease retry in 20.98860522s.', 'status': 'RESOURCE_EXHAUSTED', 'details': [{'@type': 'type.googleapis.com/google.rpc.Help', 'links': [{'description': 'Learn more about Gemini API quotas', 'url': 'https://ai.google.dev/gemini-api/docs/rate-limits'}]}, {'@type': 'type.googleapis.com/google.rpc.QuotaFailure', 'violations': [{'quotaMetric': 'generativelanguage.googleapis.com/generate_content_free_tier_requests', 'quotaId': 'GenerateRequestsPerDayPerProjectPerModel-FreeTier', 'quotaDimensions': {'location': 'global', 'model': 'gemini-2.5-flash'}, 'quotaValue': '20'}]}, {'@type': 'type.googleapis.com/google.rpc.RetryInfo', 'retryDelay': '20s'}]}}
+2026-06-11 16:59:42.479 | ERROR    | app.services.gemini_service:check_essay:134 - Gemini API error (attempt 3): 429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://ai.google.dev/gemini-api/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. \n* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_requests, limit: 20, model: gemini-2.5-flash\nPlease retry in 17.633251039s.', 'status': 'RESOURCE_EXHAUSTED', 'details': [{'@type': 'type.googleapis.com/google.rpc.Help', 'links': [{'description': 'Learn more about Gemini API quotas', 'url': 'https://ai.google.dev/gemini-api/docs/rate-limits'}]}, {'@type': 'type.googleapis.com/google.rpc.QuotaFailure', 'violations': [{'quotaMetric': 'generativelanguage.googleapis.com/generate_content_free_tier_requests', 'quotaId': 'GenerateRequestsPerDayPerProjectPerModel-FreeTier', 'quotaDimensions': {'location': 'global', 'model': 'gemini-2.5-flash'}, 'quotaValue': '20'}]}, {'@type': 'type.googleapis.com/google.rpc.RetryInfo', 'retryDelay': '17s'}]}}
+2026-06-11 16:59:42.481 | ERROR    | app.api.v1.essay:check_essay:204 - Essay check failed: AI check failed after 3 attempts: 429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://ai.google.dev/gemini-api/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. \n* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_requests, limit: 20, model: gemini-2.5-flash\nPlease retry in 17.633251039s.', 'status': 'RESOURCE_EXHAUSTED', 'details': [{'@type': 'type.googleapis.com/google.rpc.Help', 'links': [{'description': 'Learn more about Gemini API quotas', 'url': 'https://ai.google.dev/gemini-api/docs/rate-limits'}]}, {'@type': 'type.googleapis.com/google.rpc.QuotaFailure', 'violations': [{'quotaMetric': 'generativelanguage.googleapis.com/generate_content_free_tier_requests', 'quotaId': 'GenerateRequestsPerDayPerProjectPerModel-FreeTier', 'quotaDimensions': {'location': 'global', 'model': 'gemini-2.5-flash'}, 'quotaValue': '20'}]}, {'@type': 'type.googleapis.com/google.rpc.RetryInfo', 'retryDelay': '17s'}]}}
+2026-06-11 16:59:42.505 | INFO     | app.api.v1.exam:start_exam:43 - Exam started: exam_1781197182.493394 for user demo_user
+2026-06-11 16:59:42.734 | INFO     | app.db.database:close_db:194 - Database connection closed
+2026-06-11 16:59:42.734 | INFO     | app.main:lifespan:115 - Shutting down Anti-Sliv backend
+2026-06-11 17:00:57.532 | INFO     | app.services.key_manager:__init__:83 - KeyManager: 6 keys loaded. Active: #1 (AIzaSyA...5Ag)
+2026-06-11 17:00:57.694 | WARNING  | app.services.ocr_service:_check_dependencies:62 - Tesseract OCR not available: tesseract is not installed or it's not in your PATH. See README file for more information.
+2026-06-11 17:00:57.714 | INFO     | app.services.ocr_service:_check_dependencies:67 - OpenCV is available for preprocessing
+2026-06-11 17:00:57.773 | INFO     | app.main:lifespan:37 - Starting Anti-Sliv backend (env: development)
+2026-06-11 17:00:57.779 | INFO     | app.db.database:init_db:188 - Database initialised: sqlite+aiosqlite:////home/user/anti-sliv-python/backend/data/antisliv.db
+2026-06-11 17:01:15.886 | INFO     | app.main:lifespan:63 - Proxy route ready for Gemini (mode: proxy)
+2026-06-11 17:01:15.886 | INFO     | app.main:lifespan:76 - Gemini key pool: 6 keys configured
+2026-06-11 17:01:15.886 | INFO     | app.main:lifespan:86 - Key manager initialized: 6 keys available
+2026-06-11 17:01:15.888 | WARNING  | app.main:lifespan:96 - Redis not available: Error 111 connecting to localhost:6379. 111. — running without cache
+2026-06-11 17:03:14.677 | WARNING  | app.services.gemini_service:_generate_content_with_rotation:132 - Gemini temporary overload on key #1: 429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://ai.google.dev/gemini-api/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. \n* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_requests, limit: 20, model: gemini-2.5-flash\nPlease retry in 45.430087125s.', 'status': 'RESOURCE_EXHAUSTED', 'details': [{'@type': 'type.googleapis.com/google.rpc.Help', 'links': [{'description': 'Learn more about Gemini API quotas', 'url': 'https://ai.google.dev/gemini-api/docs/rate-limits'}]}, {'@type': 'type.googleapis.com/google.rpc.QuotaFailure', 'violations': [{'quotaMetric': 'generativelanguage.googleapis.com/generate_content_free_tier_requests', 'quotaId': 'GenerateRequestsPerDayPerProjectPerModel-FreeTier', 'quotaDimensions': {'location': 'global', 'model': 'gemini-2.5-flash'}, 'quotaValue': '20'}]}, {'@type': 'type.googleapis.com/google.rpc.RetryInfo', 'retryDelay': '45s'}]}}
+2026-06-11 17:03:19.047 | WARNING  | app.services.gemini_service:_generate_content_with_rotation:132 - Gemini temporary overload on key #1: 429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://ai.google.dev/gemini-api/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. \n* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_requests, limit: 20, model: gemini-2.5-flash\nPlease retry in 41.067646427s.', 'status': 'RESOURCE_EXHAUSTED', 'details': [{'@type': 'type.googleapis.com/google.rpc.Help', 'links': [{'description': 'Learn more about Gemini API quotas', 'url': 'https://ai.google.dev/gemini-api/docs/rate-limits'}]}, {'@type': 'type.googleapis.com/google.rpc.QuotaFailure', 'violations': [{'quotaMetric': 'generativelanguage.googleapis.com/generate_content_free_tier_requests', 'quotaId': 'GenerateRequestsPerDayPerProjectPerModel-FreeTier', 'quotaDimensions': {'location': 'global', 'model': 'gemini-2.5-flash'}, 'quotaValue': '20'}]}, {'@type': 'type.googleapis.com/google.rpc.RetryInfo', 'retryDelay': '41s'}]}}
+2026-06-11 17:03:26.396 | WARNING  | app.services.gemini_service:_generate_content_with_rotation:132 - Gemini temporary overload on key #1: 429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://ai.google.dev/gemini-api/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. \n* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_requests, limit: 20, model: gemini-2.5-flash\nPlease retry in 33.702988858s.', 'status': 'RESOURCE_EXHAUSTED', 'details': [{'@type': 'type.googleapis.com/google.rpc.Help', 'links': [{'description': 'Learn more about Gemini API quotas', 'url': 'https://ai.google.dev/gemini-api/docs/rate-limits'}]}, {'@type': 'type.googleapis.com/google.rpc.QuotaFailure', 'violations': [{'quotaMetric': 'generativelanguage.googleapis.com/generate_content_free_tier_requests', 'quotaId': 'GenerateRequestsPerDayPerProjectPerModel-FreeTier', 'quotaDimensions': {'location': 'global', 'model': 'gemini-2.5-flash'}, 'quotaValue': '20'}]}, {'@type': 'type.googleapis.com/google.rpc.RetryInfo', 'retryDelay': '33s'}]}}
+2026-06-11 17:03:36.800 | WARNING  | app.services.gemini_service:_generate_content_with_rotation:132 - Gemini temporary overload on key #1: 429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://ai.google.dev/gemini-api/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. \n* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_requests, limit: 20, model: gemini-2.5-flash\nPlease retry in 23.314122705s.', 'status': 'RESOURCE_EXHAUSTED', 'details': [{'@type': 'type.googleapis.com/google.rpc.Help', 'links': [{'description': 'Learn more about Gemini API quotas', 'url': 'https://ai.google.dev/gemini-api/docs/rate-limits'}]}, {'@type': 'type.googleapis.com/google.rpc.QuotaFailure', 'violations': [{'quotaMetric': 'generativelanguage.googleapis.com/generate_content_free_tier_requests', 'quotaId': 'GenerateRequestsPerDayPerProjectPerModel-FreeTier', 'quotaDimensions': {'location': 'global', 'model': 'gemini-2.5-flash'}, 'quotaValue': '20'}]}, {'@type': 'type.googleapis.com/google.rpc.RetryInfo', 'retryDelay': '23s'}]}}
+2026-06-11 17:03:50.229 | WARNING  | app.services.gemini_service:_generate_content_with_rotation:132 - Gemini temporary overload on key #1: 429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://ai.google.dev/gemini-api/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. \n* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_requests, limit: 20, model: gemini-2.5-flash\nPlease retry in 9.872579483s.', 'status': 'RESOURCE_EXHAUSTED', 'details': [{'@type': 'type.googleapis.com/google.rpc.Help', 'links': [{'description': 'Learn more about Gemini API quotas', 'url': 'https://ai.google.dev/gemini-api/docs/rate-limits'}]}, {'@type': 'type.googleapis.com/google.rpc.QuotaFailure', 'violations': [{'quotaMetric': 'generativelanguage.googleapis.com/generate_content_free_tier_requests', 'quotaId': 'GenerateRequestsPerDayPerProjectPerModel-FreeTier', 'quotaDimensions': {'location': 'global', 'model': 'gemini-2.5-flash'}, 'quotaValue': '20'}]}, {'@type': 'type.googleapis.com/google.rpc.RetryInfo', 'retryDelay': '9s'}]}}
+2026-06-11 17:04:06.572 | WARNING  | app.services.gemini_service:_generate_content_with_rotation:132 - Gemini temporary overload on key #1: 429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://ai.google.dev/gemini-api/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. \n* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_requests, limit: 20, model: gemini-2.5-flash\nPlease retry in 53.533994491s.', 'status': 'RESOURCE_EXHAUSTED', 'details': [{'@type': 'type.googleapis.com/google.rpc.Help', 'links': [{'description': 'Learn more about Gemini API quotas', 'url': 'https://ai.google.dev/gemini-api/docs/rate-limits'}]}, {'@type': 'type.googleapis.com/google.rpc.QuotaFailure', 'violations': [{'quotaMetric': 'generativelanguage.googleapis.com/generate_content_free_tier_requests', 'quotaId': 'GenerateRequestsPerDayPerProjectPerModel-FreeTier', 'quotaDimensions': {'location': 'global', 'model': 'gemini-2.5-flash'}, 'quotaValue': '20'}]}, {'@type': 'type.googleapis.com/google.rpc.RetryInfo', 'retryDelay': '53s'}]}}
+2026-06-11 17:04:21.573 | ERROR    | app.api.v1.essay:check_essay:204 - Essay check failed: AI check failed after 6 attempts: 429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://ai.google.dev/gemini-api/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. \n* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_requests, limit: 20, model: gemini-2.5-flash\nPlease retry in 53.533994491s.', 'status': 'RESOURCE_EXHAUSTED', 'details': [{'@type': 'type.googleapis.com/google.rpc.Help', 'links': [{'description': 'Learn more about Gemini API quotas', 'url': 'https://ai.google.dev/gemini-api/docs/rate-limits'}]}, {'@type': 'type.googleapis.com/google.rpc.QuotaFailure', 'violations': [{'quotaMetric': 'generativelanguage.googleapis.com/generate_content_free_tier_requests', 'quotaId': 'GenerateRequestsPerDayPerProjectPerModel-FreeTier', 'quotaDimensions': {'location': 'global', 'model': 'gemini-2.5-flash'}, 'quotaValue': '20'}]}, {'@type': 'type.googleapis.com/google.rpc.RetryInfo', 'retryDelay': '53s'}]}}
+2026-06-11 17:04:21.597 | INFO     | app.api.v1.exam:start_exam:43 - Exam started: exam_1781197461.585163 for user demo_user
+2026-06-11 17:04:53.943 | INFO     | app.db.database:close_db:194 - Database connection closed
+2026-06-11 17:04:53.944 | INFO     | app.main:lifespan:115 - Shutting down Anti-Sliv backend
+2026-06-11 17:05:02.425 | INFO     | app.services.key_manager:__init__:83 - KeyManager: 6 keys loaded. Active: #1 (AIzaSyA...5Ag)
+2026-06-11 17:05:02.587 | WARNING  | app.services.ocr_service:_check_dependencies:62 - Tesseract OCR not available: tesseract is not installed or it's not in your PATH. See README file for more information.
+2026-06-11 17:05:02.609 | INFO     | app.services.ocr_service:_check_dependencies:67 - OpenCV is available for preprocessing
+2026-06-11 17:05:02.666 | INFO     | app.main:lifespan:37 - Starting Anti-Sliv backend (env: development)
+2026-06-11 17:05:02.672 | INFO     | app.db.database:init_db:188 - Database initialised: sqlite+aiosqlite:////home/user/anti-sliv-python/backend/data/antisliv.db
+2026-06-11 17:05:22.631 | INFO     | app.main:lifespan:63 - Proxy route ready for Gemini (mode: proxy)
+2026-06-11 17:05:22.631 | INFO     | app.main:lifespan:76 - Gemini key pool: 6 keys configured
+2026-06-11 17:05:22.631 | INFO     | app.main:lifespan:86 - Key manager initialized: 6 keys available
+2026-06-11 17:05:22.633 | WARNING  | app.main:lifespan:96 - Redis not available: Error 111 connecting to localhost:6379. 111. — running without cache
+2026-06-11 17:07:42.934 | WARNING  | app.services.gemini_service:_generate_content_with_rotation:132 - Gemini quota exhausted on key #1, rotating
+2026-06-11 17:07:42.934 | WARNING  | app.services.key_manager:mark_exhausted:46 - Key #1 (AIzaSyA...5Ag) exhausted — switching
+2026-06-11 17:07:42.934 | INFO     | app.services.key_manager:mark_current_exhausted:132 - Rotated: #1 -> #2 (AIzaSyD...e6o). Available: 5/6
+2026-06-11 17:08:03.135 | INFO     | app.services.gemini_service:_generate_content_with_rotation:109 - Gemini request succeeded on key #2
+2026-06-11 17:08:03.135 | ERROR    | app.services.gemini_service:check_essay:187 - Invalid JSON from Gemini: Unterminated string starting at: line 47 column 16 (char 2037); body={
+  "total_score": 13,
+  "max_score": 22,
+  "criteria": [
+    {
+      "id": "K1",
+      "name": "Формулировка проблемы",
+      "max_score": 1,
+      "score": 1,
+      "comment": "Проблема сформулирована чётко и корректно.",
+      "quote": "",
+      "suggestion": ""
+    },
+    {
+      "id": "K2",
+      "name": "Комментарий к проблеме",
+      "max_score": 3,
+      "score": 0,
+      "comment": "Комме...
+2026-06-11 17:08:03.135 | ERROR    | app.api.v1.essay:check_essay:204 - Essay check failed: Gemini вернул невалидный JSON для результата проверки.
+2026-06-11 17:08:32.393 | INFO     | app.db.database:close_db:194 - Database connection closed
+2026-06-11 17:08:32.393 | INFO     | app.main:lifespan:115 - Shutting down Anti-Sliv backend
+2026-06-11 17:08:41.990 | INFO     | app.services.key_manager:__init__:83 - KeyManager: 6 keys loaded. Active: #1 (AIzaSyA...5Ag)
+2026-06-11 17:08:42.161 | WARNING  | app.services.ocr_service:_check_dependencies:62 - Tesseract OCR not available: tesseract is not installed or it's not in your PATH. See README file for more information.
+2026-06-11 17:08:42.182 | INFO     | app.services.ocr_service:_check_dependencies:67 - OpenCV is available for preprocessing
+2026-06-11 17:08:42.240 | INFO     | app.main:lifespan:37 - Starting Anti-Sliv backend (env: development)
+2026-06-11 17:08:42.246 | INFO     | app.db.database:init_db:188 - Database initialised: sqlite+aiosqlite:////home/user/anti-sliv-python/backend/data/antisliv.db
+2026-06-11 17:08:59.676 | INFO     | app.main:lifespan:63 - Proxy route ready for Gemini (mode: proxy)
+2026-06-11 17:08:59.676 | INFO     | app.main:lifespan:76 - Gemini key pool: 6 keys configured
+2026-06-11 17:08:59.676 | INFO     | app.main:lifespan:86 - Key manager initialized: 6 keys available
+2026-06-11 17:08:59.678 | WARNING  | app.main:lifespan:96 - Redis not available: Error 111 connecting to localhost:6379. 111. — running without cache
+2026-06-11 17:11:22.635 | ERROR    | app.services.gemini_service:_generate_content_with_rotation:146 - Gemini API error on key #1: Default value is not supported in the response schema for the Gemmini API.
+2026-06-11 17:11:23.639 | ERROR    | app.services.gemini_service:_generate_content_with_rotation:146 - Gemini API error on key #1: Default value is not supported in the response schema for the Gemmini API.
+2026-06-11 17:11:25.644 | ERROR    | app.services.gemini_service:_generate_content_with_rotation:146 - Gemini API error on key #1: Default value is not supported in the response schema for the Gemmini API.
+2026-06-11 17:11:29.647 | ERROR    | app.services.gemini_service:_generate_content_with_rotation:146 - Gemini API error on key #1: Default value is not supported in the response schema for the Gemmini API.
+2026-06-11 17:11:37.652 | ERROR    | app.services.gemini_service:_generate_content_with_rotation:146 - Gemini API error on key #1: Default value is not supported in the response schema for the Gemmini API.
+2026-06-11 17:11:47.655 | ERROR    | app.services.gemini_service:_generate_content_with_rotation:146 - Gemini API error on key #1: Default value is not supported in the response schema for the Gemmini API.
+2026-06-11 17:11:47.656 | ERROR    | app.api.v1.essay:check_essay:204 - Essay check failed: AI check failed after 6 attempts: Default value is not supported in the response schema for the Gemmini API.
+2026-06-11 17:12:07.678 | INFO     | app.db.database:close_db:194 - Database connection closed
+2026-06-11 17:12:07.679 | INFO     | app.main:lifespan:115 - Shutting down Anti-Sliv backend
+2026-06-11 17:12:17.901 | INFO     | app.services.key_manager:__init__:83 - KeyManager: 6 keys loaded. Active: #1 (AIzaSyA...5Ag)
+2026-06-11 17:12:18.062 | WARNING  | app.services.ocr_service:_check_dependencies:62 - Tesseract OCR not available: tesseract is not installed or it's not in your PATH. See README file for more information.
+2026-06-11 17:12:18.082 | INFO     | app.services.ocr_service:_check_dependencies:67 - OpenCV is available for preprocessing
+2026-06-11 17:12:18.139 | INFO     | app.main:lifespan:37 - Starting Anti-Sliv backend (env: development)
+2026-06-11 17:12:18.145 | INFO     | app.db.database:init_db:188 - Database initialised: sqlite+aiosqlite:////home/user/anti-sliv-python/backend/data/antisliv.db
+2026-06-11 17:12:35.256 | INFO     | app.main:lifespan:63 - Proxy route ready for Gemini (mode: proxy)
+2026-06-11 17:12:35.256 | INFO     | app.main:lifespan:76 - Gemini key pool: 6 keys configured
+2026-06-11 17:12:35.257 | INFO     | app.main:lifespan:86 - Key manager initialized: 6 keys available
+2026-06-11 17:12:35.258 | WARNING  | app.main:lifespan:96 - Redis not available: Error 111 connecting to localhost:6379. 111. — running without cache
+2026-06-11 17:14:57.364 | WARNING  | app.services.gemini_service:_generate_content_with_rotation:132 - Gemini quota exhausted on key #1, rotating
+2026-06-11 17:14:57.364 | WARNING  | app.services.key_manager:mark_exhausted:46 - Key #1 (AIzaSyA...5Ag) exhausted — switching
+2026-06-11 17:14:57.364 | INFO     | app.services.key_manager:mark_current_exhausted:132 - Rotated: #1 -> #2 (AIzaSyD...e6o). Available: 5/6
+2026-06-11 17:15:18.501 | INFO     | app.services.gemini_service:_generate_content_with_rotation:109 - Gemini request succeeded on key #2
+2026-06-11 17:15:18.501 | ERROR    | app.services.gemini_service:check_essay:201 - Invalid structured response from Gemini (attempt 1): Expecting value: line 112 column 1 (char 5861); body={
+  "total_score": 10,
+  "max_score": 22,
+  "criteria": [
+    {
+      "id": "K1",
+      "name": "Формулировка проблемы",
+      "max_score": 1,
+      "score": 1,
+      "comment": "Проблема ответственности человека за свои поступки сформулирована четко и верно.",
+      "quote": "Автор поднимает проблему ответственности человека за свои поступки.",
+      "suggestion": "Продолжать формулировать пробле...
+2026-06-11 17:15:20.356 | WARNING  | app.services.gemini_service:_generate_content_with_rotation:142 - Gemini temporary overload on key #2: 503 UNAVAILABLE. {'error': {'code': 503, 'message': 'This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.', 'status': 'UNAVAILABLE'}}
+2026-06-11 17:15:27.791 | WARNING  | app.services.gemini_service:_generate_content_with_rotation:142 - Gemini temporary overload on key #2: 503 UNAVAILABLE. {'error': {'code': 503, 'message': 'This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.', 'status': 'UNAVAILABLE'}}
+2026-06-11 17:15:35.172 | WARNING  | app.services.gemini_service:_generate_content_with_rotation:132 - Gemini quota exhausted on key #2, rotating
+2026-06-11 17:15:35.173 | WARNING  | app.services.key_manager:mark_exhausted:46 - Key #2 (AIzaSyD...e6o) exhausted — switching
+2026-06-11 17:15:35.173 | INFO     | app.services.key_manager:mark_current_exhausted:132 - Rotated: #2 -> #3 (AIzaSyC...ihs). Available: 4/6
+2026-06-11 17:15:51.169 | INFO     | app.services.gemini_service:_generate_content_with_rotation:109 - Gemini request succeeded on key #3
+2026-06-11 17:15:51.170 | INFO     | app.services.gemini_service:check_essay:211 - Essay checked: score=14/22
+2026-06-11 17:15:51.170 | INFO     | app.api.v1.essay:check_essay:104 - Essay checked in 55.32s — score: 14/22
+2026-06-11 17:15:51.209 | INFO     | app.services.achievement_service:check_and_unlock:132 - Achievement unlocked: user=demo_user, key=first_check
+2026-06-11 17:16:00.620 | INFO     | app.api.v1.exam:start_exam:43 - Exam started: exam_1781198160.617338 for user demo_user
+2026-06-11 17:16:00.979 | INFO     | app.api.v1.auth:register:63 - User registered: workspace-final@example.com
+2026-06-11 17:16:05.395 | INFO     | app.db.database:close_db:194 - Database connection closed
+2026-06-11 17:16:05.395 | INFO     | app.main:lifespan:115 - Shutting down Anti-Sliv backend
