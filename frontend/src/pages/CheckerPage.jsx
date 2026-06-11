@@ -10,6 +10,7 @@ import { Badge, Button, Card, ProgressBar, Skeleton, Textarea } from '../compone
 import { PhotoUploader } from '../components/ui/PhotoUploader'
 import { cn } from '../lib/utils.js'
 import { useUIStore } from '../stores/uiStore'
+import { CasinoSuggestion } from '../components/casino/CasinoSuggestion'
 
 const API_BASE = import.meta.env.VITE_API_URL || ''
 
@@ -740,6 +741,13 @@ export function CheckerPage() {
                 </div>
               </motion.div>
             )}
+
+            {/* Casino suggestion while loading */}
+            {loading && (
+              <div className="lg:hidden">
+                <CasinoSuggestion visible={loading} compact />
+              </div>
+            )}
           </div>
 
           {/* Right — Result (desktop) — sticky so it follows scroll */}
@@ -757,13 +765,7 @@ export function CheckerPage() {
                       <Skeleton className="mb-3 h-4 w-1/2" />
                       <Skeleton className="h-4 w-2/3" />
                     </Card>
-                    <Card className="p-6">
-                      <Skeleton className="mb-3 h-4 w-full" />
-                      <Skeleton className="mb-3 h-4 w-full" />
-                      <Skeleton className="mb-3 h-4 w-3/4" />
-                      <Skeleton className="mb-3 h-4 w-full" />
-                      <Skeleton className="h-4 w-1/2" />
-                    </Card>
+                    <CasinoSuggestion visible={loading} />
                   </motion.div>
                 ) : result ? (
                   <ResultPanel result={result} onRecheck={handleRecheck} onAskAI={openChat} />
