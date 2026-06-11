@@ -372,7 +372,7 @@ export function CheckerPage() {
           <p className="mt-2 text-text-secondary">Укажи предмет и тип работы — AI проверит по подходящим критериям.</p>
         </motion.div>
 
-        <div className="grid h-[calc(100vh-12rem)] grid-cols-1 gap-6 lg:grid-cols-2">
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-2 lg:items-start">
           {/* Left — Input */}
           <div className="flex flex-col gap-4">
             <Card className="p-5 space-y-4">
@@ -542,9 +542,9 @@ export function CheckerPage() {
             )}
           </div>
 
-          {/* Right — Result (desktop) — h-full + overflow so content scrolls inside */}
-          <div className="hidden lg:block h-full overflow-hidden">
-            <div className="h-full overflow-y-auto">
+          {/* Right — Result (desktop) — sticky so it follows scroll */}
+          <div className="hidden lg:block">
+            <div className="sticky top-24 max-h-[calc(100vh-8rem)] overflow-y-auto rounded-2xl">
               <AnimatePresence>
                 {loading ? (
                   <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="flex flex-col gap-4 p-4">
