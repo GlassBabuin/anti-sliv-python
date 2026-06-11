@@ -202,7 +202,7 @@ function FeaturesSection() {
       icon: MessageSquare,
     },
     {
-      title: 'Тренажёр',
+      title: 'Банк заданий',
       description: '10 шагов от формулировки проблемы до финального сочинения.',
       icon: BookOpen,
     },
@@ -358,7 +358,7 @@ function AboutSection() {
                   'OCR рукописного текста по фото',
                   'Режим экзамена с таймером',
                   'AI-репетитор (Сократический метод)',
-                  'Тренажёр с 10 пошаговыми заданиями',
+                  'Банк заданий с 10 пошаговыми упражнениями',
                   'Казино E-баллов для развлечения',
                 ].map(item => (
                   <li key={item} className="flex items-start gap-2 text-sm text-text-secondary">

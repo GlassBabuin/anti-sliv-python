@@ -522,7 +522,7 @@ export function ProfilePage() {
               {[
                 { to: '/checker', icon: BookOpen, label: 'Проверить сочинение', color: 'text-primary' },
                 { to: '/exam', icon: Clock, label: 'Начать экзамен', color: 'text-warm' },
-                { to: '/trainer', icon: Target, label: 'Тренажёр', color: 'text-success' },
+                { to: '/trainer', icon: Target, label: 'Банк заданий', color: 'text-success' },
                 { to: '/criteria', icon: Shield, label: 'Критерии ФИПИ', color: 'text-accent' },
               ].map(link => (
                 <Link key={link.to} to={link.to}>

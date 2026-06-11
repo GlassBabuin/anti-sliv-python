@@ -5,7 +5,7 @@ import { BookOpen, Mail, MapPin, Shield, Sparkles, Heart } from 'lucide-react'
 const productLinks = [
   { to: '/checker', label: 'Проверка сочинения' },
   { to: '/dashboard', label: 'Прогресс и аналитика' },
-  { to: '/trainer', label: 'Тренажёр' },
+  { to: '/trainer', label: 'Банк заданий' },
   { to: '/exam', label: 'Режим экзамена' },
   { to: '/casino', label: 'Казино E-баллов' },
   { to: '/profile', label: 'Профиль' },

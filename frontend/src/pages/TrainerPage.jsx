@@ -775,7 +775,7 @@ export function TrainerPage() {
               >
                 <Trophy className="w-16 h-16 text-warm" />
               </motion.div>
-              <h3 className="text-2xl font-bold text-text-primary mb-2">Тренажёр пройден! 🎉</h3>
+              <h3 className="text-2xl font-bold text-text-primary mb-2">Банк заданий пройден! 🎉</h3>
               <p className="text-text-secondary mb-6">
                 Ты прошёл все 10 шагов. Теперь попробуй написать полное сочинение в режиме экзамена.
               </p>
