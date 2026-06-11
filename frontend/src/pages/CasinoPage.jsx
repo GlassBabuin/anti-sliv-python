@@ -8,6 +8,7 @@ import { Roulette } from '../components/casino/Roulette'
 import { Blackjack } from '../components/casino/Blackjack'
 import { Dice } from '../components/casino/Dice'
 import { CrashGame } from '../components/casino/CrashGame'
+import { Mines } from '../components/casino/Mines'
 
 const TABS = [
   { id: 'slots', label: 'Слоты', icon: '🎰', grad: 'from-amber-500 via-yellow-400 to-amber-500', glow: 'shadow-amber-500/30' },
@@ -15,6 +16,7 @@ const TABS = [
   { id: 'blackjack', label: 'Блэкджек', icon: '🃏', grad: 'from-emerald-500 via-teal-400 to-emerald-500', glow: 'shadow-emerald-500/25' },
   { id: 'dice', label: 'Кости', icon: '🎲', grad: 'from-blue-500 via-indigo-400 to-blue-500', glow: 'shadow-blue-500/25' },
   { id: 'crash', label: 'Краш', icon: '🚀', grad: 'from-orange-500 via-amber-400 to-yellow-400', glow: 'shadow-orange-500/30' },
+  { id: 'mines', label: 'Мины', icon: '💎', grad: 'from-cyan-500 via-blue-400 to-indigo-500', glow: 'shadow-cyan-500/30' },
 ]
 
 // Floating orbs background
@@ -209,6 +211,7 @@ export function CasinoPage() {
             {tab === 'blackjack' && <Blackjack />}
             {tab === 'dice' && <Dice />}
             {tab === 'crash' && <CrashGame />}
+            {tab === 'mines' && <Mines />}
           </motion.div>
         </AnimatePresence>
 
