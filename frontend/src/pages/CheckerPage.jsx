@@ -1,9 +1,9 @@
-import React, { useMemo, useRef, useState } from 'react'
+import React, { useMemo, useRef, useState, useEffect } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import {
   AlertTriangle, ArrowLeft, Camera, CheckCircle2, ChevronDown,
   Copy, FileText, Loader2, MessageSquare, RotateCcw, Search,
-  Target, Upload, XCircle, Zap, Sparkles,
+  Target, Upload, XCircle, Zap, Sparkles, X, PartyPopper, TrendingDown,
 } from 'lucide-react'
 
 import { Badge, Button, Card, ProgressBar, Skeleton, Textarea } from '../components/ui'
@@ -91,6 +91,195 @@ function CriterionCard({ criterion }) {
         </div>
       </div>
     </div>
+  )
+}
+
+/* ================================================================
+   Score Reveal Overlay — fullscreen GOOD/BAD reveal after check
+   ================================================================ */
+function ScoreRevealOverlay({ score, maxScore, onClose }) {
+  const isGood = score >= 15
+  const pct = maxScore > 0 ? Math.round((score / maxScore) * 100) : 0
+  const [visible, setVisible] = useState(true)
+
+  // Auto-dismiss after 5s
+  useEffect(() => {
+    const timer = setTimeout(() => setVisible(false), 5000)
+    return () => clearTimeout(timer)
+  }, [])
+
+  const handleClose = () => setVisible(false)
+
+  // Confetti particles for GOOD result
+  const confettiColors = ['#3B82F6', '#F59E0B', '#10B981', '#8B5CF6', '#EF4444', '#EC4899']
+  const confetti = isGood ? Array.from({ length: 30 }, (_, i) => ({
+    id: i,
+    x: Math.random() * 100,
+    delay: Math.random() * 1.5,
+    duration: 2 + Math.random() * 2,
+    size: 4 + Math.random() * 8,
+    color: confettiColors[i % confettiColors.length],
+    rotation: Math.random() * 360,
+  })) : []
+
+  return (
+    <AnimatePresence>
+      {visible && (
+        <motion.div
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: 0.3 }}
+          className="fixed inset-0 z-[90] flex items-center justify-center p-4"
+          onClick={handleClose}
+        >
+          {/* Backdrop */}
+          <div className={cn(
+            "absolute inset-0 backdrop-blur-md",
+            isGood ? "bg-emerald-900/30" : "bg-red-900/30",
+          )} />
+
+          {/* Confetti (GOOD only) */}
+          {isGood && confetti.map(p => (
+            <motion.div
+              key={p.id}
+              className="absolute rounded-sm"
+              style={{
+                left: `${p.x}%`,
+                top: -20,
+                width: p.size,
+                height: p.size,
+                backgroundColor: p.color,
+                rotate: p.rotation,
+              }}
+              initial={{ y: -20, opacity: 1, scale: 0 }}
+              animate={{
+                y: window.innerHeight + 40,
+                opacity: [0, 1, 1, 0],
+                scale: [0, 1, 1, 0.5],
+                rotate: p.rotation + 720,
+                x: [0, (Math.random() - 0.5) * 200],
+              }}
+              transition={{
+                duration: p.duration,
+                delay: p.delay,
+                ease: 'easeOut',
+              }}
+            />
+          ))}
+
+          {/* Card */}
+          <motion.div
+            initial={{ scale: 0.3, opacity: 0, y: 50 }}
+            animate={{ scale: 1, opacity: 1, y: 0 }}
+            exit={{ scale: 0.8, opacity: 0, y: 30 }}
+            transition={{ type: 'spring', stiffness: 300, damping: 22 }}
+            onClick={(e) => e.stopPropagation()}
+            className={cn(
+              "relative z-10 rounded-3xl overflow-hidden shadow-2xl",
+              "border-2 max-w-sm w-full",
+              isGood
+                ? "border-emerald-400/40 shadow-emerald-500/20"
+                : "border-red-400/40 shadow-red-500/20",
+            )}
+          >
+            {/* Image */}
+            <div className="relative w-full aspect-[4/3] overflow-hidden">
+              <img
+                src={isGood ? '/GOOD.jpg' : '/BAD.jpg'}
+                alt={isGood ? 'Пока нормально!' : 'ЕБАТЬ ТЫ ДАУН'}
+                className="w-full h-full object-cover"
+              />
+              {/* Gradient overlay */}
+              <div className={cn(
+                "absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent",
+              )} />
+
+              {/* Close button */}
+              <button
+                onClick={handleClose}
+                className="absolute top-3 right-3 flex h-8 w-8 items-center justify-center rounded-full bg-black/40 backdrop-blur-sm text-white/80 hover:text-white transition-colors"
+              >
+                <X className="w-4 h-4" />
+              </button>
+
+              {/* Score badge on image */}
+              <motion.div
+                initial={{ scale: 0, rotate: -180 }}
+                animate={{ scale: 1, rotate: 0 }}
+                transition={{ type: 'spring', stiffness: 400, damping: 20, delay: 0.3 }}
+                className={cn(
+                  "absolute top-3 left-3 flex items-center gap-2 rounded-2xl px-4 py-2 backdrop-blur-md shadow-lg",
+                  isGood
+                    ? "bg-emerald-500/30 border border-emerald-400/40"
+                    : "bg-red-500/30 border border-red-400/40",
+                )}
+              >
+                <span className="text-2xl font-extrabold font-mono text-white">
+                  {score}
+                </span>
+                <span className="text-sm text-white/70 font-medium">
+                  / {maxScore}
+                </span>
+              </motion.div>
+            </div>
+
+            {/* Text content */}
+            <div className={cn(
+              "px-6 py-5 text-center",
+              isGood ? "bg-emerald-950/50" : "bg-red-950/50",
+            )}>
+              <motion.div
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 0.4 }}
+                className="flex items-center justify-center gap-2 mb-2"
+              >
+                {isGood ? (
+                  <>
+                    <PartyPopper className="w-5 h-5 text-emerald-400" />
+                    <h3 className="text-lg font-bold text-emerald-300">ОТЛИЧНЫЙ РЕЗУЛЬТАТ!</h3>
+                    <PartyPopper className="w-5 h-5 text-emerald-400" />
+                  </>
+                ) : (
+                  <>
+                    <TrendingDown className="w-5 h-5 text-red-400" />
+                    <h3 className="text-lg font-bold text-red-300">ЕСТЬ НАД ЧЕМ РАБОТАТЬ</h3>
+                  </>
+                )}
+              </motion.div>
+
+              <motion.p
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                transition={{ delay: 0.6 }}
+                className="text-sm text-white/60 mb-4"
+              >
+                {isGood
+                  ? `${pct}% — ты в числе лучших! Продолжай в том же духе 🔥`
+                  : `${pct}% — не сдавайся ебалай! Попробуй ещё раз 💪`
+                }
+              </motion.p>
+
+              <motion.button
+                initial={{ opacity: 0, y: 5 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 0.8 }}
+                onClick={handleClose}
+                className={cn(
+                  "rounded-xl px-6 py-2.5 text-sm font-semibold transition-all active:scale-95",
+                  isGood
+                    ? "bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 hover:bg-emerald-500/30"
+                    : "bg-red-500/20 text-red-300 border border-red-500/30 hover:bg-red-500/30",
+                )}
+              >
+                Смотреть подробности →
+              </motion.button>
+            </div>
+          </motion.div>
+        </motion.div>
+      )}
+    </AnimatePresence>
   )
 }
 
@@ -283,6 +472,7 @@ export function CheckerPage() {
   const [subjectOpen, setSubjectOpen] = useState(false)
   const [essayTypeOpen, setEssayTypeOpen] = useState(false)
   const [photoMode, setPhotoMode] = useState(false)
+  const [showReveal, setShowReveal] = useState(false)
   const textareaRef = useRef(null)
 
   const subjectConfig = useMemo(() => getSubjectConfig(subject), [subject])
@@ -299,6 +489,7 @@ export function CheckerPage() {
     if (ocrData?.result) {
       setResult(ocrData.result)
       setShowResult(true)
+      setShowReveal(true)
     }
   }
 
@@ -332,7 +523,9 @@ export function CheckerPage() {
         const d = await res.json().catch(() => ({}))
         throw new Error(d.detail || 'Ошибка проверки')
       }
-      setResult(await res.json())
+      const data = await res.json()
+      setResult(data)
+      setShowReveal(true)
     } catch (e) {
       setError(e.message)
       setShowResult(false)
@@ -341,7 +534,7 @@ export function CheckerPage() {
     }
   }
 
-  const handleRecheck = () => { setResult(null); setShowResult(false); textareaRef.current?.focus() }
+  const handleRecheck = () => { setResult(null); setShowResult(false); setShowReveal(false); textareaRef.current?.focus() }
 
   const handlePaste = async () => {
     try {
@@ -356,6 +549,14 @@ export function CheckerPage() {
 
   return (
     <div className="min-h-screen bg-bg-base">
+      {/* Score Reveal Overlay */}
+      {showReveal && result && (
+        <ScoreRevealOverlay
+          score={result.total_score || 0}
+          maxScore={result.max_score || 22}
+          onClose={() => setShowReveal(false)}
+        />
+      )}
       <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
         <motion.div
           initial={{ opacity: 0, y: -10 }}
