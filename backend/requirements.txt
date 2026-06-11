@@ -17,7 +17,6 @@ google-api-core==2.25.1
 aiosqlite==0.20.0
 SQLAlchemy==2.0.32
 greenlet==3.2.2
-alembic==1.13.2
 
 # Redis (optional cache)
 redis==5.0.0
@@ -31,6 +30,9 @@ PySocks==1.7.1
 
 # Logging
 loguru==0.7.2
+
+# HTTP requests (proxy manager)
+requests==2.32.0
 
 # Image processing (OCR preprocessing)
 Pillow==10.4.0

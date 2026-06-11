@@ -5,7 +5,7 @@
 **AI-платформа для проверки сочинений ЕГЭ по критериям ФИПИ**
 
 [![Python](https://img.shields.io/badge/Python-3.10+-3776AB?logo=python&logoColor=white)](https://python.org)
-[![FastAPI](https://img.shields.io/badge/FastAPI-0.110+-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com)
+[![FastAPI](https://img.shields.io/badge/FastAPI-0.115+-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com)
 [![React](https://img.shields.io/badge/React-18-61DAFB?logo=react&logoColor=black)](https://react.dev)
 [![Vite](https://img.shields.io/badge/Vite-5-646CFF?logo=vite&logoColor=white)](https://vitejs.dev)
 [![Gemini](https://img.shields.io/badge/AI-Google%20Gemini-4285F4?logo=google&logoColor=white)](https://ai.google.dev)
@@ -36,60 +36,90 @@
 
 ### Системные требования
 
-| Компонент | Минимальная версия |
-|-----------|-------------------|
-| Python | 3.10+ |
-| Node.js | 18+ |
-| npm | 9+ |
-| Gemini API Key | Обязательно для AI-проверки |
+| Компонент | Минимальная версия | Как проверить |
+|-----------|-------------------|---------------|
+| Python | 3.10+ | `python3 --version` |
+| Node.js | 18+ | `node --version` |
+| npm | 9+ | `npm --version` |
 
-### 1. Установка бэкенда
+> **Gemini API Key** нужен для AI-проверки. Без него проект запустится, но AI-функции будут работать в демо-режиме. Получить ключ бесплатно: https://aistudio.google.com/apikey
+
+### Шаг 1: Клонирование
+
+```bash
+git clone <url-репозитория>
+cd anti-sliv-python
+```
+
+### Шаг 2: Настройка бэкенда
 
 ```bash
 cd backend
 
 # Создание виртуального окружения
-python -m venv venv
-source venv/bin/activate        # Linux/macOS
-# venv\Scripts\activate         # Windows
+python3 -m venv venv
+
+# Активация (Linux / macOS)
+source venv/bin/activate
+
+# Активация (Windows)
+# venv\Scripts\activate
 
 # Установка зависимостей
 pip install -r requirements.txt
 
 # Настройка переменных окружения
 cp .env.example .env
-# Отредактируйте .env и добавьте GEMINI_API_KEY
 ```
 
-### 2. Установка фронтенда
+Теперь откройте файл `.env` и добавьте ваш Gemini API ключ:
+
+```env
+# Вставьте ваш ключ сюда (один или несколько через запятую):
+GEMINI_API_KEYS=ваш_ключ_здесь
+```
+
+> 💡 **Без ключа проект всё равно запустится** — просто AI-проверка будет недоступна. Все остальные функции (казино, тренажёр, экзамен, профиль) работают без ключа.
+
+### Шаг 3: Настройка фронтенда
 
 ```bash
+# Откройте новый терминал (не закрывайте первый)
 cd frontend
 
 # Установка зависимостей
 npm install
-
-# Режим разработки
-npm run dev
-
-# Продакшн-сборка
-npm run build
 ```
 
-### 3. Запуск проекта
+> Никаких дополнительных `.env` файлов для фронтенда не нужно — Vite автоматически проксирует запросы к API через конфиг `vite.config.js`.
 
+### Шаг 4: Запуск проекта
+
+Запустите бэкенд и фронтенд в двух отдельных терминалах:
+
+**Терминал 1 — Бэкенд:**
 ```bash
-# Терминал 1: Бэкенд
 cd backend
-source venv/bin/activate
-uvicorn app.main:app --reload --host 0.0.0.0 --port 8000
+source venv/bin/activate        # Linux/macOS
+# venv\Scripts\activate         # Windows
+python3 -m uvicorn app.main:app --reload --host 0.0.0.0 --port 8000
+```
 
-# Терминал 2: Фронтенд
+**Терминал 2 — Фронтенд:**
+```bash
 cd frontend
 npm run dev
 ```
 
-Откройте **http://localhost:5173** в браузере.
+Откройте **http://localhost:5173** в браузере. 🎉
+
+### Проверка что всё работает
+
+| Проверка | Ожидаемый результат |
+|----------|-------------------|
+| Бэкенд: `curl http://localhost:8000/health` | `{"status":"ok","version":"1.0.0"}` |
+| Фронтенд: http://localhost:5173 | Загружается главная страница |
+| API-документация: http://localhost:8000/docs | Swagger UI со всеми эндпоинтами |
 
 ---
 
@@ -99,9 +129,11 @@ npm run dev
 anti-sliv-python/
 │
 ├── backend/                          # 🐍 FastAPI бэкенд
+│   ├── .env.example                  # Шаблон переменных окружения
+│   ├── requirements.txt              # Python-зависимости
 │   ├── app/
 │   │   ├── main.py                   # Точка входа, CORS, роуты, глобальный exception handler
-│   │   ├── config.py                 # Настройки из переменных окружения
+│   │   ├── config.py                 # Настройки из .env (pydantic-settings)
 │   │   │
 │   │   ├── models/
 │   │   │   └── __init__.py           # Pydantic v2 модели с null-safe валидаторами
@@ -112,7 +144,7 @@ anti-sliv-python/
 │   │   │   ├── exam.py               # Режим экзамена
 │   │   │   ├── trainer.py            # Тренажёр (10 пошаговых заданий)
 │   │   │   ├── topics.py             # Генерация тем
-│   │   │   ├── auth.py               # Авторизация
+│   │   │   ├── auth.py               # Авторизация (JWT)
 │   │   │   ├── user.py               # Профиль пользователя
 │   │   │   ├── analytics.py          # Аналитика и прогнозы
 │   │   │   └── argument_bank.py      # Банк аргументов
@@ -129,76 +161,82 @@ anti-sliv-python/
 │   │   │   ├── argument_bank.py      # Работа с банком аргументов
 │   │   │   └── topic_generator.py    # Генерация тем по предметам
 │   │   │
+│   │   ├── proxy/                    # Прокси-менеджер (для доступа к Gemini из РФ)
+│   │   │   ├── proxy_manager.py      # Основной модуль
+│   │   │   └── manager.py            # Интеграция с FastAPI
+│   │   │
 │   │   └── db/
-│   │       ├── database.py           # SQLAlchemy модели (async)
+│   │       ├── database.py           # SQLAlchemy модели (async, SQLite)
 │   │       └── redis.py              # Redis-кеш (опционально)
 │   │
-│   └── requirements.txt              # Python-зависимости
+│   └── data/                         # SQLite база данных (создаётся автоматически)
 │
 ├── frontend/                         # ⚛️ React + Vite фронтенд
-│   ├── src/
-│   │   ├── main.jsx                  # Точка входа + ErrorBoundary
-│   │   ├── App.jsx                   # Маршрутизация (14 роутов)
-│   │   ├── index.css                 # CSS-переменные, анимации, темы
-│   │   │
-│   │   ├── pages/                    # 📄 Страницы (14 шт.)
-│   │   │   ├── HomePage.jsx          # Главная — честный about, без фейка
-│   │   │   ├── CheckerPage.jsx       # Проверка сочинений
-│   │   │   ├── CasinoPage.jsx        # Казино E-баллов (6 игр)
-│   │   │   ├── DashboardPage.jsx     # Прогресс с persisted-данными
-│   │   │   ├── ExamPage.jsx          # Экзамен с банком тем
-│   │   │   ├── TrainerPage.jsx       # Пошаговый тренажёр
-│   │   │   ├── ProfilePage.jsx       # Профиль с редактированием
-│   │   │   ├── CriteriaPage.jsx      # Критерии ФИПИ 2026 (K1–K10)
-│   │   │   ├── SupportPage.jsx       # Поддержка проекта
-│   │   │   ├── PrivacyPage.jsx       # Политика конфиденциальности
-│   │   │   ├── TermsPage.jsx         # Условия использования
-│   │   │   ├── LoginPage.jsx         # Вход
-│   │   │   ├── RegisterPage.jsx      # Регистрация
-│   │   │   └── NotFoundPage.jsx      # 404
-│   │   │
-│   │   ├── components/
-│   │   │   ├── casino/               # 🎰 6 игр казино
-│   │   │   │   ├── SlotMachine.jsx   # Слоты
-│   │   │   │   ├── Roulette.jsx      # Рулетка
-│   │   │   │   ├── Blackjack.jsx     # Блэкджек
-│   │   │   │   ├── Dice.jsx          # Кости
-│   │   │   │   ├── CrashGame.jsx     # Краш
-│   │   │   │   ├── Mines.jsx         # Мины
-│   │   │   │   └── CasinoSuggestion.jsx # Подсказки казино при ожидании
-│   │   │   │
-│   │   │   ├── layout/               # Шапка и подвал
-│   │   │   │   ├── Navbar.jsx        # Навигация с мобильным меню
-│   │   │   │   ├── Footer.jsx        # Подвал с рабочими ссылками
-│   │   │   │   └── Layout.jsx        # Обёртка страниц
-│   │   │   │
-│   │   │   ├── ui/                   # Переиспользуемые UI-компоненты
-│   │   │   │   ├── index.jsx         # Button, Card, Input, Badge, ProgressBar...
-│   │   │   │   ├── AIChatModal.jsx   # AI-репетитор
-│   │   │   │   ├── PhotoUploader.jsx # Загрузка фото для OCR
-│   │   │   │   ├── FloatingChatButton.jsx # Кнопка AI-чата
-│   │   │   │   └── Toast.jsx         # Уведомления
-│   │   │   │
-│   │   │   └── ErrorBoundary.jsx     # Глобальная защита от сбоев
-│   │   │
-│   │   ├── stores/                   # 📦 Zustand — управление состоянием
-│   │   │   ├── progressStore.js      # Persisted: проверки, экзамены, XP, достижения
-│   │   │   ├── checkerStore.js       # Проверка сочинений (фоновая)
-│   │   │   ├── examStore.js          # Режим экзамена (persisted черновики)
-│   │   │   ├── casinoStore.js        # Баланс, история, статистика (persisted)
-│   │   │   └── uiStore.js            # Тема, авторизация, toasts (persisted)
-│   │   │
-│   │   └── lib/
-│   │       └── utils.js              # Утилиты (cn, etc.)
+│   ├── package.json                  # npm-зависимости
+│   ├── vite.config.js                # Vite + прокси /api → localhost:8000
+│   ├── tailwind.config.js            # Tailwind с CSS-переменными
+│   ├── postcss.config.js             # PostCSS (tailwind + autoprefixer)
+│   ├── index.html                    # HTML с мета-тегами и favicon
 │   │
 │   ├── public/
 │   │   ├── favicon.svg               # Иконка: щит + галочка
 │   │   ├── GOOD.jpg                  # Оверлей при высоком балле
 │   │   └── BAD.jpg                   # Оверлей при низком балле
 │   │
-│   ├── tailwind.config.js            # Tailwind с CSS-переменными
-│   ├── index.html                    # HTML с мета-тегами и favicon
-│   └── package.json
+│   └── src/
+│       ├── main.jsx                  # Точка входа + ErrorBoundary + unhandled rejection
+│       ├── App.jsx                   # Маршрутизация (14 роутов)
+│       ├── index.css                 # CSS-переменные, тёмная/светлая тема, анимации
+│       │
+│       ├── pages/                    # 📄 Страницы (14 шт.)
+│       │   ├── HomePage.jsx          # Главная — честный about, без фейка
+│       │   ├── CheckerPage.jsx       # Проверка сочинений
+│       │   ├── CasinoPage.jsx        # Казино E-баллов (6 игр)
+│       │   ├── DashboardPage.jsx     # Прогресс с persisted-данными
+│       │   ├── ExamPage.jsx          # Экзамен с банком тем
+│       │   ├── TrainerPage.jsx       # Пошаговый тренажёр
+│       │   ├── ProfilePage.jsx       # Профиль с редактированием
+│       │   ├── CriteriaPage.jsx      # Критерии ФИПИ 2026 (K1–K10)
+│       │   ├── SupportPage.jsx       # Поддержка проекта
+│       │   ├── PrivacyPage.jsx       # Политика конфиденциальности
+│       │   ├── TermsPage.jsx         # Условия использования
+│       │   ├── LoginPage.jsx         # Вход (с demo-режимом)
+│       │   ├── RegisterPage.jsx      # Регистрация (с demo-режимом)
+│       │   └── NotFoundPage.jsx      # 404
+│       │
+│       ├── components/
+│       │   ├── casino/               # 🎰 6 игр казино
+│       │   │   ├── SlotMachine.jsx   # Слоты
+│       │   │   ├── Roulette.jsx      # Рулетка
+│       │   │   ├── Blackjack.jsx     # Блэкджек
+│       │   │   ├── Dice.jsx          # Кости
+│       │   │   ├── CrashGame.jsx     # Краш
+│       │   │   ├── Mines.jsx         # Мины
+│       │   │   └── CasinoSuggestion.jsx # Подсказки казино при ожидании
+│       │   │
+│       │   ├── layout/               # Шапка и подвал
+│       │   │   ├── Navbar.jsx        # Навигация с мобильным меню
+│       │   │   ├── Footer.jsx        # Подвал с рабочими ссылками
+│       │   │   └── Layout.jsx        # Обёртка страниц
+│       │   │
+│       │   ├── ui/                   # Переиспользуемые UI-компоненты
+│       │   │   ├── index.jsx         # Button, Card, Input, Badge, ProgressBar...
+│       │   │   ├── AIChatModal.jsx   # AI-репетитор
+│       │   │   ├── PhotoUploader.jsx # Загрузка фото для OCR
+│       │   │   ├── FloatingChatButton.jsx # Кнопка AI-чата
+│       │   │   └── Toast.jsx         # Уведомления
+│       │   │
+│       │   └── ErrorBoundary.jsx     # Глобальная защита от сбоев
+│       │
+│       ├── stores/                   # 📦 Zustand — управление состоянием
+│       │   ├── progressStore.js      # Persisted: проверки, экзамены, XP, достижения
+│       │   ├── checkerStore.js       # Проверка сочинений (фоновая, с нормализацией)
+│       │   ├── examStore.js          # Режим экзамена (persisted черновики)
+│       │   ├── casinoStore.js        # Баланс, история, статистика (persisted)
+│       │   └── uiStore.js            # Тема, авторизация, toasts (persisted)
+│       │
+│       └── lib/
+│           └── utils.js              # Утилиты (cn, formatDate, getScoreColor)
 │
 └── shared/
     ├── prompts/                      # Шаблоны промптов для Gemini
@@ -222,6 +260,7 @@ anti-sliv-python/
 | Приоритет исправлений | Ошибки отсортированы по влиянию на итоговый балл |
 | Оверлей результата | GOOD/BAD изображения при раскрытии балла |
 | Фоновая обработка | Можно уйти со страницы — результат сохранится |
+| Сохранение прогресса | Результат автоматически записывается в профиль |
 
 ### 🎓 Режим экзамена
 
@@ -342,28 +381,62 @@ anti-sliv-python/
 
 ### Бэкенд
 
-| Технология | Назначение |
-|-----------|-----------|
-| **FastAPI** | Асинхронный REST API |
-| **SQLAlchemy** | ORM для работы с БД (async) |
-| **Pydantic v2** | Валидация данных с null-safe валидаторами |
-| **Google Gemini** | AI-проверка сочинений и OCR |
-| **SQLite / PostgreSQL** | База данных |
-| **Redis** | Кеширование (опционально) |
-| **Loguru** | Логирование |
-| **bcrypt** | Хеширование паролей |
+| Технология | Версия | Назначение |
+|-----------|--------|-----------|
+| **FastAPI** | 0.115+ | Асинхронный REST API |
+| **SQLAlchemy** | 2.0+ | ORM для работы с БД (async) |
+| **Pydantic** | 2.9+ | Валидация данных с null-safe валидаторами |
+| **Google Gemini** | genai 1.0+ | AI-проверка сочинений и OCR |
+| **aiosqlite** | 0.20+ | Async-драйвер SQLite |
+| **uvicorn** | 0.30+ | ASGI-сервер |
+| **redis** | 5.0+ | Кеширование (опционально) |
+| **bcrypt** | 4.2+ | Хеширование паролей |
+| **PyJWT** | 2.9+ | JWT-токены авторизации |
+| **Pillow** | 10.4+ | Обработка изображений (OCR) |
+| **loguru** | 0.7+ | Логирование |
+| **aiohttp** | 3.10+ | HTTP-клиент + SOCKS5 прокси |
 
 ### Фронтенд
 
-| Технология | Назначение |
-|-----------|-----------|
-| **React 18** | UI-фреймворк |
-| **Vite 5** | Сборка и dev-сервер |
-| **Tailwind CSS 3** | Стилизация через CSS-переменные |
-| **Framer Motion** | Анимации и переходы |
-| **Zustand** | Управление состоянием (с persist) |
-| **Lucide React** | Иконки |
-| **React Router v6** | Маршрутизация |
+| Технология | Версия | Назначение |
+|-----------|--------|-----------|
+| **React** | 18.3+ | UI-фреймворк |
+| **Vite** | 5.4+ | Сборка и dev-сервер с прокси |
+| **Tailwind CSS** | 3.4+ | Стилизация через CSS-переменные |
+| **Framer Motion** | 11.3+ | Анимации и переходы |
+| **Zustand** | 4.5+ | Управление состоянием (с persist в localStorage) |
+| **Lucide React** | 0.424+ | Иконки |
+| **React Router** | 6.26+ | Маршрутизация |
+
+---
+
+## 🔌 API-эндпоинты
+
+Полная документация доступна после запуска бэкенда: **http://localhost:8000/docs**
+
+| Метод | Путь | Описание |
+|-------|------|----------|
+| POST | `/api/v1/essay/check` | Проверка сочинения по критериям ФИПИ |
+| POST | `/api/v1/essay/check-images` | OCR + проверка по фото |
+| POST | `/api/v1/essay/diff` | Сравнение двух версий сочинения |
+| POST | `/api/v1/exam/start` | Начать экзамен |
+| POST | `/api/v1/exam/submit` | Завершить и проверить экзамен |
+| POST | `/api/v1/exam/{id}/save` | Сохранить черновик |
+| POST | `/api/v1/chat/ask` | Задать вопрос AI-репетитору |
+| POST | `/api/v1/auth/register` | Регистрация |
+| POST | `/api/v1/auth/login` | Вход |
+| GET | `/api/v1/auth/me` | Текущий пользователь |
+| GET | `/api/v1/trainer/steps` | Список шагов тренажёра |
+| POST | `/api/v1/trainer/steps/{id}/check` | Проверить шаг тренажёра |
+| GET | `/api/v1/topics/generate` | Генерация тем |
+| GET | `/api/v1/user/profile` | Профиль пользователя |
+| GET | `/api/v1/user/progress` | Прогресс пользователя |
+| GET | `/api/v1/user/achievements` | Достижения |
+| GET | `/api/v1/user/history` | История проверок |
+| GET | `/api/v1/analytics/forecast` | Прогноз балла |
+| GET | `/api/v1/analytics/heatmap` | Тепловая карта ошибок |
+| GET | `/api/v1/arguments/all` | Все аргументы из банка |
+| GET | `/health` | Статус сервера |
 
 ---
 
@@ -405,7 +478,7 @@ anti-sliv-python/
 | 3 | **API может быть недоступен** | Работа зависит от доступности Google Gemini |
 | 4 | **Результат зависит от качества ввода** | Чем лучше и полнее текст — тем точнее проверка |
 | 5 | **Не заменяет учителя или эксперта** | Проект — инструмент доп. практики, а не единственный источник |
-| 6 | **OCR может ошибаться** | Распознавание рукописного текста несовершенн |
+| 6 | **OCR может ошибаться** | Распознавание рукописного текста несовершенно |
 | 7 | **Казино — только развлечение** | E-баллы не имеют реальной ценности |
 | 8 | **Поддержка добровольна** | Перевод средств не обязателен и не влияет на доступ |
 
@@ -415,7 +488,7 @@ anti-sliv-python/
 
 | Критерий | Баллы | Как обеспечено |
 |----------|-------|----------------|
-| Проект запускается | 10 | ✅ Бэкенд FastAPI + фронтенд Vite, сборка без ошибок |
+| Проект запускается | 10 | ✅ Бэкенд FastAPI + фронтенд Vite, чистая установка, сборка без ошибок |
 | Основная функция работает | 15 | ✅ Проверка сочинений по 10 критериям ФИПИ, OCR, экзамен, тренажёр, AI-чат |
 | Понятный интерфейс | 10 | ✅ Тёмная/светлая тема, адаптивный дизайн, анимации, навигация |
 | Используется AI | 10 | ✅ Google Gemini для проверки, OCR, чат-репетитор |
@@ -433,22 +506,43 @@ anti-sliv-python/
 
 ## 📝 Переменные окружения
 
-```env
-# ========== Обязательные ==========
-GEMINI_API_KEY=your_gemini_key_here
-# Или несколько ключей для ротации (рекомендуется):
-GEMINI_API_KEYS=key1,key2,key3
+Все переменные настраиваются через файл `backend/.env`. Скопируйте шаблон:
 
-# ========== Опциональные ==========
-APP_ENV=development                    # development / production
-CORS_ORIGINS=http://localhost:5173     # Разделённые запятыми origins
-REDIS_URL=redis://localhost:6379       # Для кеширования
-DATABASE_URL=sqlite+aiosqlite:///./app.db  # SQLite по умолчанию
-
-# ========== Прокси (если Gemini недоступен) ==========
-PROXY_AUTO_START=1                     # Автозапуск прокси
-# HTTP_PROXY, HTTPS_PROXY, ALL_PROXY  # Стандартные переменные прокси
+```bash
+cd backend
+cp .env.example .env
 ```
+
+```env
+# ========== ОБЯЗАТЕЛЬНЫЕ ==========
+
+# Gemini API ключ (один или несколько через запятую)
+# Получить: https://aistudio.google.com/apikey
+GEMINI_API_KEYS=ключ1,ключ2,ключ3
+
+# ========== ОПЦИОНАЛЬНЫЕ ==========
+
+# Режим приложения
+APP_ENV=development
+
+# Секретный ключ для JWT
+APP_SECRET_KEY=antisliv-local-dev-secret-key-change-in-production
+
+# CORS origins (через запятую)
+CORS_ORIGINS=http://localhost:5173,http://localhost:3000
+
+# База данных (SQLite по умолчанию, создастся автоматически)
+DATABASE_URL=sqlite+aiosqlite:///data/antisliv.db
+
+# Redis (если установлен, ускоряет работу)
+REDIS_URL=redis://localhost:6379
+
+# Прокси (если Gemini недоступен напрямую)
+PROXY_SUBSCRIPTION_VLESS=
+PROXY_SUBSCRIPTION_SS=
+```
+
+> 💡 **Минимум для запуска**: просто `cp .env.example .env` — проект запустится даже без Gemini API ключа.
 
 ---
 
@@ -458,14 +552,33 @@ PROXY_AUTO_START=1                     # Автозапуск прокси
 cd frontend
 npm run build
 # Собранные файлы в frontend/dist/
+```
 
-# Способ 1: Статический сервер
-python -m http.server 8080 --directory dist
+Раздача статики:
 
-# Способ 2: Через FastAPI (раздача статики)
-# Добавьте в main.py:
+```bash
+# Способ 1: Простой HTTP-сервер
+cd frontend/dist
+python3 -m http.server 8080
+
+# Способ 2: Через FastAPI (добавить в main.py)
+# from fastapi.staticfiles import StaticFiles
 # app.mount("/", StaticFiles(directory="frontend/dist", html=True), name="static")
 ```
+
+---
+
+## 🐛 Решение частых проблем
+
+| Проблема | Решение |
+|----------|---------|
+| `ModuleNotFoundError` при запуске бэкенда | Убедитесь что активировали venv: `source venv/bin/activate` |
+| `npm install` падает с ошибкой | Убедитесь что Node.js 18+: `node --version` |
+| Фронтенд не видит API | Убедитесь что бэкенд запущен на порту 8000. Vite проксирует `/api` автоматически |
+| AI-проверка не работает | Добавьте `GEMINI_API_KEYS` в `backend/.env` и перезапустите бэкенд |
+| `Redis not available` в логах | Это нормально — Redis опционален. Без него всё работает, просто медленнее |
+| Белый экран в браузере | Откройте DevTools (F12) → Console. Если ошибка — попробуйте `npm run build` заново |
+| `pip install` падает | Обновите pip: `pip install --upgrade pip`, затем повторите установку |
 
 ---
 
@@ -474,9 +587,9 @@ python -m http.server 8080 --directory dist
 | Метрика | Значение |
 |---------|----------|
 | Страниц фронтенда | 14 |
-| Компонентов | 32 JSX |
+| Компонентов React | 32 |
 | Мини-игр казино | 6 |
-| API-эндпоинтов | 9 модулей |
+| API-эндпоинтов | 21 |
 | Backend-сервисов | 11 |
 | Persisted stores | 4 из 5 |
 | Критериев ФИПИ | 10 (K1–K10) |
