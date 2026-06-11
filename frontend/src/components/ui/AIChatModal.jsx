@@ -18,11 +18,16 @@ export function AIChatModal({ open, onClose, essayContext }) {
   const inputRef = useRef(null)
 
   useEffect(() => {
-    if (open) inputRef.current?.focus()
+    if (open) {
+      setTimeout(() => inputRef.current?.focus(), 100)
+    }
   }, [open])
 
   useEffect(() => {
-    scrollRef.current?.scrollTo({ top: scrollRef.current.scrollHeight, behavior: 'smooth' })
+    // Scroll to bottom on new messages
+    if (scrollRef.current) {
+      scrollRef.current.scrollTop = scrollRef.current.scrollHeight
+    }
   }, [messages, loading])
 
   const send = async () => {
@@ -46,12 +51,11 @@ export function AIChatModal({ open, onClose, essayContext }) {
       const data = await res.json()
       setMessages(prev => [...prev, { role: 'assistant', content: data.answer || data.detail || 'Не удалось получить ответ.' }])
     } catch {
-      // Fallback: generate a helpful response locally
       const fallbacks = [
-        `Хороший вопрос! Давай подумаем вместе. Какую часть сочинения ты считаешь самой слабой? Попробуй сформулировать, что именно вызывает сомнение.`,
-        `Попробуй подойти к этому с другой стороны. Представь, что ты — экзаменатор. Что бы ты отметил как главный недостаток?`,
-        `Интересная мысль! А теперь попробуй переформулировать это более точно. Часто сам процесс переформулировки помогает найти ответ.`,
-        `Давай разберём по шагам: 1) Какова главная мысль? 2) Как она связана с позицией автора? 3) Какой пример это подтверждает?`,
+        'Хороший вопрос! Давай подумаем вместе. Какую часть сочинения ты считаешь самой слабой? Попробуй сформулировать, что именно вызывает сомнение.',
+        'Попробуй подойти к этому с другой стороны. Представь, что ты — экзаменатор. Что бы ты отметил как главный недостаток?',
+        'Интересная мысль! А теперь попробуй переформулировать это более точно. Часто сам процесс переформулировки помогает найти ответ.',
+        'Давай разберём по шагам: 1) Какова главная мысль? 2) Как она связана с позицией автора? 3) Какой пример это подтверждает?',
       ]
       const fallback = fallbacks[Math.floor(Math.random() * fallbacks.length)]
       setMessages(prev => [...prev, { role: 'assistant', content: fallback }])
@@ -76,20 +80,21 @@ export function AIChatModal({ open, onClose, essayContext }) {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
+            transition={{ duration: 0.2 }}
             className="fixed inset-0 z-[60] bg-black/50 backdrop-blur-sm"
             onClick={onClose}
           />
 
-          {/* Modal */}
+          {/* Modal — fixed size, scrollable messages */}
           <motion.div
             initial={{ opacity: 0, y: 40, scale: 0.95 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 40, scale: 0.95 }}
             transition={{ type: 'spring', stiffness: 300, damping: 28 }}
-            className="fixed inset-4 z-[70] flex flex-col rounded-3xl border border-border-default bg-bg-floating shadow-2xl sm:inset-auto sm:left-1/2 sm:top-1/2 sm:w-[520px] sm:max-h-[80vh] sm:-translate-x-1/2 sm:-translate-y-1/2"
+            className="fixed inset-4 z-[70] flex flex-col rounded-3xl border border-border-default bg-bg-floating shadow-2xl sm:inset-auto sm:left-1/2 sm:top-1/2 sm:w-[520px] sm:max-h-[85vh] sm:-translate-x-1/2 sm:-translate-y-1/2"
           >
-            {/* Header */}
-            <div className="flex items-center justify-between border-b border-border-default px-6 py-4">
+            {/* Header — fixed */}
+            <div className="flex-shrink-0 flex items-center justify-between border-b border-border-default px-6 py-4">
               <div className="flex items-center gap-3">
                 <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-gradient-primary shadow-primary">
                   <Bot className="w-5 h-5 text-white" />
@@ -107,14 +112,14 @@ export function AIChatModal({ open, onClose, essayContext }) {
               </button>
             </div>
 
-            {/* Messages */}
+            {/* Messages — scrollable, flex-1 takes remaining space */}
             <div ref={scrollRef} className="flex-1 overflow-y-auto px-6 py-4 space-y-4 min-h-0">
               {messages.map((msg, i) => (
                 <motion.div
                   key={i}
                   initial={{ opacity: 0, y: 10 }}
                   animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.25, delay: 0.05 }}
+                  transition={{ duration: 0.25, delay: 0.03 }}
                   className={cn('flex gap-3', msg.role === 'user' ? 'flex-row-reverse' : 'flex-row')}
                 >
                   <div className={cn(
@@ -153,8 +158,8 @@ export function AIChatModal({ open, onClose, essayContext }) {
               )}
             </div>
 
-            {/* Input */}
-            <div className="border-t border-border-default px-6 py-4">
+            {/* Input — fixed at bottom */}
+            <div className="flex-shrink-0 border-t border-border-default px-6 py-4">
               <div className="flex items-end gap-3">
                 <div className="flex-1 relative">
                   <textarea
@@ -165,7 +170,7 @@ export function AIChatModal({ open, onClose, essayContext }) {
                     placeholder="Задай вопрос о сочинении..."
                     rows={1}
                     className="w-full resize-none rounded-2xl border border-border-default bg-bg-base px-4 py-3 pr-12 text-sm text-text-primary placeholder:text-text-tertiary transition-all focus-visible:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/10"
-                    style={{ maxHeight: 120 }}
+                    style={{ maxHeight: 120, minHeight: 44 }}
                     onInput={(e) => {
                       e.target.style.height = 'auto'
                       e.target.style.height = Math.min(e.target.scrollHeight, 120) + 'px'
@@ -178,7 +183,7 @@ export function AIChatModal({ open, onClose, essayContext }) {
                   whileHover={{ scale: 1.05 }}
                   whileTap={{ scale: 0.95 }}
                   className={cn(
-                    'flex h-11 w-11 items-center justify-center rounded-2xl transition-all shadow-lg',
+                    'flex h-11 w-11 items-center justify-center rounded-2xl transition-all shadow-lg flex-shrink-0',
                     input.trim() && !loading
                       ? 'bg-gradient-primary text-white shadow-primary hover:shadow-xl'
                       : 'bg-bg-elevated border border-border-default text-text-tertiary cursor-not-allowed',

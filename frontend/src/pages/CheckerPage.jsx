@@ -29,8 +29,7 @@ function CriterionCard({ criterion }) {
   const Icon = ratio === 1 ? CheckCircle2 : ratio >= 0.5 ? AlertTriangle : XCircle
 
   return (
-    <motion.div
-      layout
+    <div
       onClick={() => setExpanded(!expanded)}
       className={cn(
         'rounded-2xl border p-4 cursor-pointer transition-all duration-300',
@@ -41,16 +40,13 @@ function CriterionCard({ criterion }) {
       )}
     >
       <div className="flex items-start gap-3">
-        <motion.div
-          animate={{ scale: [1, 1.1, 1] }}
-          transition={{ duration: 0.3 }}
-        >
+        <div>
           <Icon className={cn('mt-0.5 w-5 h-5 flex-shrink-0',
             variant === 'success' && 'text-score-perfect',
             variant === 'warning' && 'text-score-warning',
             variant === 'error' && 'text-score-bad',
           )} />
-        </motion.div>
+        </div>
         <div className="min-w-0 flex-1 space-y-2">
           <div className="flex items-center justify-between gap-2">
             <p className="text-sm font-semibold text-text-primary">{criterion.name || criterion.id}</p>
@@ -58,13 +54,9 @@ function CriterionCard({ criterion }) {
           </div>
           <ProgressBar value={criterion.score} max={criterion.max_score} variant={variant} className="h-2" />
           {criterion.comment && (
-            <motion.p
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              className="text-sm text-text-secondary leading-relaxed"
-            >
+            <p className="text-sm text-text-secondary leading-relaxed">
               {criterion.comment}
-            </motion.p>
+            </p>
           )}
           <AnimatePresence>
             {expanded && (
@@ -72,21 +64,23 @@ function CriterionCard({ criterion }) {
                 initial={{ height: 0, opacity: 0 }}
                 animate={{ height: 'auto', opacity: 1 }}
                 exit={{ height: 0, opacity: 0 }}
-                transition={{ duration: 0.25 }}
-                className="overflow-hidden space-y-2"
+                transition={{ duration: 0.2 }}
+                className="overflow-hidden"
               >
-                {criterion.quote && (
-                  <div className="rounded-xl border border-border-default bg-bg-elevated px-3 py-2">
-                    <p className="text-[10px] uppercase tracking-widest text-text-tertiary mb-1">Фрагмент</p>
-                    <p className="text-sm text-text-primary leading-relaxed italic">«{criterion.quote}»</p>
-                  </div>
-                )}
-                {criterion.suggestion && (
-                  <div className="rounded-xl border border-primary/15 bg-primary/5 px-3 py-2">
-                    <p className="text-[10px] uppercase tracking-widest text-primary mb-1">💡 Как улучшить</p>
-                    <p className="text-sm text-text-secondary leading-relaxed">{criterion.suggestion}</p>
-                  </div>
-                )}
+                <div className="space-y-2 pt-1">
+                  {criterion.quote && (
+                    <div className="rounded-xl border border-border-default bg-bg-elevated px-3 py-2">
+                      <p className="text-[10px] uppercase tracking-widest text-text-tertiary mb-1">Фрагмент</p>
+                      <p className="text-sm text-text-primary leading-relaxed italic">«{criterion.quote}»</p>
+                    </div>
+                  )}
+                  {criterion.suggestion && (
+                    <div className="rounded-xl border border-primary/15 bg-primary/5 px-3 py-2">
+                      <p className="text-[10px] uppercase tracking-widest text-primary mb-1">💡 Как улучшить</p>
+                      <p className="text-sm text-text-secondary leading-relaxed">{criterion.suggestion}</p>
+                    </div>
+                  )}
+                </div>
               </motion.div>
             )}
           </AnimatePresence>
@@ -95,7 +89,7 @@ function CriterionCard({ criterion }) {
           )}
         </div>
       </div>
-    </motion.div>
+    </div>
   )
 }
 
@@ -113,7 +107,7 @@ function ResultPanel({ result, onRecheck, onAskAI }) {
       initial={{ opacity: 0, x: 20 }}
       animate={{ opacity: 1, x: 0 }}
       transition={{ duration: 0.35, ease: [0.4, 0, 0.2, 1] }}
-      className="h-full overflow-y-auto p-6 space-y-5"
+      className="p-6 space-y-5"
     >
       {/* Score header */}
       <Card gradient className="p-8 text-center relative overflow-hidden">
@@ -501,51 +495,51 @@ export function CheckerPage() {
             )}
           </div>
 
-          {/* Right — Result (desktop) */}
-          <div className="hidden lg:block">
-            <AnimatePresence>
-              {loading ? (
-                <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="flex h-full flex-col gap-4 p-4">
-                  <Card className="p-6">
-                    <div className="flex items-center gap-3 mb-4">
-                      <div className="relative">
+          {/* Right — Result (desktop) — h-full + overflow so content scrolls inside */}
+          <div className="hidden lg:block h-full overflow-hidden">
+            <div className="h-full overflow-y-auto">
+              <AnimatePresence>
+                {loading ? (
+                  <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="flex flex-col gap-4 p-4">
+                    <Card className="p-6">
+                      <div className="flex items-center gap-3 mb-4">
                         <Loader2 className="w-5 h-5 animate-spin text-primary" />
+                        <span className="text-sm text-text-secondary">AI анализирует сочинение...</span>
                       </div>
-                      <span className="text-sm text-text-secondary">AI анализирует сочинение...</span>
-                    </div>
-                    <Skeleton className="mb-3 h-4 w-3/4" />
-                    <Skeleton className="mb-3 h-4 w-1/2" />
-                    <Skeleton className="h-4 w-2/3" />
-                  </Card>
-                  <Card className="flex-1 p-6">
-                    <Skeleton className="mb-3 h-4 w-full" />
-                    <Skeleton className="mb-3 h-4 w-full" />
-                    <Skeleton className="mb-3 h-4 w-3/4" />
-                    <Skeleton className="mb-3 h-4 w-full" />
-                    <Skeleton className="h-4 w-1/2" />
-                  </Card>
-                </motion.div>
-              ) : result ? (
-                <ResultPanel result={result} onRecheck={handleRecheck} onAskAI={() => setChatOpen(true)} />
-              ) : (
-                <Card className="flex h-full flex-col items-center justify-center p-12 text-center">
-                  <motion.div
-                    animate={{ y: [0, -8, 0] }}
-                    transition={{ duration: 3, repeat: Infinity, ease: 'easeInOut' }}
-                    className="mb-6 flex h-20 w-20 items-center justify-center rounded-3xl bg-gradient-primary shadow-lg shadow-primary/20"
-                  >
-                    <FileText className="w-10 h-10 text-white" />
+                      <Skeleton className="mb-3 h-4 w-3/4" />
+                      <Skeleton className="mb-3 h-4 w-1/2" />
+                      <Skeleton className="h-4 w-2/3" />
+                    </Card>
+                    <Card className="p-6">
+                      <Skeleton className="mb-3 h-4 w-full" />
+                      <Skeleton className="mb-3 h-4 w-full" />
+                      <Skeleton className="mb-3 h-4 w-3/4" />
+                      <Skeleton className="mb-3 h-4 w-full" />
+                      <Skeleton className="h-4 w-1/2" />
+                    </Card>
                   </motion.div>
-                  <h3 className="mb-2 text-xl font-bold text-text-primary">Результат появится здесь</h3>
-                  <p className="max-w-xs text-sm text-text-tertiary leading-relaxed">
-                    Вставь текст сочинения, выбери предмет и нажми «Проверить» — AI выполнит детальный разбор по критериям.
-                  </p>
-                </Card>
-              )}
-            </AnimatePresence>
+                ) : result ? (
+                  <ResultPanel result={result} onRecheck={handleRecheck} onAskAI={() => setChatOpen(true)} />
+                ) : (
+                  <Card className="flex flex-col items-center justify-center p-12 text-center min-h-[400px]">
+                    <motion.div
+                      animate={{ y: [0, -8, 0] }}
+                      transition={{ duration: 3, repeat: Infinity, ease: 'easeInOut' }}
+                      className="mb-6 flex h-20 w-20 items-center justify-center rounded-3xl bg-gradient-primary shadow-lg shadow-primary/20"
+                    >
+                      <FileText className="w-10 h-10 text-white" />
+                    </motion.div>
+                    <h3 className="mb-2 text-xl font-bold text-text-primary">Результат появится здесь</h3>
+                    <p className="max-w-xs text-sm text-text-tertiary leading-relaxed">
+                      Вставь текст сочинения, выбери предмет и нажми «Проверить» — AI выполнит детальный разбор по критериям.
+                    </p>
+                  </Card>
+                )}
+              </AnimatePresence>
+            </div>
           </div>
 
-          {/* Mobile result overlay */}
+          {/* Mobile result overlay — full-screen scrollable */}
           <AnimatePresence>
             {showResult && result && (
               <motion.div
@@ -553,15 +547,17 @@ export function CheckerPage() {
                 animate={{ opacity: 1, x: 0 }}
                 exit={{ opacity: 0, x: '100%' }}
                 transition={{ type: 'spring', stiffness: 300, damping: 30 }}
-                className="fixed inset-0 z-50 overflow-y-auto bg-bg-base lg:hidden"
+                className="fixed inset-0 z-50 bg-bg-base lg:hidden flex flex-col"
               >
-                <div className="p-4">
-                  <div className="mb-4 flex items-center justify-between">
-                    <h2 className="text-lg font-bold text-text-primary">Результат</h2>
-                    <button onClick={() => setShowResult(false)} className="flex h-10 w-10 items-center justify-center rounded-xl border border-border-default bg-bg-elevated text-text-tertiary hover:text-text-primary transition-all active:scale-95">
-                      <ArrowLeft className="w-5 h-5" />
-                    </button>
-                  </div>
+                {/* Fixed header */}
+                <div className="flex-shrink-0 flex items-center justify-between p-4 border-b border-border-default bg-bg-base">
+                  <h2 className="text-lg font-bold text-text-primary">Результат</h2>
+                  <button onClick={() => setShowResult(false)} className="flex h-10 w-10 items-center justify-center rounded-xl border border-border-default bg-bg-elevated text-text-tertiary hover:text-text-primary transition-all active:scale-95">
+                    <ArrowLeft className="w-5 h-5" />
+                  </button>
+                </div>
+                {/* Scrollable content */}
+                <div className="flex-1 overflow-y-auto">
                   <ResultPanel result={result} onRecheck={handleRecheck} onAskAI={() => setChatOpen(true)} />
                 </div>
               </motion.div>
