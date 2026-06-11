@@ -8,6 +8,7 @@ import {
 
 import { Badge, Button, Card, ProgressBar, Skeleton, Textarea } from '../components/ui'
 import { AIChatModal } from '../components/ui/AIChatModal'
+import { PhotoUploader } from '../components/ui/PhotoUploader'
 import { cn } from '../lib/utils.js'
 
 const API_BASE = import.meta.env.VITE_API_URL || ''
@@ -282,10 +283,25 @@ export function CheckerPage() {
   const [subjectOpen, setSubjectOpen] = useState(false)
   const [essayTypeOpen, setEssayTypeOpen] = useState(false)
   const [chatOpen, setChatOpen] = useState(false)
+  const [photoMode, setPhotoMode] = useState(false)
   const textareaRef = useRef(null)
 
   const subjectConfig = useMemo(() => getSubjectConfig(subject), [subject])
   const currentEssayType = subjectConfig.essayTypes.find(t => t.id === essayType) || subjectConfig.essayTypes[0]
+
+  // When OCR recognizes text, fill textarea and auto-check
+  const handlePhotoReady = async (ocrText, ocrData) => {
+    setText(ocrText)
+    setCharCount(ocrText.length)
+    setWordCount(ocrText.trim() ? ocrText.trim().split(/\s+/).length : 0)
+    setPhotoMode(false)
+
+    // If OCR included full check result, show it directly
+    if (ocrData?.result) {
+      setResult(ocrData.result)
+      setShowResult(true)
+    }
+  }
 
   const handleTextChange = (e) => {
     const v = e.target.value
@@ -442,36 +458,67 @@ export function CheckerPage() {
               </div>
             </Card>
 
-            <Card className="relative flex flex-1 flex-col p-4">
-              <Textarea
-                ref={textareaRef}
-                value={text}
-                onChange={handleTextChange}
-                placeholder="Вставь текст сочинения здесь..."
-                className="flex-1 resize-none border-0 bg-transparent p-0 text-base leading-relaxed focus-visible:ring-0"
-                disabled={loading}
-              />
-              <div className="mt-4 flex items-center justify-between border-t border-border-default pt-3">
-                <div className="flex items-center gap-4">
-                  <span className="text-xs font-mono text-text-tertiary">{charCount} символов</span>
-                  <span className="text-xs font-mono text-text-tertiary">{wordCount} слов</span>
-                  {wordCount > 0 && wordCount < 150 && (
-                    <Badge variant="warning">Мин. 150 слов</Badge>
-                  )}
+            {/* Text input / Photo upload tabs */}
+            <div className="flex gap-2 mb-2">
+              <button
+                onClick={() => setPhotoMode(false)}
+                className={cn(
+                  'flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-medium transition-all',
+                  !photoMode
+                    ? 'bg-gradient-primary text-white shadow-primary'
+                    : 'bg-bg-elevated border border-border-default text-text-secondary hover:text-text-primary',
+                )}
+              >
+                <FileText className="w-4 h-4" />
+                Текст
+              </button>
+              <button
+                onClick={() => setPhotoMode(true)}
+                className={cn(
+                  'flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-medium transition-all',
+                  photoMode
+                    ? 'bg-gradient-warm text-white shadow-md'
+                    : 'bg-bg-elevated border border-border-default text-text-secondary hover:text-text-primary',
+                )}
+              >
+                <Camera className="w-4 h-4" />
+                По фото
+              </button>
+              {photoMode && (
+                <Badge variant="warm" className="ml-auto self-center">до 3 стр.</Badge>
+              )}
+            </div>
+
+            {!photoMode ? (
+              /* Text input mode */
+              <Card className="relative flex flex-1 flex-col p-4">
+                <Textarea
+                  ref={textareaRef}
+                  value={text}
+                  onChange={handleTextChange}
+                  placeholder="Вставь текст сочинения здесь..."
+                  className="flex-1 resize-none border-0 bg-transparent p-0 text-base leading-relaxed focus-visible:ring-0"
+                  disabled={loading}
+                />
+                <div className="mt-4 flex items-center justify-between border-t border-border-default pt-3">
+                  <div className="flex items-center gap-4">
+                    <span className="text-xs font-mono text-text-tertiary">{charCount} символов</span>
+                    <span className="text-xs font-mono text-text-tertiary">{wordCount} слов</span>
+                    {wordCount > 0 && wordCount < 150 && (
+                      <Badge variant="warning">Мин. 150 слов</Badge>
+                    )}
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <button onClick={handlePaste} className="rounded-xl border border-border-default bg-bg-elevated p-2.5 text-text-tertiary hover:bg-primary/5 hover:text-primary hover:border-primary/30 transition-all active:scale-95" aria-label="Вставить">
+                      <Copy className="w-4 h-4" />
+                    </button>
+                  </div>
                 </div>
-                <div className="flex items-center gap-2">
-                  <button onClick={handlePaste} className="rounded-xl border border-border-default bg-bg-elevated p-2.5 text-text-tertiary hover:bg-primary/5 hover:text-primary hover:border-primary/30 transition-all active:scale-95" aria-label="Вставить">
-                    <Copy className="w-4 h-4" />
-                  </button>
-                  <button className="rounded-xl border border-border-default bg-bg-elevated p-2.5 text-text-tertiary hover:bg-primary/5 hover:text-primary hover:border-primary/30 transition-all active:scale-95" aria-label="Фото">
-                    <Camera className="w-4 h-4" />
-                  </button>
-                  <button className="rounded-xl border border-border-default bg-bg-elevated p-2.5 text-text-tertiary hover:bg-primary/5 hover:text-primary hover:border-primary/30 transition-all active:scale-95" aria-label="Файл">
-                    <Upload className="w-4 h-4" />
-                  </button>
-                </div>
-              </div>
-            </Card>
+              </Card>
+            ) : (
+              /* Photo upload mode */
+              <PhotoUploader onTextReady={handlePhotoReady} disabled={loading} />
+            )}
 
             <motion.div whileHover={{ scale: 1.01 }} whileTap={{ scale: 0.99 }}>
               <Button size="lg" onClick={handleCheck} disabled={isDisabled} loading={loading} className="w-full shadow-primary text-base py-4">

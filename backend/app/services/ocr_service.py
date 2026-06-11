@@ -1,268 +1,343 @@
 """
-OCR Service — Handwritten text recognition for essay photos.
-Uses Tesseract + OpenCV preprocessing for Russian text.
+OCR Service — Handwritten text recognition using Gemini Vision API.
+Supports up to 3 pages per check, compiles into single text.
 """
 
 import asyncio
+import base64
 import io
-import os
+import json
 from pathlib import Path
 from typing import Optional
 from dataclasses import dataclass, field
 
-import numpy as np
 from loguru import logger
-from PIL import Image, ImageEnhance, ImageFilter
-
-
-@dataclass
-class OCRRegion:
-    """A recognized region with confidence score."""
-    text: str
-    confidence: float  # 0.0 - 1.0
-    bbox: tuple[int, int, int, int]  # (x, y, w, h)
+from PIL import Image
 
 
 @dataclass
 class OCRResult:
-    """Complete OCR result."""
+    """Complete OCR result for one or more pages."""
     full_text: str
-    regions: list[OCRRegion] = field(default_factory=list)
-    avg_confidence: float = 0.0
-    image_width: int = 0
-    image_height: int = 0
+    page_count: int = 0
+    avg_confidence: float = 0.0  # 0.0 - 1.0
+    quality_report: str = ""     # Human-readable quality assessment
     warnings: list[str] = field(default_factory=list)
+    pages: list[dict] = field(default_factory=list)  # Per-page info
 
 
 class OCRService:
     """
-    Optical Character Recognition service for handwritten Russian essays.
+    OCR using Gemini Vision for handwritten Russian text.
     
-    Pipeline:
-    1. Load and validate image
-    2. Preprocess (grayscale, binarize, deskew, denoise)
-    3. Recognize with Tesseract
-    4. Post-process (confidence check, spell correction hints)
-    5. Return structured result
+    Why Gemini instead of Tesseract:
+    - Gemini understands handwriting (including messy cursive)
+    - Recognizes punctuation, capital letters, paragraph breaks
+    - Handles rotated/skewed photos
+    - Works with lined notebook paper
+    - Understands context (fixes ambiguous characters using word context)
     """
 
     def __init__(self):
-        self._tesseract_available = False
-        self._cv2_available = False
+        self._gemini_service = None
+        self._pil_available = False
         self._check_dependencies()
 
     def _check_dependencies(self):
-        """Check if required system libraries are available."""
         try:
-            import pytesseract
-            pytesseract.get_tesseract_version()
-            self._tesseract_available = True
-            logger.info("Tesseract OCR is available")
-        except Exception as e:
-            logger.warning(f"Tesseract OCR not available: {e}")
-
-        try:
-            import cv2
-            self._cv2_available = True
-            logger.info("OpenCV is available for preprocessing")
+            from PIL import Image  # noqa
+            self._pil_available = True
+            logger.info("PIL available for image preprocessing")
         except ImportError:
-            logger.warning("OpenCV not available — using PIL fallback")
+            logger.warning("PIL not available — image validation limited")
+
+    def _get_gemini_service(self):
+        if self._gemini_service is None:
+            from app.services.gemini_service import GeminiService
+            self._gemini_service = GeminiService()
+        return self._gemini_service
+
+    def _validate_and_prepare_image(self, image_data: bytes) -> tuple[bytes, str]:
+        """
+        Validate image, resize if too large, convert to JPEG if needed.
+        Returns (processed_image_bytes, mime_type).
+        """
+        img = Image.open(io.BytesIO(image_data))
+        
+        # Validate format
+        if img.format not in ("JPEG", "PNG", "WEBP", "BMP", "GIF", "HEIC"):
+            # Try to convert to JPEG
+            img = img.convert("RGB")
+        
+        # Resize if too large (Gemini limit ~20MB, but smaller = faster)
+        max_dim = 2048
+        if max(img.width, img.height) > max_dim:
+            ratio = max_dim / max(img.width, img.height)
+            new_w = int(img.width * ratio)
+            new_h = int(img.height * ratio)
+            img = img.resize((new_w, new_h), Image.LANCZOS)
+            logger.info(f"Resized image from {img.width}x{img.height} to {new_w}x{new_h}")
+        
+        # Convert to RGB if needed
+        if img.mode != "RGB":
+            img = img.convert("RGB")
+        
+        # Save as JPEG
+        buf = io.BytesIO()
+        img.save(buf, format="JPEG", quality=92)
+        return buf.getvalue(), "image/jpeg"
 
     async def process_image(
         self,
         image_data: bytes,
-        language: str = "rus+eng",
-        min_confidence: float = 30.0,
+        language: str = "rus",
+    ) -> OCRResult:
+        """Process a single image and extract handwritten text."""
+        return await self.process_images([image_data], language)
+
+    async def process_images(
+        self,
+        images: list[bytes],
+        language: str = "rus",
     ) -> OCRResult:
         """
-        Process an uploaded image and extract text.
+        Process up to 3 images and compile into single text.
         
-        Args:
-            image_data: Raw image bytes (JPG, PNG, etc.)
-            language: Tesseract language code (rus+eng for Russian)
-            min_confidence: Minimum word confidence to include (0-100)
-        
-        Returns:
-            OCRResult with extracted text and confidence scores
+        Pipeline:
+        1. Validate & prepare each image
+        2. Send to Gemini Vision with strict OCR prompt
+        3. Compile pages into single text
+        4. Assess OCR quality
         """
-        if not self._tesseract_available:
+        if not images:
             return OCRResult(
                 full_text="",
-                avg_confidence=0.0,
-                warnings=[
-                    "Tesseract OCR не установлен. "
-                    "Установите: sudo apt install tesseract-ocr tesseract-ocr-rus"
-                ],
+                warnings=["Нет изображений для распознавания"],
             )
 
-        # 1. Load image
-        try:
-            image = Image.open(io.BytesIO(image_data))
-        except Exception as e:
-            raise ValueError(f"Invalid image data: {e}")
+        if len(images) > 3:
+            images = images[:3]
+            logger.warning(f"Truncated to 3 images (got {len(images)})")
 
-        result = OCRResult(
-            image_width=image.width,
-            image_height=image.height,
-        )
+        result = OCRResult(page_count=len(images))
+        gemini = self._get_gemini_service()
 
-        # 2. Preprocess
-        processed = await asyncio.to_thread(self._preprocess_image, image)
+        all_texts = []
+        all_confidences = []
 
-        # 3. Recognize with Tesseract
-        try:
-            import pytesseract
+        for page_idx, img_data in enumerate(images):
+            try:
+                processed_data, mime_type = self._validate_and_prepare_image(img_data)
+            except Exception as e:
+                logger.error(f"Invalid image #{page_idx + 1}: {e}")
+                result.pages.append({
+                    "page": page_idx + 1,
+                    "text": "",
+                    "confidence": 0.0,
+                    "status": "error",
+                    "error": str(e),
+                })
+                result.warnings.append(f"Страница {page_idx + 1}: не удалось обработать изображение")
+                continue
 
-            # Get full text
-            full_text = await asyncio.to_thread(
-                pytesseract.image_to_string,
-                processed,
-                lang=language,
-                config="--psm 6 --oem 3",
-            )
-            result.full_text = full_text.strip()
-
-            # Get detailed data per word
-            data = await asyncio.to_thread(
-                pytesseract.image_to_data,
-                processed,
-                lang=language,
-                config="--psm 6 --oem 3",
-                output_type=pytesseract.Output.DICT,
+            page_text = await self._recognize_page(
+                gemini=gemini,
+                image_data=processed_data,
+                mime_type=mime_type,
+                page_number=page_idx + 1,
+                total_pages=len(images),
+                language=language,
             )
 
-            # Parse regions
-            n_boxes = len(data["text"])
-            confidences = []
-            for i in range(n_boxes):
-                word = data["text"][i].strip()
-                conf = float(data["conf"][i])
-
-                if word and conf >= min_confidence:
-                    region = OCRRegion(
-                        text=word,
-                        confidence=conf / 100.0,
-                        bbox=(
-                            data["left"][i],
-                            data["top"][i],
-                            data["width"][i],
-                            data["height"][i],
-                        ),
-                    )
-                    result.regions.append(region)
-                    confidences.append(conf)
-
-            # Average confidence
-            if confidences:
-                result.avg_confidence = sum(confidences) / len(confidences) / 100.0
-
-            # Warnings for low confidence
-            if result.avg_confidence < 0.5:
+            if page_text:
+                all_texts.append(page_text)
+                # Gemini doesn't give per-word confidence, but we can estimate
+                page_info = {
+                    "page": page_idx + 1,
+                    "text": page_text,
+                    "chars": len(page_text),
+                    "words": len(page_text.split()),
+                    "status": "ok",
+                }
+                result.pages.append(page_info)
+            else:
+                result.pages.append({
+                    "page": page_idx + 1,
+                    "text": "",
+                    "chars": 0,
+                    "words": 0,
+                    "status": "empty",
+                })
                 result.warnings.append(
-                    "Низкая уверенность распознавания. "
-                    "Проверьте качество фото и попробуйте снова."
-                )
-            if len(result.full_text) < 50:
-                result.warnings.append(
-                    "Распознано мало текста. "
+                    f"Страница {page_idx + 1}: не удалось распознать текст. "
                     "Убедитесь, что фото чёткое и текст хорошо виден."
                 )
 
-            logger.info(
-                f"OCR completed: {len(result.full_text)} chars, "
-                f"confidence={result.avg_confidence:.1%}, "
-                f"warnings={len(result.warnings)}"
-            )
+        # Compile full text
+        result.full_text = "\n\n".join(all_texts)
 
-        except Exception as e:
-            logger.error(f"Tesseract recognition failed: {e}")
-            result.warnings.append(f"Ошибка распознавания: {e}")
+        # Quality assessment
+        result.quality_report, result.avg_confidence = self._assess_quality(
+            result.full_text, result.pages, result.warnings
+        )
+
+        logger.info(
+            f"OCR completed: {len(images)} pages, "
+            f"{len(result.full_text)} chars, "
+            f"confidence={result.avg_confidence:.0%}"
+        )
 
         return result
 
-    def _preprocess_image(self, image: Image.Image) -> Image.Image:
-        """
-        Preprocess image for better OCR accuracy.
+    async def _recognize_page(
+        self,
+        gemini,
+        image_data: bytes,
+        mime_type: str,
+        page_number: int,
+        total_pages: int,
+        language: str,
+    ) -> str:
+        """Send one page image to Gemini Vision for text recognition."""
+
+        b64 = base64.standard_b64encode(image_data).decode("utf-8")
+
+        lang_name = "русском" if language == "rus" else "Russian"
         
-        Steps:
-        1. Convert to grayscale
-        2. Enhance contrast
-        3. Binarize (Otsu's method if OpenCV available, else threshold)
-        4. Denoise
-        5. Deskew (if OpenCV available)
-        """
-        # Grayscale
-        if image.mode != "L":
-            image = image.convert("L")
-
-        # Enhance contrast
-        enhancer = ImageEnhance.Contrast(image)
-        image = enhancer.enhance(1.5)
-
-        # Sharpen
-        image = image.filter(ImageFilter.SHARPEN)
-
-        if self._cv2_available:
-            return self._preprocess_with_opencv(image)
-        else:
-            return self._preprocess_with_pil(image)
-
-    def _preprocess_with_opencv(self, image: Image.Image) -> Image.Image:
-        """Preprocess using OpenCV for better results."""
-        import cv2
-
-        # Convert PIL to numpy
-        img_array = np.array(image)
-
-        # Otsu's binarization
-        _, binary = cv2.threshold(
-            img_array, 0, 255, cv2.THRESH_BINARY + cv2.THRESH_OTSU
+        prompt = (
+            f"Ты — сверхточная система распознавания рукописного текста (OCR). "
+            f"Это страница {page_number} из {total_pages}.\n\n"
+            f"ЗАДАЧА: Распознай ВЕСЬ рукописный текст на этом изображении.\n\n"
+            f"ПРАВИЛА (ОБЯЗАТЕЛЬНО):\n"
+            f"1. Перепиши текст ТОЧНО так, как написано от руки — со всеми ошибками, опечатками, "
+            f"неправильными заглавными/строчными буквами, пропущенными запятыми, орфографическими ошибками.\n"
+            f"2. НЕ исправляй ошибки! Если написано «првда» — пиши «првда», а не «правда».\n"
+            f"3. Сохраняй ВСЕ знаки препинания точно так, как написано (запятые, точки, тире, двоеточия, кавычки).\n"
+            f"4. Сохраняй заглавные/строчные буквы точно так, как написано. Если слово написано с большой буквы — пиши с большой.\n"
+            f"5. Сохраняй абзацы и деление на строки. Новый абзац = пустая строка.\n"
+            f"6. Если текст написан на {lang_name} языке — распознавай на {lang_name}.\n"
+            f"7. Игнорируй линии тетради, поля, номера страниц, помарки на полях.\n"
+            f"8. Если часть текста неразборчива — напиши [?] на этом месте.\n"
+            f"9. Верни ТОЛЬКО распознанный текст. Никаких комментариев, пояснений или JSON.\n"
+            f"10. НЕ добавляй ничего от себя — только то, что видишь на фото."
         )
 
-        # Denoise
-        denoised = cv2.fastNlMeansDenoising(binary, h=10)
+        from google.genai import types
+        from google import genai as genai_lib
 
-        # Deskew (simple approach)
-        coords = np.column_map(np.where(denoised > 0))
-        if len(coords) > 100:
-            angle = cv2.minAreaRect(coords)[-1]
-            if angle < -45:
-                angle = 90 + angle
-            if abs(angle) > 0.5:
-                center = tuple(np.array(denoised.shape[::-1]) / 2)
-                matrix = cv2.getRotationMatrix2D(center, angle, 1.0)
-                denoised = cv2.warpAffine(
-                    denoised,
-                    matrix,
-                    (denoised.shape[1], denoised.shape[0]),
-                    flags=cv2.INTER_CUBIC,
-                    borderMode=cv2.BORDER_REPLICATE,
-                )
+        config = types.GenerateContentConfig(
+            temperature=0.0,
+            max_output_tokens=4096,
+        )
 
-        return Image.fromarray(denoised)
+        contents = types.Content(
+            parts=[
+                types.Part.from_text(text=prompt),
+                types.Part.from_bytes(data=image_data, mime_type=mime_type),
+            ]
+        )
 
-    def _preprocess_with_pil(self, image: Image.Image) -> Image.Image:
-        """Fallback preprocessing using PIL only."""
-        # Simple threshold binarization
-        threshold = 128
-        image = image.point(lambda p: 255 if p > threshold else 0)
+        try:
+            # Use the same rotation logic as gemini_service
+            api_key = gemini._key_manager.current_key
+            if api_key == "demo-key-placeholder" or not api_key:
+                return ""
 
-        return image
+            client = genai.Client(api_key=api_key)
+            response = await asyncio.to_thread(
+                client.models.generate_content,
+                model=gemini._model,
+                contents=contents,
+                config=config,
+            )
+            gemini._key_manager.increment_requests()
 
-    async def process_image_file(
+            text = response.text.strip() if response.text else ""
+            logger.info(f"Page {page_number} OCR: {len(text)} chars recognized")
+            return text
+
+        except Exception as e:
+            logger.error(f"Gemini Vision OCR failed for page {page_number}: {e}")
+            return ""
+
+    def _assess_quality(
         self,
-        file_path: str | Path,
-        language: str = "rus+eng",
-    ) -> OCRResult:
-        """Process an image file from disk."""
-        file_path = Path(file_path)
-        if not file_path.exists():
-            raise FileNotFoundError(f"Image not found: {file_path}")
+        full_text: str,
+        pages: list[dict],
+        warnings: list[str],
+    ) -> tuple[str, float]:
+        """
+        Assess OCR quality based on heuristics.
+        Returns (quality_report_string, confidence_0_to_1).
+        """
+        if not full_text:
+            return "Текст не распознан.", 0.0
 
-        with open(file_path, "rb") as f:
-            image_data = f.read()
+        word_count = len(full_text.split())
+        char_count = len(full_text)
+        unreadable_count = full_text.count("[?]")
+        has_paragraphs = "\n\n" in full_text or "\n" in full_text
+        pages_ok = sum(1 for p in pages if p.get("status") == "ok")
 
-        return await self.process_image(image_data, language)
+        # Score components
+        score = 0.0
+
+        # Text length (more = better, up to a point)
+        if word_count >= 150:
+            score += 0.3
+        elif word_count >= 80:
+            score += 0.2
+        elif word_count >= 30:
+            score += 0.1
+
+        # Page recognition success
+        if pages_ok == len(pages):
+            score += 0.25
+        elif pages_ok > 0:
+            score += 0.15
+
+        # Low unreadable fragments
+        if unreadable_count == 0:
+            score += 0.2
+        elif unreadable_count <= 3:
+            score += 0.1
+
+        # Has paragraph structure
+        if has_paragraphs:
+            score += 0.15
+
+        # No warnings
+        if not warnings:
+            score += 0.1
+
+        score = min(1.0, score)
+
+        # Generate report
+        if score >= 0.8:
+            report = (
+                f"Отличное распознавание ({word_count} слов, {pages_ok}/{len(pages)} стр.). "
+                f"Текст распознан с высоким качеством."
+            )
+        elif score >= 0.6:
+            report = (
+                f"Хорошее распознавание ({word_count} слов, {pages_ok}/{len(pages)} стр.). "
+                f"Могут быть мелкие неточности — проверьте результат."
+            )
+        elif score >= 0.4:
+            report = (
+                f"Среднее распознавание ({word_count} слов, {pages_ok}/{len(pages)} стр.). "
+                f"Рекомендуем перепроверить текст перед отправкой на проверку."
+            )
+        else:
+            report = (
+                f"Слабое распознавание ({word_count} слов, {pages_ok}/{len(pages)} стр.). "
+                f"Советуем переснять фото с лучшим освещением и без теней."
+            )
+
+        if unreadable_count > 0:
+            report += f" Неразборчивых фрагментов: {unreadable_count}."
+
+        return report, score
 
 
 # Global singleton

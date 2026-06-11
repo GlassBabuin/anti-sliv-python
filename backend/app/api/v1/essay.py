@@ -215,12 +215,12 @@ async def check_essay_image(
     image: UploadFile = File(...),
     subject: str = Form(default="russian"),
 ):
-    """Upload a photo of handwritten essay for OCR + AI checking."""
+    """Upload a photo of handwritten essay for OCR + AI checking (single page)."""
     if not image.content_type or not image.content_type.startswith("image/"):
         raise HTTPException(status_code=400, detail="Файл должен быть изображением (JPG, PNG и т.д.)")
 
     image_data = await image.read()
-    ocr_result = await ocr_service.process_image(image_data, language="rus+eng")
+    ocr_result = await ocr_service.process_images([image_data], language="rus")
 
     if not ocr_result.full_text:
         raise HTTPException(
@@ -232,12 +232,15 @@ async def check_essay_image(
         result = await gemini_service.check_essay(
             text=ocr_result.full_text,
             subject=subject,
-            essay_type="image_upload",
+            essay_type="ege_27",
         )
 
         return {
             "ocr_text": ocr_result.full_text,
             "ocr_confidence": ocr_result.avg_confidence,
+            "ocr_quality": ocr_result.quality_report,
+            "ocr_page_count": ocr_result.page_count,
+            "ocr_pages": ocr_result.pages,
             "ocr_warnings": ocr_result.warnings,
             "result": _result_to_dict(result),
         }
@@ -246,6 +249,69 @@ async def check_essay_image(
         return {
             "ocr_text": ocr_result.full_text,
             "ocr_confidence": ocr_result.avg_confidence,
+            "ocr_quality": ocr_result.quality_report,
+            "ocr_page_count": ocr_result.page_count,
+            "ocr_pages": ocr_result.pages,
+            "ocr_warnings": ocr_result.warnings,
+            "result": None,
+            "error": str(error),
+        }
+
+
+@router.post("/check-images")
+async def check_essay_images(
+    images: list[UploadFile] = File(...),
+    subject: str = Form(default="russian"),
+):
+    """Upload up to 3 photos of handwritten essay pages for OCR + AI checking."""
+    if len(images) > 3:
+        raise HTTPException(status_code=400, detail="Максимум 3 страницы за одну проверку")
+
+    if len(images) == 0:
+        raise HTTPException(status_code=400, detail="Загрузите хотя бы одно изображение")
+
+    image_data_list = []
+    for img in images:
+        if not img.content_type or not img.content_type.startswith("image/"):
+            raise HTTPException(
+                status_code=400,
+                detail=f"Файл {img.filename} не является изображением",
+            )
+        data = await img.read()
+        image_data_list.append(data)
+
+    ocr_result = await ocr_service.process_images(image_data_list, language="rus")
+
+    if not ocr_result.full_text:
+        raise HTTPException(
+            status_code=400,
+            detail=f"Не удалось распознать текст. {', '.join(ocr_result.warnings)}",
+        )
+
+    try:
+        result = await gemini_service.check_essay(
+            text=ocr_result.full_text,
+            subject=subject,
+            essay_type="ege_27",
+        )
+
+        return {
+            "ocr_text": ocr_result.full_text,
+            "ocr_confidence": ocr_result.avg_confidence,
+            "ocr_quality": ocr_result.quality_report,
+            "ocr_page_count": ocr_result.page_count,
+            "ocr_pages": ocr_result.pages,
+            "ocr_warnings": ocr_result.warnings,
+            "result": _result_to_dict(result),
+        }
+    except Exception as error:
+        logger.error(f"OCR multi-page check failed: {error}")
+        return {
+            "ocr_text": ocr_result.full_text,
+            "ocr_confidence": ocr_result.avg_confidence,
+            "ocr_quality": ocr_result.quality_report,
+            "ocr_page_count": ocr_result.page_count,
+            "ocr_pages": ocr_result.pages,
             "ocr_warnings": ocr_result.warnings,
             "result": None,
             "error": str(error),
