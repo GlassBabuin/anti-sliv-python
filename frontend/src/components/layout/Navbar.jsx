@@ -14,6 +14,7 @@ import {
   Sun,
   UserPlus,
   X,
+  Gem,
 } from 'lucide-react'
 
 import { useUIStore } from '../../stores/uiStore'
@@ -21,6 +22,7 @@ import { useUIStore } from '../../stores/uiStore'
 const NAV_ITEMS = [
   { to: '/', label: 'Главная', icon: Shield },
   { to: '/checker', label: 'Проверка', icon: FileText },
+  { to: '/casino', label: 'Казино', icon: Gem },
   { to: '/dashboard', label: 'Прогресс', icon: LayoutDashboard },
   { to: '/trainer', label: 'Тренажёр', icon: BookOpen },
   { to: '/exam', label: 'Экзамен', icon: Clock },

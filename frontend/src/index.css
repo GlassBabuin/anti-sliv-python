@@ -80,6 +80,10 @@ input, textarea, select, button {
   --warm: #F97316;
   --warm-subtle: rgba(249, 115, 22, 0.12);
 
+  /* Gold — Casino accent */
+  --gold: #FFD700;
+  --gold-subtle: rgba(255, 215, 0, 0.12);
+
   /* Score colors */
   --score-perfect: #22C55E;
   --score-good: #14B8A6;
@@ -139,6 +143,9 @@ input, textarea, select, button {
 
   --warm: #EA580C;
   --warm-subtle: rgba(234, 88, 12, 0.08);
+
+  --gold: #DAA520;
+  --gold-subtle: rgba(218, 165, 32, 0.08);
 
   --score-perfect: #16A34A;
   --score-good: #0D9488;

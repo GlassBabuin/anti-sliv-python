@@ -8,6 +8,7 @@ import { useUIStore } from './stores/uiStore'
 import { Layout } from './components/layout/Layout'
 import { HomePage } from './pages/HomePage'
 import { CheckerPage } from './pages/CheckerPage'
+import { CasinoPage } from './pages/CasinoPage'
 import { DashboardPage } from './pages/DashboardPage'
 import { TrainerPage } from './pages/TrainerPage'
 import { ExamPage } from './pages/ExamPage'
@@ -31,6 +32,7 @@ function App() {
         <Route path="/" element={<Layout />}>
           <Route index element={<HomePage />} />
           <Route path="checker" element={<CheckerPage />} />
+          <Route path="casino" element={<CasinoPage />} />
           <Route path="dashboard" element={<DashboardPage />} />
           <Route path="trainer" element={<TrainerPage />} />
           <Route path="exam" element={<ExamPage />} />

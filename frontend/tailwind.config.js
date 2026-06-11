@@ -35,6 +35,8 @@ export default {
         'info': 'var(--info)',
         'warm': 'var(--warm)',
         'warm-subtle': 'var(--warm-subtle)',
+        'gold': 'var(--gold)',
+        'gold-subtle': 'var(--gold-subtle)',
         'score-perfect': 'var(--score-perfect)',
         'score-good': 'var(--score-good)',
         'score-warning': 'var(--score-warning)',

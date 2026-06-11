@@ -187,7 +187,7 @@ function ScoreRevealOverlay({ score, maxScore, onClose }) {
             <div className="relative w-full aspect-[4/3] overflow-hidden">
               <img
                 src={isGood ? '/GOOD.jpg' : '/BAD.jpg'}
-                alt={isGood ? 'Пока нормально!' : 'ЕБАТЬ ТЫ ДАУН'}
+                alt={isGood ? 'Отличный результат!' : 'Есть над чем работать'}
                 className="w-full h-full object-cover"
               />
               {/* Gradient overlay */}
@@ -257,7 +257,7 @@ function ScoreRevealOverlay({ score, maxScore, onClose }) {
               >
                 {isGood
                   ? `${pct}% — ты в числе лучших! Продолжай в том же духе 🔥`
-                  : `${pct}% — не сдавайся ебалай! Попробуй ещё раз 💪`
+                  : `${pct}% — не сдавайся! Каждая ошибка — шаг к успеху. Попробуй ещё раз 💪`
                 }
               </motion.p>
 
