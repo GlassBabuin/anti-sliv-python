@@ -27,7 +27,7 @@ const NAV_ITEMS = [
   { to: '/checker', label: 'Проверка', icon: FileText },
   { to: '/casino', label: 'Казино', icon: Gem },
   { to: '/dashboard', label: 'Прогресс', icon: LayoutDashboard },
-  { to: '/trainer', label: 'Тренажёр', icon: BookOpen },
+  { to: '/trainer', label: 'Банк заданий', icon: BookOpen },
   { to: '/exam', label: 'Экзамен', icon: Clock },
   { to: '/support', label: 'Поддержка', icon: Heart },
 ]

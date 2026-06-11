@@ -1,12 +1,14 @@
-import React, { useState, useEffect } from 'react'
+import React, { useState, useEffect, useMemo } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { Link } from 'react-router-dom'
 import {
-  ChevronRight, CheckCircle2, Circle, Lock, BookOpen, Pencil,
-  Lightbulb, Star, Trophy, Loader2, ArrowLeft, Zap, Sparkles,
+  ChevronRight, CheckCircle2, Lock, BookOpen, Pencil,
+  Lightbulb, Star, Trophy, ArrowLeft, Zap, Sparkles,
+  Clock, Target, RefreshCw, Flame, Dices, Filter,
 } from 'lucide-react'
 import { Card, Button, ProgressBar, Badge, Textarea } from '../components/ui'
 import { cn } from '../lib/utils.js'
+import { useProgressStore } from '../stores/progressStore'
 
 const API_BASE = import.meta.env.VITE_API_URL || ''
 
@@ -15,7 +17,111 @@ const fadeInUp = {
   visible: { opacity: 1, y: 0, transition: { duration: 0.4, ease: [0.25, 0.1, 0.25, 1] } },
 }
 
-/* Local fallback steps */
+/* ===== TOPIC BANK — categorized by subject and difficulty ===== */
+const TOPIC_BANK = {
+  russian: {
+    label: 'Русский язык',
+    emoji: '🇷🇺',
+    color: 'from-blue-500 to-indigo-600',
+    topics: {
+      easy: [
+        'Какую роль играют книги в жизни человека?',
+        'Почему важно ценить дружбу?',
+        'Зачем человеку нужно образование?',
+        'Почему важно помогать другим?',
+        'Что такое счастье?',
+        'Почему природа важна для человека?',
+        'Какую роль играет семья в жизни человека?',
+        'Почему нужно быть честным?',
+      ],
+      medium: [
+        'Как природа влияет на духовный мир человека?',
+        'В чём заключается истинная дружба?',
+        'Почему важно сохранять память о прошлом?',
+        'Что важнее: материальные или духовные ценности?',
+        'Какую роль играет искусство в жизни общества?',
+        'В чём разница между смелостью и безрассудством?',
+        'Почему люди стремятся к справедливости?',
+        'Как война влияет на человеческую судьбу?',
+      ],
+      hard: [
+        'В чём заключается ответственность человека за свои поступки?',
+        'Можно ли оправдать предательство ради спасения жизни?',
+        'Как соотносятся свобода и ответственность?',
+        'Всегда ли прогресс ведёт к благу человечества?',
+        'Может ли один человек изменить общество?',
+        'Что важнее: личное счастье или долг перед другими?',
+        'Является ли милосердие проявлением слабости?',
+        'В чём смысл самопожертвования?',
+      ],
+    },
+  },
+  literature: {
+    label: 'Литература',
+    emoji: '📚',
+    color: 'from-emerald-500 to-teal-600',
+    topics: {
+      easy: [
+        'Как образы природы помогают понять внутренний мир героя?',
+        'Почему герои часто сталкиваются с выбором между добром и злом?',
+      ],
+      medium: [
+        'Как изображение войны в литературе помогает понять её ужасы?',
+        'В чём проявляется конфликт отцов и детей в русской литературе?',
+      ],
+      hard: [
+        'Каково значение эпилога в романе «Преступление и наказание»?',
+        'В чём трагедия Раскольникова как «лишнего человека»?',
+      ],
+    },
+  },
+  social: {
+    label: 'Обществознание',
+    emoji: '⚖️',
+    color: 'from-amber-500 to-orange-600',
+    topics: {
+      easy: [
+        'Что такое социальная ответственность?',
+        'Зачем обществу нужны законы?',
+      ],
+      medium: [
+        'В чём различие между правовым государством и государством законности?',
+        'Как социальные нормы регулируют поведение людей?',
+      ],
+      hard: [
+        'Может ли гражданское общество контролировать государство?',
+        'В чём специфика правового статуса личности в демократическом государстве?',
+      ],
+    },
+  },
+  history: {
+    label: 'История',
+    emoji: '🏛️',
+    color: 'from-rose-500 to-red-600',
+    topics: {
+      easy: [
+        'Почему важно изучать историю?',
+        'Какие уроки можно извлечь из исторических событий?',
+      ],
+      medium: [
+        'В чём причины социальных революций?',
+        'Как исторические личности влияют на ход истории?',
+      ],
+      hard: [
+        'Можно ли оправдать революционное насилие исторической необходимостью?',
+        'В чём специфика модернизации России по сравнению с Западом?',
+      ],
+    },
+  },
+}
+
+const DIFFICULTY_CONFIG = {
+  easy: { label: 'Базовый', color: 'text-score-perfect', bg: 'bg-success-subtle border-success/20', stars: 1 },
+  medium: { label: 'Средний', color: 'text-score-warning', bg: 'bg-warning-subtle border-warning/20', stars: 2 },
+  hard: { label: 'Сложный', color: 'text-error', bg: 'bg-error-subtle border-error/20', stars: 3 },
+}
+
+/* ===== TRAINING STEPS ===== */
 const LOCAL_STEPS = [
   {
     id: 'step_1', title: 'Формулировка проблемы', xp_reward: 30,
@@ -91,34 +197,92 @@ const LOCAL_STEPS = [
 
 const STEP_ICONS = ['🎯', '💬', '🧭', '💡', '🏗️', '✍️', '🔤', '❗', '📝', '🏆']
 
+/* ===== Topic Card ===== */
+function TopicCard({ topic, subject, difficulty, onStart }) {
+  const config = DIFFICULTY_CONFIG[difficulty]
+  const subjectData = TOPIC_BANK[subject]
+
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 10 }}
+      animate={{ opacity: 1, y: 0 }}
+      whileHover={{ y: -2 }}
+      className="group"
+    >
+      <Card className="p-4 hover:border-primary/30 hover:shadow-md transition-all cursor-pointer" onClick={() => onStart(topic, subject)}>
+        <div className="flex items-start gap-3">
+          <div className={cn(
+            'w-10 h-10 rounded-xl bg-gradient-to-br flex items-center justify-center text-lg flex-shrink-0 shadow-md',
+            subjectData?.color || 'from-primary to-accent',
+          )}>
+            {subjectData?.emoji || '📝'}
+          </div>
+          <div className="flex-1 min-w-0">
+            <p className="text-sm text-text-primary font-medium leading-snug line-clamp-2">{topic}</p>
+            <div className="flex items-center gap-2 mt-2">
+              <Badge variant={difficulty === 'easy' ? 'success' : difficulty === 'medium' ? 'warning' : 'error'}>
+                {config.label}
+              </Badge>
+              <span className="text-[10px] text-text-tertiary">{subjectData?.label}</span>
+            </div>
+          </div>
+          <ChevronRight className="w-4 h-4 text-text-tertiary group-hover:text-primary transition-colors flex-shrink-0 mt-1" />
+        </div>
+      </Card>
+    </motion.div>
+  )
+}
+
+/* ===== MAIN PAGE ===== */
 export function TrainerPage() {
-  const [steps, setSteps] = useState(LOCAL_STEPS)
+  const progress = useProgressStore()
+  const [view, setView] = useState('bank') // 'bank' | 'steps' | 'exercise'
+  const [selectedSubject, setSelectedSubject] = useState('russian')
+  const [selectedDifficulty, setSelectedDifficulty] = useState('all')
   const [currentStep, setCurrentStep] = useState(null)
-  const [completedSteps, setCompletedSteps] = useState(new Set())
+  const [completedSteps, setCompletedSteps] = useState(() => {
+    try {
+      const saved = localStorage.getItem('anti-sliv-trainer-completed')
+      return saved ? new Set(JSON.parse(saved)) : new Set()
+    } catch { return new Set() }
+  })
   const [answer, setAnswer] = useState('')
   const [checking, setChecking] = useState(false)
   const [feedback, setFeedback] = useState(null)
 
+  // Persist completed steps
   useEffect(() => {
-    // Try to load from API, fallback to local
-    fetch(`${API_BASE}/api/v1/trainer/steps`)
-      .then(r => r.json())
-      .then(data => { if (data.steps?.length) setSteps(data.steps) })
-      .catch(() => {})
-  }, [])
+    localStorage.setItem('anti-sliv-trainer-completed', JSON.stringify([...completedSteps]))
+  }, [completedSteps])
+
+  // Filter topics
+  const filteredTopics = useMemo(() => {
+    const subject = TOPIC_BANK[selectedSubject]
+    if (!subject) return []
+    if (selectedDifficulty === 'all') {
+      return Object.entries(subject.topics).flatMap(([diff, topics]) =>
+        topics.map(t => ({ topic: t, subject: selectedSubject, difficulty: diff }))
+      )
+    }
+    return (subject.topics[selectedDifficulty] || []).map(t => ({
+      topic: t, subject: selectedSubject, difficulty: selectedDifficulty,
+    }))
+  }, [selectedSubject, selectedDifficulty])
 
   const openStep = async (stepId) => {
-    // Try API first, fallback to local
     let stepData = LOCAL_STEPS.find(s => s.id === stepId)
     try {
       const res = await fetch(`${API_BASE}/api/v1/trainer/steps/${stepId}`)
-      const data = await res.json()
-      if (data?.id) stepData = data
+      if (res.ok) {
+        const data = await res.json()
+        if (data?.id) stepData = data
+      }
     } catch {}
 
     setCurrentStep(stepData)
     setAnswer('')
     setFeedback(null)
+    setView('exercise')
   }
 
   const submitAnswer = async () => {
@@ -138,20 +302,23 @@ export function TrainerPage() {
       if (res.ok) {
         const data = await res.json()
         setFeedback(data)
-        if (data.passed) setCompletedSteps(prev => new Set([...prev, currentStep.id]))
+        if (data.passed) {
+          setCompletedSteps(prev => new Set([...prev, currentStep.id]))
+          progress.addXP(currentStep.xp_reward || 30)
+        }
         setChecking(false)
         return
       }
     } catch {}
 
     // Fallback: simple local check
-    await new Promise(r => setTimeout(r, 1500)) // simulate thinking
+    await new Promise(r => setTimeout(r, 1500))
     const wordCount = answer.trim().split(/\s+/).length
     const passed = wordCount >= 15
     const expected = currentStep.expected_elements || []
     const found = expected.filter(el => answer.toLowerCase().includes(el.toLowerCase()))
 
-    setFeedback({
+    const result = {
       passed,
       score_percent: Math.min(100, Math.round((found.length / Math.max(expected.length, 1)) * 70 + (wordCount >= 15 ? 30 : 0))),
       feedback: passed
@@ -165,12 +332,23 @@ export function TrainerPage() {
         const idx = LOCAL_STEPS.findIndex(l => l.id === currentStep.id)
         return LOCAL_STEPS.indexOf(s) === idx + 1
       })?.id : null,
-    })
-    if (passed) setCompletedSteps(prev => new Set([...prev, currentStep.id]))
+    }
+
+    setFeedback(result)
+    if (passed) {
+      setCompletedSteps(prev => new Set([...prev, currentStep.id]))
+      progress.addXP(currentStep.xp_reward || 30)
+    }
     setChecking(false)
   }
 
-  const totalSteps = steps.length || LOCAL_STEPS.length
+  const handleTopicStart = (topic, subject) => {
+    // Navigate to checker with the topic pre-filled
+    // For now, just go to checker page
+    window.location.href = `/checker?topic=${encodeURIComponent(topic)}&subject=${subject}`
+  }
+
+  const totalSteps = LOCAL_STEPS.length
   const completedCount = completedSteps.size
 
   return (
@@ -180,109 +358,254 @@ export function TrainerPage() {
       animate="visible"
       variants={fadeInUp}
     >
-      <div className="max-w-3xl mx-auto">
+      <div className="max-w-4xl mx-auto">
         {/* Header */}
         <motion.div variants={fadeInUp} className="mb-8">
           <h1 className="text-3xl font-bold text-text-primary flex items-center gap-3">
             <div className="w-10 h-10 rounded-2xl bg-gradient-primary flex items-center justify-center shadow-primary">
-              <Zap className="w-5 h-5 text-white" />
+              <BookOpen className="w-5 h-5 text-white" />
             </div>
-            Тренажёр сочинений
+            Банк заданий
           </h1>
           <p className="text-text-secondary mt-2">
-            10 шагов от формулировки проблемы до финального сочинения
+            Темы сочинений и пошаговые упражнения для подготовки к ЕГЭ
           </p>
-
-          {/* Progress */}
-          <div className="mt-6 p-4 rounded-2xl bg-bg-elevated border border-border-default">
-            <div className="flex items-center justify-between mb-2">
-              <span className="text-sm font-semibold text-text-primary">
-                {completedCount}/{totalSteps} шагов
-              </span>
-              <div className="flex items-center gap-2">
-                <Sparkles className="w-4 h-4 text-warm" />
-                <span className="text-xs font-mono font-bold text-primary">
-                  +{LOCAL_STEPS.slice(0, completedCount).reduce((s, step) => s + (step.xp_reward || 0), 0)} XP
-                </span>
-              </div>
-            </div>
-            <ProgressBar value={completedCount} max={totalSteps} className="h-3" />
-          </div>
         </motion.div>
 
-        {/* Step List */}
-        <div className="space-y-3 mb-8">
-          {(steps.length ? steps : LOCAL_STEPS).map((step, i) => {
-            const localStep = LOCAL_STEPS[i] || step
-            const isCompleted = completedSteps.has(step.id)
-            const isLocked = i > 0 && !completedSteps.has(LOCAL_STEPS[i - 1]?.id) && !isCompleted && currentStep?.id !== step.id
-            const isActive = currentStep?.id === step.id
-
-            return (
-              <motion.button
-                key={step.id}
-                onClick={() => !isLocked && openStep(step.id)}
-                disabled={isLocked}
-                whileHover={!isLocked ? { scale: 1.01, x: 4 } : {}}
-                whileTap={!isLocked ? { scale: 0.99 } : {}}
-                className={cn(
-                  'w-full flex items-center gap-4 p-4 rounded-2xl transition-all duration-300 text-left',
-                  'border',
-                  isActive
-                    ? 'bg-gradient-to-r from-primary/10 to-warm/5 border-primary/30 shadow-md shadow-primary/10'
-                    : isCompleted
-                    ? 'bg-success/[0.03] border-success/20 hover:border-success/40 hover:shadow-sm'
-                    : isLocked
-                    ? 'bg-bg-elevated/30 border-border-default/50 opacity-50 cursor-not-allowed'
-                    : 'bg-bg-elevated border-border-default hover:border-primary/20 hover:shadow-sm',
-                )}
-              >
-                {/* Step number/icon */}
-                <div className={cn(
-                  'w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0 transition-all text-lg',
-                  isActive ? 'bg-gradient-primary shadow-primary shadow-md' :
-                  isCompleted ? 'bg-success/20' :
-                  isLocked ? 'bg-bg-active' : 'bg-primary/10',
-                )}>
-                  {isCompleted ? (
-                    <CheckCircle2 className="w-5 h-5 text-score-perfect" />
-                  ) : isLocked ? (
-                    <Lock className="w-5 h-5 text-text-tertiary" />
-                  ) : (
-                    <span>{STEP_ICONS[i] || `${i + 1}`}</span>
-                  )}
-                </div>
-
-                <div className="flex-1 min-w-0">
-                  <p className={cn(
-                    'text-sm font-semibold',
-                    isCompleted ? 'text-text-primary' : isActive ? 'text-primary' : isLocked ? 'text-text-tertiary' : 'text-text-primary',
-                  )}>
-                    {step.title}
-                  </p>
-                  <p className="text-xs text-text-tertiary mt-0.5 truncate">{step.description}</p>
-                </div>
-
-                <Badge variant={isCompleted ? 'success' : isActive ? 'warm' : 'default'}>
-                  +{step.xp_reward} XP
-                </Badge>
-
-                {!isLocked && (
-                  <ChevronRight className={cn(
-                    'w-4 h-4 flex-shrink-0 transition-transform',
-                    isActive ? 'text-primary rotate-90' : 'text-text-tertiary',
-                  )} />
-                )}
-              </motion.button>
-            )
-          })}
+        {/* View Tabs */}
+        <div className="flex gap-2 mb-8">
+          {[
+            { id: 'bank', label: 'Темы сочинений', icon: Target },
+            { id: 'steps', label: 'Пошаговый тренажёр', icon: Zap },
+          ].map(tab => (
+            <button
+              key={tab.id}
+              onClick={() => setView(tab.id)}
+              className={cn(
+                'flex items-center gap-2 px-5 py-3 rounded-xl text-sm font-medium transition-all',
+                view === tab.id
+                  ? 'bg-gradient-primary text-white shadow-primary'
+                  : 'bg-bg-elevated border border-border-default text-text-secondary hover:text-text-primary hover:border-primary/30',
+              )}
+            >
+              <tab.icon className="w-4 h-4" />
+              {tab.label}
+            </button>
+          ))}
         </div>
 
-        {/* Active Step Detail */}
+        {/* ===== TOPIC BANK VIEW ===== */}
         <AnimatePresence mode="wait">
-          {currentStep && (
+          {view === 'bank' && (
             <motion.div
-              key={currentStep.id}
+              key="bank"
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -20 }}
+              transition={{ duration: 0.3 }}
+            >
+              {/* Subject filters */}
+              <div className="flex flex-wrap gap-2 mb-4">
+                {Object.entries(TOPIC_BANK).map(([key, subj]) => (
+                  <button
+                    key={key}
+                    onClick={() => setSelectedSubject(key)}
+                    className={cn(
+                      'flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-medium transition-all border',
+                      selectedSubject === key
+                        ? 'bg-gradient-primary text-white border-primary shadow-primary'
+                        : 'bg-bg-elevated text-text-secondary border-border-default hover:border-primary/30',
+                    )}
+                  >
+                    <span className="text-base">{subj.emoji}</span>
+                    {subj.label}
+                  </button>
+                ))}
+              </div>
+
+              {/* Difficulty filter */}
+              <div className="flex gap-2 mb-6">
+                <button
+                  onClick={() => setSelectedDifficulty('all')}
+                  className={cn(
+                    'px-3.5 py-2 rounded-lg text-xs font-medium transition-all border',
+                    selectedDifficulty === 'all'
+                      ? 'bg-bg-active text-text-primary border-border-default'
+                      : 'text-text-tertiary border-transparent hover:text-text-secondary',
+                  )}
+                >
+                  Все уровни
+                </button>
+                {Object.entries(DIFFICULTY_CONFIG).map(([key, cfg]) => (
+                  <button
+                    key={key}
+                    onClick={() => setSelectedDifficulty(key)}
+                    className={cn(
+                      'px-3.5 py-2 rounded-lg text-xs font-medium transition-all border',
+                      selectedDifficulty === key
+                        ? `${cfg.bg} ${cfg.color} border-current`
+                        : 'text-text-tertiary border-transparent hover:text-text-secondary',
+                    )}
+                  >
+                    {cfg.label}
+                  </button>
+                ))}
+              </div>
+
+              {/* Stats */}
+              <div className="grid grid-cols-3 gap-3 mb-6">
+                <Card className="p-4 text-center">
+                  <p className="text-2xl font-black text-primary font-mono">{filteredTopics.length}</p>
+                  <p className="text-[10px] uppercase tracking-widest text-text-tertiary mt-1">Тем</p>
+                </Card>
+                <Card className="p-4 text-center">
+                  <p className="text-2xl font-black text-warm font-mono">{Object.keys(TOPIC_BANK).length}</p>
+                  <p className="text-[10px] uppercase tracking-widest text-text-tertiary mt-1">Предметов</p>
+                </Card>
+                <Card className="p-4 text-center">
+                  <p className="text-2xl font-black text-score-perfect font-mono">3</p>
+                  <p className="text-[10px] uppercase tracking-widest text-text-tertiary mt-1">Уровня</p>
+                </Card>
+              </div>
+
+              {/* Topic list */}
+              <div className="space-y-2">
+                {filteredTopics.map((item, i) => (
+                  <TopicCard
+                    key={`${item.subject}-${item.difficulty}-${i}`}
+                    topic={item.topic}
+                    subject={item.subject}
+                    difficulty={item.difficulty}
+                    onStart={handleTopicStart}
+                  />
+                ))}
+              </div>
+
+              {filteredTopics.length === 0 && (
+                <Card className="p-8 text-center">
+                  <Target className="w-12 h-12 text-text-tertiary mx-auto mb-3 opacity-30" />
+                  <p className="text-text-secondary">Нет тем для выбранных фильтров</p>
+                </Card>
+              )}
+
+              {/* Quick link to checker */}
+              <motion.div
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 0.3 }}
+                className="mt-8"
+              >
+                <Card gradient className="p-6 text-center">
+                  <Sparkles className="w-8 h-8 text-primary mx-auto mb-3" />
+                  <h3 className="text-lg font-bold text-text-primary mb-2">Готов писать?</h3>
+                  <p className="text-sm text-text-secondary mb-4">Выбери тему выше или проверь своё сочинение прямо сейчас</p>
+                  <Link to="/checker">
+                    <Button size="lg" className="shadow-primary">
+                      Проверить сочинение
+                      <ChevronRight className="w-4 h-4" />
+                    </Button>
+                  </Link>
+                </Card>
+              </motion.div>
+            </motion.div>
+          )}
+
+          {/* ===== STEP-BY-STEP TRAINER VIEW ===== */}
+          {view === 'steps' && !currentStep && (
+            <motion.div
+              key="steps"
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -20 }}
+              transition={{ duration: 0.3 }}
+            >
+              {/* Progress */}
+              <Card className="p-4 mb-6">
+                <div className="flex items-center justify-between mb-2">
+                  <span className="text-sm font-semibold text-text-primary">
+                    {completedCount}/{totalSteps} шагов пройдено
+                  </span>
+                  <div className="flex items-center gap-2">
+                    <Sparkles className="w-4 h-4 text-warm" />
+                    <span className="text-xs font-mono font-bold text-primary">
+                      +{LOCAL_STEPS.slice(0, completedCount).reduce((s, step) => s + (step.xp_reward || 0), 0)} XP
+                    </span>
+                  </div>
+                </div>
+                <ProgressBar value={completedCount} max={totalSteps} className="h-3" />
+              </Card>
+
+              {/* Steps list */}
+              <div className="space-y-3">
+                {LOCAL_STEPS.map((step, i) => {
+                  const isCompleted = completedSteps.has(step.id)
+                  const isLocked = i > 0 && !completedSteps.has(LOCAL_STEPS[i - 1]?.id) && !isCompleted
+                  const isActive = currentStep?.id === step.id
+
+                  return (
+                    <motion.button
+                      key={step.id}
+                      onClick={() => !isLocked && openStep(step.id)}
+                      disabled={isLocked}
+                      whileHover={!isLocked ? { scale: 1.01, x: 4 } : {}}
+                      whileTap={!isLocked ? { scale: 0.99 } : {}}
+                      className={cn(
+                        'w-full flex items-center gap-4 p-4 rounded-2xl transition-all duration-300 text-left border',
+                        isActive
+                          ? 'bg-gradient-to-r from-primary/10 to-warm/5 border-primary/30 shadow-md shadow-primary/10'
+                          : isCompleted
+                          ? 'bg-success/[0.03] border-success/20 hover:border-success/40 hover:shadow-sm'
+                          : isLocked
+                          ? 'bg-bg-elevated/30 border-border-default/50 opacity-50 cursor-not-allowed'
+                          : 'bg-bg-elevated border-border-default hover:border-primary/20 hover:shadow-sm',
+                      )}
+                    >
+                      <div className={cn(
+                        'w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0 transition-all text-lg',
+                        isActive ? 'bg-gradient-primary shadow-primary shadow-md' :
+                        isCompleted ? 'bg-success/20' :
+                        isLocked ? 'bg-bg-active' : 'bg-primary/10',
+                      )}>
+                        {isCompleted ? (
+                          <CheckCircle2 className="w-5 h-5 text-score-perfect" />
+                        ) : isLocked ? (
+                          <Lock className="w-5 h-5 text-text-tertiary" />
+                        ) : (
+                          <span>{STEP_ICONS[i] || `${i + 1}`}</span>
+                        )}
+                      </div>
+
+                      <div className="flex-1 min-w-0">
+                        <p className={cn(
+                          'text-sm font-semibold',
+                          isCompleted ? 'text-text-primary' : isActive ? 'text-primary' : isLocked ? 'text-text-tertiary' : 'text-text-primary',
+                        )}>
+                          {step.title}
+                        </p>
+                        <p className="text-xs text-text-tertiary mt-0.5 truncate">{step.description}</p>
+                      </div>
+
+                      <Badge variant={isCompleted ? 'success' : isActive ? 'warm' : 'default'}>
+                        +{step.xp_reward} XP
+                      </Badge>
+
+                      {!isLocked && (
+                        <ChevronRight className={cn(
+                          'w-4 h-4 flex-shrink-0 transition-transform',
+                          isActive ? 'text-primary rotate-90' : 'text-text-tertiary',
+                        )} />
+                      )}
+                    </motion.button>
+                  )
+                })}
+              </div>
+            </motion.div>
+          )}
+
+          {/* ===== ACTIVE STEP EXERCISE ===== */}
+          {view === 'steps' && currentStep && (
+            <motion.div
+              key="exercise"
               initial={{ opacity: 0, y: 30 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -20 }}
@@ -290,7 +613,7 @@ export function TrainerPage() {
             >
               <Card className="p-6 mb-6">
                 <button
-                  onClick={() => { setCurrentStep(null); setFeedback(null) }}
+                  onClick={() => { setCurrentStep(null); setFeedback(null); setView('steps') }}
                   className="flex items-center gap-2 text-sm text-text-tertiary hover:text-primary transition-colors mb-6 group"
                 >
                   <ArrowLeft className="w-4 h-4 group-hover:-translate-x-1 transition-transform" />
@@ -437,7 +760,7 @@ export function TrainerPage() {
           )}
         </AnimatePresence>
 
-        {/* Completion */}
+        {/* Completion celebration */}
         {completedCount === totalSteps && totalSteps > 0 && (
           <motion.div
             initial={{ opacity: 0, scale: 0.9 }}

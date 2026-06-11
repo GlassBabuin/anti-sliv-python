@@ -6,6 +6,7 @@ import {
   BookOpen, Trophy, Star, Clock, Flame, Target, Shield,
   CheckCircle2, XCircle, ChevronRight, ArrowRight, Settings,
   LogOut, Eye, EyeOff, Calendar, Zap, Award, Lock, Unlock,
+  TrendingUp, Sparkles,
 } from 'lucide-react'
 import { Card, Button, Badge, ProgressBar, Input, StatCard } from '../components/ui'
 import { cn } from '../lib/utils.js'
