@@ -72,18 +72,24 @@ async def check_essay(
         daily_progress = daily.scalar_one_or_none()
 
         score_val = result.total_score if hasattr(result, 'total_score') else result.get("total_score", 0)
-        criteria_list = result.criteria if hasattr(result, 'criteria') else result.get("criteria", [])
+        criteria_raw = result.criteria if hasattr(result, 'criteria') else result.get("criteria", [])
+        # Normalize criteria to plain dicts (Pydantic models or dicts)
+        criteria_list = [
+            c.model_dump() if hasattr(c, 'model_dump') else c
+            for c in criteria_raw
+        ]
+        criteria_scores = {c.get("id", "?"): c.get("score", 0) for c in criteria_list}
 
         if daily_progress:
             daily_progress.total_score = score_val
-            daily_progress.criteria_scores = {c.get("id", c.id): c.get("score", c.score) for c in criteria_list}
+            daily_progress.criteria_scores = criteria_scores
             daily_progress.essay_id = essay.id
         else:
             daily_progress = DailyProgress(
                 user_id=user_id,
                 date=today,
                 total_score=score_val,
-                criteria_scores={c.get("id", c.id): c.get("score", c.score) for c in criteria_list},
+                criteria_scores=criteria_scores,
                 essay_id=essay.id,
             )
             db.add(daily_progress)
@@ -119,7 +125,7 @@ async def check_essay(
                     "total_checks": total_checks,
                     "score": score_val,
                     "prev_score": prev_score,
-                    "all_max": all(c.get("score", 0) == c.get("max_score", 0) for c in criteria_list),
+                    "all_max": bool(criteria_list) and all(c.get("score", 0) == c.get("max_score", 0) for c in criteria_list),
                 }
             )
             await db.flush()

@@ -1,21 +1,30 @@
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
 
+function applyTheme(theme) {
+  document.documentElement.setAttribute('data-theme', theme)
+}
+
 export const useUIStore = create(
   persist(
     (set) => ({
       theme: 'dark',
       sidebarOpen: false,
       toasts: [],
+      token: null,
+      user: null,
+
+      login: (token, user) => set({ token, user }),
+      logout: () => set({ token: null, user: null }),
 
       setTheme: (theme) => {
-        document.documentElement.setAttribute('data-theme', theme)
+        applyTheme(theme)
         set({ theme })
       },
 
       toggleTheme: () => set((s) => {
         const next = s.theme === 'dark' ? 'light' : 'dark'
-        document.documentElement.setAttribute('data-theme', next)
+        applyTheme(next)
         return { theme: next }
       }),
 
@@ -29,6 +38,13 @@ export const useUIStore = create(
         toasts: s.toasts.filter(t => t.id !== id)
       })),
     }),
-    { name: 'ui-storage' }
+    {
+      name: 'ui-storage',
+      partialize: (s) => ({ theme: s.theme, token: s.token, user: s.user }),
+      onRehydrateStorage: () => (state) => {
+        // Применяем сохранённую тему к <html> после восстановления из localStorage
+        applyTheme(state?.theme || 'dark')
+      },
+    }
   )
 )

@@ -9,10 +9,10 @@ export default {
     extend: {
       colors: {
         bg: {
-          base: 'var(--bg-base)',
-          elevated: 'var(--bg-elevated)',
-          floating: 'var(--bg-floating)',
-          active: 'var(--bg-active)',
+          base: 'rgb(var(--bg-base-rgb) / <alpha-value>)',
+          elevated: 'rgb(var(--bg-elevated-rgb) / <alpha-value>)',
+          floating: 'rgb(var(--bg-floating-rgb) / <alpha-value>)',
+          active: 'rgb(var(--bg-active-rgb) / <alpha-value>)',
         },
         text: {
           primary: 'var(--text-primary)',
@@ -26,12 +26,16 @@ export default {
           accent: 'var(--accent)',
         },
         accent: {
-          DEFAULT: 'var(--accent)',
+          DEFAULT: 'rgb(var(--accent-rgb) / <alpha-value>)',
           hover: 'var(--accent-hover)',
           active: 'var(--accent-active)',
           subtle: 'var(--accent-subtle)',
           glow: 'var(--accent-glow)',
         },
+        success: 'rgb(var(--success-rgb) / <alpha-value>)',
+        warning: 'rgb(var(--warning-rgb) / <alpha-value>)',
+        error: 'rgb(var(--error-rgb) / <alpha-value>)',
+        info: 'rgb(var(--info-rgb) / <alpha-value>)',
         score: {
           perfect: 'var(--score-perfect)',
           good: 'var(--score-good)',
@@ -54,26 +58,11 @@ export default {
         mono: ['13px', { lineHeight: '1.5', letterSpacing: '-0.01em', fontWeight: '500' }],
       },
       spacing: {
-        1: '4px',
-        2: '8px',
-        3: '12px',
-        4: '16px',
-        5: '20px',
-        6: '24px',
-        8: '32px',
-        10: '40px',
-        12: '48px',
-        16: '64px',
-        20: '80px',
-        24: '96px',
+        1: '4px', 2: '8px', 3: '12px', 4: '16px', 5: '20px', 6: '24px',
+        8: '32px', 10: '40px', 12: '48px', 16: '64px', 20: '80px', 24: '96px',
       },
       borderRadius: {
-        sm: '6px',
-        md: '8px',
-        lg: '10px',
-        xl: '12px',
-        '2xl': '16px',
-        full: '9999px',
+        sm: '6px', md: '8px', lg: '10px', xl: '12px', '2xl': '16px', full: '9999px',
       },
       backgroundImage: {
         'gradient-hero': 'var(--gradient-hero)',

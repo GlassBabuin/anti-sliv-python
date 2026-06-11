@@ -5,11 +5,24 @@ Gemini AI Service — Essay checking with key rotation.
 import json
 import asyncio
 import os
+import google.genai
 from pathlib import Path
 from google import genai
 from google.genai import types
-from google.api_core.exceptions import ResourceExhausted
+from google.genai.errors import APIError
 from loguru import logger
+
+
+class ResourceExhausted(Exception):
+    """Raised when Gemini returns 429 (rate limit / quota exhausted)."""
+
+    def __init__(self, message: str = ""):
+        super().__init__(message)
+
+
+def _is_rate_limit_error(error: APIError) -> bool:
+    """Check if a google-genai APIError is a 429 rate limit error."""
+    return getattr(error, "code", None) == 429 or getattr(error, "status_code", None) == 429
 
 from app.services.key_manager import get_key_manager, RateLimitAllKeysError
 from app.models import EssayResult
@@ -46,6 +59,16 @@ class GeminiService:
     def _create_client(self, api_key: str):
         return genai.Client(api_key=api_key)
 
+    @staticmethod
+    def _generate_sync(client, **kwargs):
+        """Call generate_content, converting 429 APIError to ResourceExhausted."""
+        try:
+            return client.models.generate_content(**kwargs)
+        except APIError as e:
+            if _is_rate_limit_error(e):
+                raise ResourceExhausted(str(e)) from e
+            raise
+
     async def check_essay(self, text: str, subject: str = "russian") -> EssayResult:
         """Check an essay against FIPI criteria with key rotation and caching."""
 
@@ -81,7 +104,8 @@ class GeminiService:
 
             try:
                 response = await asyncio.to_thread(
-                    client.models.generate_content,
+                    self._generate_sync,
+                    client,
                     model=GEMINI_MODEL,
                     contents=prompt,
                     config=types.GenerateContentConfig(
@@ -154,7 +178,8 @@ class GeminiService:
 
         try:
             response = await asyncio.to_thread(
-                client.models.generate_content,
+                self._generate_sync,
+                client,
                 model=GEMINI_MODEL,
                 contents=prompt,
                 config=types.GenerateContentConfig(
@@ -169,7 +194,8 @@ class GeminiService:
             api_key = self._key_manager.current_key
             client = self._create_client(api_key)
             response = await asyncio.to_thread(
-                client.models.generate_content,
+                self._generate_sync,
+                client,
                 model=GEMINI_MODEL,
                 contents=prompt,
                 config=types.GenerateContentConfig(
@@ -193,7 +219,8 @@ class GeminiService:
         client = self._create_client(api_key)
 
         response = await asyncio.to_thread(
-            client.models.generate_content,
+            self._generate_sync,
+            client,
             model=GEMINI_MODEL,
             contents=prompt,
             config=types.GenerateContentConfig(

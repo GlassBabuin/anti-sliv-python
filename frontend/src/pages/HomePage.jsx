@@ -62,9 +62,9 @@ function HeroSection() {
 
           {/* Title */}
           <motion.h1 variants={fadeInUp} className="text-4xl sm:text-5xl lg:text-6xl font-bold tracking-tight text-text-primary mb-6 leading-[1.1]">
-            Проверь сочинение.<br />
-            <span className="bg-gradient-to-r from-accent via-accent-hover to-success bg-clip-text text-transparent">
-              Сдай на максимум.
+            Проверь сочинение<br />
+            <span className="bg-gradient-to-r from-accent-active via-accent to-accent-hover bg-clip-text text-transparent">
+              Сдай на максимум
             </span>
           </motion.h1>
 
