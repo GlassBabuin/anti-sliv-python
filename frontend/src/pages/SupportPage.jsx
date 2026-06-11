@@ -425,8 +425,8 @@ function CoffeeFundCard() {
                 Сотнику на кофе
               </h2>
               <p className="mt-2 text-base text-text-secondary max-w-sm mx-auto leading-relaxed">
-                Каждый рубль — это глоток бодрости для разработчика.
-                Помоги проекту развиваться — угости Сотника чашечкой кофе! ☕
+                Каждый рубль — это глоток бодрости для нашего учителя.
+                Помоги проекту развиваться — угости Сотника Илью чашечкой кофе! ☕
               </p>
             </motion.div>
           </div>
@@ -463,7 +463,7 @@ function CoffeeFundCard() {
             <p className="text-sm text-text-secondary leading-relaxed">
               <Sparkles className="w-4 h-4 inline text-warm mb-0.5" />{' '}
               <span className="font-semibold text-text-primary">АнтиСлив</span> — бесплатный проект, созданный учениками для учеников.
-              Ваша поддержка помогает нам платить за серверы, API и, конечно, кофе для разработчика 💛
+              Ваша поддержка помогает оплачивать серверы, API и, конечно, кофе для Сотника Ильи 💛
             </p>
           </motion.div>
         </div>
@@ -520,7 +520,7 @@ function FAQSection() {
   const faqs = [
     {
       q: 'Куда идут деньги?',
-      a: 'Все средства направляются на развитие проекта: оплата серверов, API Gemini, домена. А ещё немного на кофе разработчику ☕',
+      a: 'Все средства направляются на развитие проекта: оплата серверов, API Gemini, домена. А ещё немного на кофе Сотнику Илье ☕',
     },
     {
       q: 'Можно перевести из любого банка?',
@@ -662,7 +662,7 @@ export function SupportPage() {
                 </div>
                 <div>
                   <h3 className="text-lg font-bold text-text-primary">Сбор на развитие</h3>
-                  <p className="text-xs text-text-secondary">Серверы, API, кофе разработчику</p>
+                  <p className="text-xs text-text-secondary">Серверы, API, кофе Сотнику Илье</p>
                 </div>
                 <Badge variant="warm" className="ml-auto flex-shrink-0">
                   <Gift className="w-3 h-3" />
