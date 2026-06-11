@@ -60,6 +60,11 @@ export const useUIStore = create(
       removeToast: (id) => set((state) => ({
         toasts: state.toasts.filter((toast) => toast.id !== id),
       })),
+
+      // Global casino hint state — any component can show casino suggestions
+      casinoHint: false, // true = show casino suggestion
+      casinoHintMessage: '', // optional custom message
+      setCasinoHint: (visible, message = '') => set({ casinoHint: visible, casinoHintMessage: message }),
     }),
     {
       name: 'ui-storage',

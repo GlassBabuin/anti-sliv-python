@@ -1,12 +1,93 @@
 import React, { useState, useRef, useEffect, useCallback } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
+import { useNavigate } from 'react-router-dom'
 import {
   X, Send, Bot, User, Sparkles, Loader2, Brain, BookOpen,
-  Lightbulb, GraduationCap, MessageCircle, Minimize2, Maximize2, ArrowDown,
+  Lightbulb, GraduationCap, MessageCircle, Minimize2, Maximize2, ArrowDown, Gem,
 } from 'lucide-react'
 import { cn } from '../../lib/utils.js'
+import { useCasinoStore } from '../../stores/casinoStore.js'
 
 const API_BASE = import.meta.env.VITE_API_URL || ''
+
+const CASINO_FACTS = [
+  'Пока AI думает —.spin the wheel! 🎡',
+  'Ожидание? Сходи в казино! 🎰',
+  'Минута ожидания = 10 раундов слотов! 🎲',
+  'Удача не ждёт — забери свой куш! 💰',
+]
+
+// Mini casino hint for chat thinking state
+function CasinoChatHint({ loading }) {
+  const navigate = useNavigate()
+  const { balance } = useCasinoStore()
+  const [show, setShow] = useState(false)
+  const [factIdx, setFactIdx] = useState(0)
+
+  useEffect(() => {
+    if (!loading) { setShow(false); return }
+    // Show hint after 3 seconds of thinking
+    const timer = setTimeout(() => setShow(true), 3000)
+    return () => clearTimeout(timer)
+  }, [loading])
+
+  useEffect(() => {
+    if (!show) return
+    const i = setInterval(() => setFactIdx(f => (f + 1) % CASINO_FACTS.length), 5000)
+    return () => clearInterval(i)
+  }, [show])
+
+  if (!show) return null
+
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 5, height: 0 }}
+      animate={{ opacity: 1, y: 0, height: 'auto' }}
+      exit={{ opacity: 0, height: 0 }}
+      className="ml-9 overflow-hidden"
+    >
+      <div className="relative overflow-hidden rounded-xl border border-amber-500/10 bg-gradient-to-r from-amber-950/15 via-amber-900/5 to-amber-950/15">
+        <motion.div
+          animate={{ x: ['-100%', '200%'] }}
+          transition={{ duration: 5, repeat: Infinity, ease: 'linear' }}
+          className="absolute inset-0 bg-gradient-to-r from-transparent via-amber-400/3 to-transparent pointer-events-none"
+        />
+        <div className="relative z-10 flex items-center gap-2 px-3 py-2">
+          <motion.div
+            animate={{ rotateY: [0, 360] }}
+            transition={{ duration: 4, repeat: Infinity, ease: 'linear' }}
+            className="w-6 h-6 rounded-md bg-gradient-to-br from-amber-400 to-amber-600 flex items-center justify-center text-xs flex-shrink-0"
+          >
+            🎰
+          </motion.div>
+          <AnimatePresence mode="wait">
+            <motion.p
+              key={factIdx}
+              initial={{ opacity: 0, x: 8 }}
+              animate={{ opacity: 1, x: 0 }}
+              exit={{ opacity: 0, x: -8 }}
+              className="text-[11px] text-amber-200/40 flex-1"
+            >
+              {CASINO_FACTS[factIdx]}
+            </motion.p>
+          </AnimatePresence>
+          <div className="flex items-center gap-1 text-[10px] text-amber-400/50 flex-shrink-0">
+            <Gem className="w-3 h-3" />
+            {balance}E
+          </div>
+          <motion.button
+            onClick={() => navigate('/casino')}
+            whileHover={{ scale: 1.05 }}
+            whileTap={{ scale: 0.95 }}
+            className="flex-shrink-0 px-2 py-1 rounded-md text-[10px] font-bold bg-amber-500/15 text-amber-300 border border-amber-500/20 hover:bg-amber-500/25 transition-all"
+          >
+            Играть →
+          </motion.button>
+        </div>
+      </div>
+    </motion.div>
+  )
+}
 
 const THINKING_STEPS = [
   { icon: Brain, label: 'Анализирую вопрос...', color: 'text-primary' },
@@ -295,48 +376,53 @@ export function AIChatModal({ open, onClose, essayContext }) {
                     <motion.div
                       initial={{ opacity: 0, y: 8 }}
                       animate={{ opacity: 1, y: 0 }}
-                      className="flex gap-2.5"
+                      className="space-y-2.5"
                     >
-                      <div className="flex-shrink-0 w-7 h-7 rounded-lg bg-gradient-primary text-white flex items-center justify-center shadow-sm mt-0.5">
-                        <Sparkles className="w-3.5 h-3.5" />
-                      </div>
-                      <div className="bg-bg-elevated border border-border-default rounded-2xl px-3.5 py-2.5 max-w-[82%]">
-                        <div className="flex items-center gap-2">
-                          <motion.div
-                            animate={{ rotate: 360 }}
-                            transition={{ duration: 2, repeat: Infinity, ease: 'linear' }}
-                          >
-                            <currentThinking.icon className={cn('w-4 h-4', currentThinking.color)} />
-                          </motion.div>
-                          <AnimatePresence mode="wait">
-                            <motion.span
-                              key={thinkingStep}
-                              initial={{ opacity: 0, x: 6 }}
-                              animate={{ opacity: 1, x: 0 }}
-                              exit={{ opacity: 0, x: -6 }}
-                              transition={{ duration: 0.25 }}
-                              className="text-[13px] text-text-secondary"
-                            >
-                              {currentThinking.label}
-                            </motion.span>
-                          </AnimatePresence>
+                      <div className="flex gap-2.5">
+                        <div className="flex-shrink-0 w-7 h-7 rounded-lg bg-gradient-primary text-white flex items-center justify-center shadow-sm mt-0.5">
+                          <Sparkles className="w-3.5 h-3.5" />
                         </div>
-                        <div className="flex gap-0.5 mt-2">
-                          {THINKING_STEPS.map((_, idx) => (
+                        <div className="bg-bg-elevated border border-border-default rounded-2xl px-3.5 py-2.5 max-w-[82%]">
+                          <div className="flex items-center gap-2">
                             <motion.div
-                              key={idx}
-                              className="h-0.5 rounded-full"
-                              animate={{
-                                width: idx <= thinkingStep ? 20 : 6,
-                                backgroundColor: idx <= thinkingStep
-                                  ? 'rgba(59,130,246,0.5)'
-                                  : 'rgba(59,130,246,0.08)',
-                              }}
-                              transition={{ duration: 0.3 }}
-                            />
-                          ))}
+                              animate={{ rotate: 360 }}
+                              transition={{ duration: 2, repeat: Infinity, ease: 'linear' }}
+                            >
+                              <currentThinking.icon className={cn('w-4 h-4', currentThinking.color)} />
+                            </motion.div>
+                            <AnimatePresence mode="wait">
+                              <motion.span
+                                key={thinkingStep}
+                                initial={{ opacity: 0, x: 6 }}
+                                animate={{ opacity: 1, x: 0 }}
+                                exit={{ opacity: 0, x: -6 }}
+                                transition={{ duration: 0.25 }}
+                                className="text-[13px] text-text-secondary"
+                              >
+                                {currentThinking.label}
+                              </motion.span>
+                            </AnimatePresence>
+                          </div>
+                          <div className="flex gap-0.5 mt-2">
+                            {THINKING_STEPS.map((_, idx) => (
+                              <motion.div
+                                key={idx}
+                                className="h-0.5 rounded-full"
+                                animate={{
+                                  width: idx <= thinkingStep ? 20 : 6,
+                                  backgroundColor: idx <= thinkingStep
+                                    ? 'rgba(59,130,246,0.5)'
+                                    : 'rgba(59,130,246,0.08)',
+                                }}
+                                transition={{ duration: 0.3 }}
+                              />
+                            ))}
+                          </div>
                         </div>
                       </div>
+
+                      {/* Casino hint while AI thinks */}
+                      <CasinoChatHint loading={loading} />
                     </motion.div>
                   )}
 

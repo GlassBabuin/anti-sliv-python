@@ -3,6 +3,7 @@ import { motion, AnimatePresence } from 'framer-motion'
 import { Camera, Upload, X, Image as ImageIcon, Loader2, AlertTriangle, CheckCircle2, Info, Sparkles } from 'lucide-react'
 import { Card, Button, Badge, ProgressBar } from '../ui'
 import { cn } from '../../lib/utils'
+import { CasinoBanner } from '../casino/CasinoSuggestion'
 
 const API_BASE = import.meta.env.VITE_API_URL || ''
 const MAX_PAGES = 3
@@ -277,18 +278,21 @@ export function PhotoUploader({ onTextReady, disabled }) {
 
       {/* Process button */}
       {pages.length > 0 && (
-        <motion.div whileHover={{ scale: 1.01 }} whileTap={{ scale: 0.99 }}>
-          <Button
-            size="lg"
-            onClick={processPhotos}
-            disabled={processing || pages.length === 0}
-            loading={processing}
-            className="w-full shadow-primary"
-          >
-            {!processing && <Camera className="w-5 h-5" />}
-            {processing ? 'Распознаю текст...' : `Распознать и проверить (${pages.length} стр.)`}
-          </Button>
-        </motion.div>
+        <div className="space-y-3">
+          <motion.div whileHover={{ scale: 1.01 }} whileTap={{ scale: 0.99 }}>
+            <Button
+              size="lg"
+              onClick={processPhotos}
+              disabled={processing || pages.length === 0}
+              loading={processing}
+              className="w-full shadow-primary"
+            >
+              {!processing && <Camera className="w-5 h-5" />}
+              {processing ? 'Распознаю текст...' : `Распознать и проверить (${pages.length} стр.)`}
+            </Button>
+          </motion.div>
+          <CasinoBanner visible={processing} message="OCR распознаёт текст — пока можно поиграть! 🎰" />
+        </div>
       )}
     </div>
   )

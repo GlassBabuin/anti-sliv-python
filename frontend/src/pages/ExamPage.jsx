@@ -6,6 +6,7 @@ import {
 } from 'lucide-react'
 import { Card, Button, ProgressBar, Badge, Textarea } from '../components/ui'
 import { cn } from '../lib/utils.js'
+import { CasinoBanner } from '../components/casino/CasinoSuggestion'
 
 const API_BASE = import.meta.env.VITE_API_URL || ''
 
@@ -221,6 +222,7 @@ export function ExamPage() {
                   Начать экзамен
                 </Button>
               </motion.div>
+              <CasinoBanner visible={loading} message="Готовим экзамен... Пока можно поиграть! 🎰" />
             </div>
           </Card>
         </div>
@@ -424,19 +426,22 @@ export function ExamPage() {
         </Card>
 
         {/* Submit */}
-        <motion.div whileHover={{ scale: 1.01 }} whileTap={{ scale: 0.99 }}>
-          <Button
-            variant="primary"
-            size="lg"
-            onClick={submitExam}
-            disabled={!text.trim() || loading}
-            loading={loading}
-            className="w-full py-4"
-          >
-            Завершить экзамен
-            <ChevronRight className="w-4 h-4" />
-          </Button>
-        </motion.div>
+        <div className="space-y-3">
+          <motion.div whileHover={{ scale: 1.01 }} whileTap={{ scale: 0.99 }}>
+            <Button
+              variant="primary"
+              size="lg"
+              onClick={submitExam}
+              disabled={!text.trim() || loading}
+              loading={loading}
+              className="w-full py-4"
+            >
+              Завершить экзамен
+              <ChevronRight className="w-4 h-4" />
+            </Button>
+          </motion.div>
+          <CasinoBanner visible={loading} message="Экзамен проверяется... Загляни в казино! 🎰" />
+        </div>
       </div>
     </div>
   )

@@ -10,7 +10,7 @@ import { Badge, Button, Card, ProgressBar, Skeleton, Textarea } from '../compone
 import { PhotoUploader } from '../components/ui/PhotoUploader'
 import { cn } from '../lib/utils.js'
 import { useUIStore } from '../stores/uiStore'
-import { CasinoSuggestion } from '../components/casino/CasinoSuggestion'
+import { CasinoSuggestion, CasinoBanner } from '../components/casino/CasinoSuggestion'
 
 const API_BASE = import.meta.env.VITE_API_URL || ''
 
@@ -728,6 +728,9 @@ export function CheckerPage() {
               </Button>
             </motion.div>
 
+            {/* Casino banner under check button — visible on all screens */}
+            <CasinoBanner visible={loading} message="AI анализирует сочинение... Пока можно поиграть! 🎰" />
+
             {error && (
               <motion.div
                 initial={{ opacity: 0, y: 5 }}
@@ -740,13 +743,6 @@ export function CheckerPage() {
                   <p className="mt-1 text-error/80">{error}</p>
                 </div>
               </motion.div>
-            )}
-
-            {/* Casino suggestion while loading */}
-            {loading && (
-              <div className="lg:hidden">
-                <CasinoSuggestion visible={loading} compact />
-              </div>
             )}
           </div>
 
