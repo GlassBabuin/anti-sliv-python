@@ -262,8 +262,11 @@ class GeminiService:
         except Exception:
             pass
 
+        # Try subject-specific prompt first, fall back to generic
+        subject_prompt = self._load_prompt(f"check_essay_{subject}.txt")
+        prompt = subject_prompt if subject_prompt else self._system_prompt
+
         rubric_text = self._load_rubric_text(subject)
-        prompt = self._system_prompt
         if rubric_text:
             prompt += f"\n\nРубрика оценивания:\n{rubric_text}"
         prompt += f"\n\nПредмет: {subject}"
