@@ -8,6 +8,7 @@ const productLinks = [
   { to: '/trainer', label: 'Тренажёр' },
   { to: '/exam', label: 'Режим экзамена' },
   { to: '/casino', label: 'Казино E-баллов' },
+  { to: '/profile', label: 'Профиль' },
   { to: '/support', label: 'Поддержать проект' },
 ]
 

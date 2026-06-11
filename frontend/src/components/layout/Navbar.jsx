@@ -17,6 +17,7 @@ import {
   Gem,
   Target,
   Heart,
+  User,
 } from 'lucide-react'
 
 import { useUIStore } from '../../stores/uiStore'
@@ -114,9 +115,10 @@ export function Navbar() {
           <div className="hidden md:flex items-center gap-2">
             {isAuthenticated ? (
               <Link
-                to="/dashboard"
-                className="inline-flex items-center gap-2 rounded-xl border border-border-default bg-bg-elevated px-3 py-2 text-sm font-medium text-text-primary hover:border-border-strong"
+                to="/profile"
+                className="inline-flex items-center gap-2 rounded-xl border border-border-default bg-bg-elevated px-3 py-2 text-sm font-medium text-text-primary hover:border-border-strong transition-all"
               >
+                <User className="w-4 h-4" />
                 {user?.name || 'Профиль'}
               </Link>
             ) : (

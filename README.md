@@ -95,7 +95,8 @@ anti-sliv-python/
 │   │   │   ├── HomePage.jsx
 │   │   │   ├── CheckerPage.jsx   # Essay checker
 │   │   │   ├── CasinoPage.jsx    # Casino mini-games
-│   │   │   ├── ExamPage.jsx      # Exam mode
+│   │   │   ├── ExamPage.jsx      # Exam mode with difficulty levels & topic bank
+│   │   │   ├── ProfilePage.jsx   # User profile with editing & stats
 │   │   │   ├── SupportPage.jsx   # Project support & donations
 │   │   │   └── ...
 │   │   ├── components/
@@ -107,6 +108,7 @@ anti-sliv-python/
 │   │   │   ├── checkerStore.js
 │   │   │   ├── examStore.js
 │   │   │   ├── casinoStore.js
+│   │   │   ├── progressStore.js  # Persisted user progress
 │   │   │   └── uiStore.js
 │   │   └── index.css        # CSS variables, animations
 │   ├── tailwind.config.js
@@ -128,9 +130,21 @@ anti-sliv-python/
 - Score reveal overlay with GOOD/BAD images
 
 ### Exam Mode
-- Realistic EGE conditions: 3.5h timer
+- Topic bank with 3 difficulty levels (easy/medium/hard)
+- 4 subjects: Russian, Literature, Social Studies, History
+- Configurable duration (1h / 2h / 3.5h)
+- AI + local scoring with detailed criteria breakdown
 - Auto-save drafts, pause/resume
 - Background processing — navigate away freely
+- Results saved to progress store
+
+### Profile Page
+- Editable profile: name, email, school, city, bio
+- Exam date countdown
+- Target score tracking with progress bar
+- Achievement showcase
+- Casino statistics
+- Quick access links
 
 ### AI Tutor Chat
 - Socratic method — guides, doesn't give answers

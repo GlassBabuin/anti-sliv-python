@@ -1,4 +1,5 @@
 import { create } from 'zustand'
+import { useProgressStore } from './progressStore'
 
 const API_BASE = import.meta.env.VITE_API_URL || ''
 
@@ -93,6 +94,19 @@ export const useCheckerStore = create((set, get) => ({
       const data = await res.json()
       const result = normalizeResult(data)
       if (!result) throw new Error('Пустой ответ от сервера')
+      
+      // Record to progress store
+      try {
+        const { text: essayText, subject: essaySubject, topic: essayTopic } = get()
+        useProgressStore.getState().recordCheck(
+          result.total_score || 0,
+          result.max_score || 22,
+          essaySubject,
+          essayTopic,
+          result.criteria,
+        )
+      } catch {}
+      
       set({ result, loading: false, showReveal: true })
     } catch (e) {
       set({ error: e?.message || 'Неизвестная ошибка', loading: false, showResult: false })

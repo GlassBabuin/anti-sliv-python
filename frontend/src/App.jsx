@@ -19,6 +19,7 @@ import { CriteriaPage } from './pages/CriteriaPage'
 import { PrivacyPage } from './pages/PrivacyPage'
 import { TermsPage } from './pages/TermsPage'
 import { SupportPage } from './pages/SupportPage'
+import { ProfilePage } from './pages/ProfilePage'
 
 function App() {
   const hydrateUI = useUIStore((s) => s.hydrateUI)
@@ -44,6 +45,7 @@ function App() {
           <Route path="privacy" element={<PrivacyPage />} />
           <Route path="terms" element={<TermsPage />} />
           <Route path="support" element={<SupportPage />} />
+          <Route path="profile" element={<ProfilePage />} />
         </Route>
         <Route path="*" element={<NotFoundPage />} />
       </Routes>
