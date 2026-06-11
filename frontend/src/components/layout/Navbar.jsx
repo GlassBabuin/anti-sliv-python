@@ -15,6 +15,8 @@ import {
   UserPlus,
   X,
   Gem,
+  Target,
+  Heart,
 } from 'lucide-react'
 
 import { useUIStore } from '../../stores/uiStore'
@@ -26,6 +28,7 @@ const NAV_ITEMS = [
   { to: '/dashboard', label: 'Прогресс', icon: LayoutDashboard },
   { to: '/trainer', label: 'Тренажёр', icon: BookOpen },
   { to: '/exam', label: 'Экзамен', icon: Clock },
+  { to: '/support', label: 'Поддержка', icon: Heart },
 ]
 
 export function Navbar() {
@@ -125,11 +128,12 @@ export function Navbar() {
                   <LogIn className="w-4 h-4" />
                   Войти
                 </Link>
-                <Link to="/register">
-                  <Button className="inline-flex items-center gap-2 rounded-xl bg-gradient-primary px-4 py-2 text-sm font-semibold text-white shadow-primary hover:brightness-110">
-                    <UserPlus className="w-4 h-4" />
-                    Начать
-                  </Button>
+                <Link
+                  to="/register"
+                  className="inline-flex items-center gap-2 rounded-xl bg-gradient-primary px-4 py-2 text-sm font-semibold text-white shadow-primary hover:brightness-110 transition-all"
+                >
+                  <UserPlus className="w-4 h-4" />
+                  Начать
                 </Link>
               </>
             )}
@@ -196,8 +200,4 @@ export function Navbar() {
       </AnimatePresence>
     </header>
   )
-}
-
-function Button({ className, children, ...props }) {
-  return <button className={className} {...props}>{children}</button>
 }

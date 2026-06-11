@@ -15,6 +15,10 @@ import { ExamPage } from './pages/ExamPage'
 import { LoginPage } from './pages/LoginPage'
 import { RegisterPage } from './pages/RegisterPage'
 import { NotFoundPage } from './pages/NotFoundPage'
+import { CriteriaPage } from './pages/CriteriaPage'
+import { PrivacyPage } from './pages/PrivacyPage'
+import { TermsPage } from './pages/TermsPage'
+import { SupportPage } from './pages/SupportPage'
 
 function App() {
   const hydrateUI = useUIStore((s) => s.hydrateUI)
@@ -36,6 +40,10 @@ function App() {
           <Route path="dashboard" element={<DashboardPage />} />
           <Route path="trainer" element={<TrainerPage />} />
           <Route path="exam" element={<ExamPage />} />
+          <Route path="criteria" element={<CriteriaPage />} />
+          <Route path="privacy" element={<PrivacyPage />} />
+          <Route path="terms" element={<TermsPage />} />
+          <Route path="support" element={<SupportPage />} />
         </Route>
         <Route path="*" element={<NotFoundPage />} />
       </Routes>

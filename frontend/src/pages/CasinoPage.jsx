@@ -56,7 +56,18 @@ function BackgroundTasksBanner() {
   const ocrStatus = useCheckerStore(s => s.ocrStatus)
   const examLoading = useExamStore(s => s.loading)
   const examStarted = useExamStore(s => s.examStarted)
-  const examTimeLeft = useExamStore(s => s.getTimeRemaining())
+
+  // Polling interval to keep the timer display updated
+  const [tick, setTick] = useState(0)
+  useEffect(() => {
+    const interval = setInterval(() => setTick(t => t + 1), 10000) // update every 10s
+    return () => clearInterval(interval)
+  }, [])
+
+  // Force re-read on tick
+  const examTimeLeft = useExamStore.getState().getTimeRemaining()
+  void tick // use tick to trigger re-render
+
   const chatLoading = false // chat is in its own modal, just informational
 
   const tasks = []
@@ -64,7 +75,11 @@ function BackgroundTasksBanner() {
   if (ocrStatus === 'loading') tasks.push({ icon: FileText, label: 'OCR распознаёт текст...', color: 'text-purple-400', link: '/checker' })
   if (checkerResult && !checkerLoading) tasks.push({ icon: CheckCircle2, label: 'Результат готов!', color: 'text-emerald-400', link: '/checker', done: true })
   if (examLoading) tasks.push({ icon: Clock, label: 'Экзамен проверяется...', color: 'text-amber-400', link: '/exam' })
-  if (examStarted && !examLoading) tasks.push({ icon: Clock, label: `Экзамен — ${Math.floor(examTimeLeft / 60)}:${String(examTimeLeft % 60).padStart(2, '0')}`, color: 'text-orange-400', link: '/exam' })
+  if (examStarted && !examLoading) {
+    const mins = Math.floor(Math.max(0, examTimeLeft) / 60)
+    const secs = Math.max(0, examTimeLeft) % 60
+    tasks.push({ icon: Clock, label: `Экзамен — ${mins}:${String(secs).padStart(2, '0')}`, color: 'text-orange-400', link: '/exam' })
+  }
 
   if (tasks.length === 0) return null
 

@@ -41,12 +41,25 @@ async def start_exam(
     await db.flush()
 
     logger.info(f"Exam started: {exam_id} for user {user_id}")
+
+    # Provide a fallback topic if the frontend needs one
+    fallback_topics = [
+        'Какую роль играют книги в формировании личности человека?',
+        'Что такое истинная дружба и как её отличить от мнимой?',
+        'Почему важно сохранять память о прошлом?',
+        'Как природа влияет на духовный мир человека?',
+        'В чём заключается ответственность человека за свои поступки?',
+    ]
+    import random
+    topic = getattr(exam, 'topic', None) or random.choice(fallback_topics)
+
     return {
         "exam_id": exam_id,
         "start_time": start_time.isoformat(),
         "end_time": end_time.isoformat(),
         "duration_minutes": request.duration_minutes,
         "subject": request.subject,
+        "topic": topic,
     }
 
 
@@ -121,9 +134,9 @@ async def submit_exam(
     try:
         check_result = await gemini_service.check_essay(
             text=request.text,
-            subject=exam.subject,
+            subject=exam.subject or "russian",
             essay_type="exam",
-            topic=exam.topic or "",
+            topic=getattr(exam, 'topic', '') or "",
         )
 
         result_dict = check_result.model_dump() if hasattr(check_result, "model_dump") else check_result

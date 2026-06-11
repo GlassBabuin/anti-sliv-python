@@ -76,6 +76,41 @@ class GeminiService:
         return any(marker in text for marker in quota_markers)
 
     @staticmethod
+    def _sanitize_result_dict(data: dict) -> dict:
+        """Ensure all fields match the expected types — replace None with defaults."""
+        if not isinstance(data, dict):
+            return data
+        # Top-level score safety
+        if data.get("total_score") is None or not isinstance(data.get("total_score"), (int, float)):
+            data["total_score"] = 0
+        if data.get("max_score") is None or not isinstance(data.get("max_score"), (int, float)):
+            data["max_score"] = 22
+        for criterion in data.get("criteria", []):
+            if criterion.get("comment") is None:
+                criterion["comment"] = ""
+            if criterion.get("name") is None:
+                criterion["name"] = criterion.get("id", "K?")
+            if criterion.get("score") is None or not isinstance(criterion.get("score"), (int, float)):
+                criterion["score"] = 0
+            if criterion.get("max_score") is None or not isinstance(criterion.get("max_score"), (int, float)):
+                criterion["max_score"] = 1
+        for error in data.get("error_details", []):
+            if error.get("type") is None:
+                error["type"] = "logic"
+            if error.get("text") is None:
+                error["text"] = ""
+            if error.get("explanation") is None:
+                error["explanation"] = ""
+            if error.get("correction") is None:
+                error["correction"] = ""
+        if data.get("motivational_message") is None:
+            data["motivational_message"] = ""
+        for key in ("strengths", "weaknesses", "recommendations", "error_details", "criteria"):
+            if data.get(key) is None:
+                data[key] = []
+        return data
+
+    @staticmethod
     def _repair_json(text: str) -> dict | None:
         """Attempt to repair truncated or malformed JSON from Gemini.
 
@@ -298,6 +333,7 @@ class GeminiService:
 
             try:
                 result_data = json.loads(response.text)
+                self._sanitize_result_dict(result_data)
                 result = EssayResult(**result_data)
                 break
             except Exception as error:
@@ -312,6 +348,7 @@ class GeminiService:
                 repaired = self._repair_json(raw)
                 if repaired:
                     try:
+                        self._sanitize_result_dict(repaired)
                         result = EssayResult(**repaired)
                         logger.info(f"JSON repair succeeded on attempt {parse_attempt + 1}")
                         break

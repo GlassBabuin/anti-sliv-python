@@ -172,9 +172,10 @@ export function ExamPage() {
 
   /* ===== Result Screen ===== */
   if (result) {
-    const totalScore = result.result?.total_score || 0
-    const maxScore = result.result?.max_score || 22
-    const percentage = typeof totalScore === 'number' ? (totalScore / maxScore * 100) : 0
+    const rawTotalScore = result.result?.total_score
+    const totalScore = typeof rawTotalScore === 'number' ? rawTotalScore : 0
+    const maxScore = typeof result.result?.max_score === 'number' ? result.result.max_score : 22
+    const percentage = maxScore > 0 && typeof totalScore === 'number' ? (totalScore / maxScore * 100) : 0
 
     return (
       <motion.div

@@ -2,6 +2,37 @@ import { create } from 'zustand'
 
 const API_BASE = import.meta.env.VITE_API_URL || ''
 
+/**
+ * Safe result normalizer — ensures all fields exist with sensible defaults.
+ * Prevents crashes from missing/null fields in API responses.
+ */
+function normalizeResult(data) {
+  if (!data || typeof data !== 'object') return null
+  return {
+    total_score: typeof data.total_score === 'number' ? data.total_score : 0,
+    max_score: typeof data.max_score === 'number' ? data.max_score : 22,
+    criteria: Array.isArray(data.criteria) ? data.criteria.map(c => ({
+      id: c?.id || 'K?',
+      name: c?.name || c?.id || 'Критерий',
+      max_score: typeof c?.max_score === 'number' ? c.max_score : 0,
+      score: typeof c?.score === 'number' ? c.score : 0,
+      comment: c?.comment || '',
+      quote: c?.quote || null,
+      suggestion: c?.suggestion || null,
+    })) : [],
+    strengths: Array.isArray(data.strengths) ? data.strengths : [],
+    weaknesses: Array.isArray(data.weaknesses) ? data.weaknesses : [],
+    recommendations: Array.isArray(data.recommendations) ? data.recommendations : [],
+    error_details: Array.isArray(data.error_details) ? data.error_details.map(e => ({
+      type: e?.type || 'logic',
+      text: e?.text || '',
+      explanation: e?.explanation || '',
+      correction: e?.correction || '',
+    })) : [],
+    motivational_message: data.motivational_message || '',
+  }
+}
+
 export const useCheckerStore = create((set, get) => ({
   // Input state
   text: '',
@@ -55,13 +86,16 @@ export const useCheckerStore = create((set, get) => ({
         }),
       })
       if (!res.ok) {
-        const d = await res.json().catch(() => ({}))
-        throw new Error(d.detail || 'Ошибка проверки')
+        let d
+        try { d = await res.json() } catch { d = {} }
+        throw new Error(d?.detail || 'Ошибка проверки')
       }
       const data = await res.json()
-      set({ result: data, loading: false, showReveal: true })
+      const result = normalizeResult(data)
+      if (!result) throw new Error('Пустой ответ от сервера')
+      set({ result, loading: false, showReveal: true })
     } catch (e) {
-      set({ error: e.message, loading: false, showResult: false })
+      set({ error: e?.message || 'Неизвестная ошибка', loading: false, showResult: false })
     }
   },
 
@@ -73,29 +107,31 @@ export const useCheckerStore = create((set, get) => ({
         method: 'POST',
         body: formData,
       })
-      const data = await res.json()
+      let data
+      try { data = await res.json() } catch { throw new Error('Сервер вернул невалидный ответ') }
+
       if (!res.ok) {
-        throw new Error(data.detail || 'Ошибка распознавания')
+        throw new Error(data?.detail || 'Ошибка распознавания')
       }
       // Store OCR result + auto-fill text
       const newState = {
         ocrStatus: 'done',
-        ocrResult: data,
+        ocrResult: data || {},
         ocrError: null,
       }
-      if (data.ocr_text) {
+      if (data?.ocr_text) {
         newState.text = data.ocr_text
         newState.photoMode = false
       }
       // If OCR included full check result, show it directly
       if (data?.result) {
-        newState.result = data.result
+        newState.result = normalizeResult(data.result)
         newState.showResult = true
         newState.showReveal = true
       }
       set(newState)
     } catch (e) {
-      set({ ocrStatus: 'error', ocrError: e.message })
+      set({ ocrStatus: 'error', ocrError: e?.message || 'Ошибка распознавания' })
     }
   },
 

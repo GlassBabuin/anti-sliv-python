@@ -11,6 +11,30 @@ const EXAM_TOPICS = [
   'Что важнее: материальные ценности или духовные?',
 ]
 
+/**
+ * Safe result normalizer for exam results
+ */
+function normalizeExamResult(data) {
+  if (!data || typeof data !== 'object') return null
+  return {
+    total_score: typeof data.total_score === 'number' ? data.total_score : 0,
+    max_score: typeof data.max_score === 'number' ? data.max_score : 22,
+    criteria: Array.isArray(data.criteria) ? data.criteria.map(c => ({
+      id: c?.id || 'K?',
+      name: c?.name || c?.id || 'Критерий',
+      max_score: typeof c?.max_score === 'number' ? c.max_score : 0,
+      score: typeof c?.score === 'number' ? c.score : 0,
+      comment: c?.comment || '',
+      quote: c?.quote || null,
+      suggestion: c?.suggestion || null,
+    })) : [],
+    strengths: Array.isArray(data.strengths) ? data.strengths : [],
+    weaknesses: Array.isArray(data.weaknesses) ? data.weaknesses : [],
+    recommendations: Array.isArray(data.recommendations) ? data.recommendations : [],
+    motivational_message: data.motivational_message || '',
+  }
+}
+
 export const useExamStore = create((set, get) => ({
   examStarted: false,
   exam: null,
@@ -30,11 +54,15 @@ export const useExamStore = create((set, get) => ({
 
   // Calculate remaining time from timestamps
   getTimeRemaining: () => {
-    const { startedAt, duration, pausedRemaining } = get()
-    if (pausedRemaining !== null) return pausedRemaining
-    if (!startedAt || !duration) return 0
-    const elapsed = Math.floor((Date.now() - startedAt) / 1000)
-    return Math.max(0, duration - elapsed)
+    try {
+      const { startedAt, duration, pausedRemaining } = get()
+      if (pausedRemaining !== null && pausedRemaining !== undefined) return Math.max(0, pausedRemaining)
+      if (!startedAt || !duration) return 0
+      const elapsed = Math.floor((Date.now() - startedAt) / 1000)
+      return Math.max(0, duration - elapsed)
+    } catch {
+      return 0
+    }
   },
 
   // Start exam
@@ -49,20 +77,20 @@ export const useExamStore = create((set, get) => ({
       if (res.ok) {
         const data = await res.json()
         set({
-          exam: data,
+          exam: data || {},
           examStarted: true,
-          duration: data.duration_minutes * 60,
+          duration: (data?.duration_minutes || 210) * 60,
           startedAt: Date.now(),
           loading: false,
           text: '',
           result: null,
           pausedRemaining: null,
-          topic: data.topic || EXAM_TOPICS[Math.floor(Math.random() * EXAM_TOPICS.length)],
+          topic: data?.topic || EXAM_TOPICS[Math.floor(Math.random() * EXAM_TOPICS.length)],
         })
         return
       }
     } catch {}
-    // Fallback
+    // Fallback — start exam locally even if server is unavailable
     const topic = EXAM_TOPICS[Math.floor(Math.random() * EXAM_TOPICS.length)]
     set({
       exam: { exam_id: 'local_' + Date.now(), topic, duration_minutes: 210 },
@@ -84,7 +112,7 @@ export const useExamStore = create((set, get) => ({
   },
   resume: () => {
     const { pausedRemaining, duration } = get()
-    if (pausedRemaining !== null) {
+    if (pausedRemaining !== null && pausedRemaining !== undefined) {
       // Recalculate startedAt so remaining time is correct
       const newStartedAt = Date.now() - (duration - pausedRemaining) * 1000
       set({ startedAt: newStartedAt, pausedRemaining: null })
@@ -94,25 +122,34 @@ export const useExamStore = create((set, get) => ({
   // Submit exam — runs in background
   submitExam: async () => {
     const { exam, text } = get()
-    if (!exam || !text.trim()) return
+    if (!exam || !text?.trim()) return
     set({ loading: true })
     try {
       const res = await fetch(`${API_BASE}/api/v1/exam/submit`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ exam_id: exam.exam_id, text: text.trim() }),
+        body: JSON.stringify({ exam_id: exam?.exam_id || 'local', text: text.trim() }),
       })
       if (res.ok) {
         const data = await res.json()
-        set({ result: data, examStarted: false, loading: false })
+        const normalizedResult = normalizeExamResult(data?.result)
+        set({
+          result: {
+            ...data,
+            result: normalizedResult || data?.result,
+            time_taken_seconds: data?.time_taken_seconds || 0,
+          },
+          examStarted: false,
+          loading: false,
+        })
         return
       }
     } catch {}
-    // Fallback
+    // Fallback — show placeholder result even if server fails
     const { duration, startedAt } = get()
     set({
       result: {
-        exam_id: exam.exam_id,
+        exam_id: exam?.exam_id || 'local',
         time_taken_seconds: duration - Math.floor((Date.now() - (startedAt || Date.now())) / 1000),
         result: {
           total_score: '—',

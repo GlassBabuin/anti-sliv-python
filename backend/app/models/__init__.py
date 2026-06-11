@@ -13,18 +13,37 @@ class CriterionResult(BaseModel):
 
     id: str = Field(..., description="Criterion ID (e.g., K1)")
     name: str = Field(..., description="Criterion name in Russian")
-    max_score: int = Field(..., ge=0, le=3)
+    max_score: int = Field(..., ge=0)
     score: int = Field(..., ge=0)
     comment: str = Field(..., description="AI explanation for the score")
     quote: Optional[str] = Field(None, description="Quote from essay if error found")
     suggestion: Optional[str] = Field(None, description="How to improve")
+
+    @field_validator("score", "max_score", mode="before")
+    @classmethod
+    def coerce_none_int(cls, v):
+        """Convert None to 0 — Gemini sometimes returns null."""
+        return v if v is not None else 0
+
+    @field_validator("name", mode="before")
+    @classmethod
+    def coerce_none_name(cls, v):
+        """Convert None to id fallback."""
+        return v if v is not None else ""
+
+    @field_validator("comment", mode="before")
+    @classmethod
+    def coerce_none_comment(cls, v):
+        """Convert None to empty string."""
+        return v if v is not None else ""
 
     @field_validator("score")
     @classmethod
     def score_not_exceed_max(cls, value: int, info):
         max_score = info.data.get("max_score")
         if max_score is not None and value > max_score:
-            raise ValueError(f"Score ({value}) cannot exceed max_score ({max_score})")
+            # Instead of crashing, clamp score to max
+            return max_score
         return value
 
 
@@ -34,7 +53,13 @@ class ErrorDetail(BaseModel):
     type: str = Field(..., description="grammar|spelling|punctuation|rhetoric|logic")
     text: str = Field(..., description="The fragment with the error")
     explanation: str = Field(..., description="What is wrong and why")
-    correction: str = Field(..., description="How it should be written")
+    correction: Optional[str] = Field("", description="How it should be written")
+
+    @field_validator("type", "text", "explanation", "correction", mode="before")
+    @classmethod
+    def coerce_none_str(cls, v):
+        """Convert None to empty string — Gemini sometimes returns null."""
+        return v if v is not None else ""
 
 
 class EssayResult(BaseModel):
@@ -51,6 +76,24 @@ class EssayResult(BaseModel):
     warnings: list[str] = Field(default_factory=list)
     anti_cheat_risk: float | None = None
     unlocked_achievements: list[dict] = Field(default_factory=list)
+
+    @field_validator("total_score", "max_score", mode="before")
+    @classmethod
+    def coerce_none_score(cls, v):
+        """Convert None to 0/22 — Gemini sometimes returns null."""
+        return v if v is not None else 0
+
+    @field_validator("strengths", "weaknesses", "recommendations", "error_details", "criteria", mode="before")
+    @classmethod
+    def coerce_none_list(cls, v):
+        """Convert None to empty list."""
+        return v if v is not None else []
+
+    @field_validator("motivational_message", mode="before")
+    @classmethod
+    def coerce_none_str(cls, v):
+        """Convert None to empty string."""
+        return v if v is not None else ""
 
     @property
     def percentage(self) -> float:

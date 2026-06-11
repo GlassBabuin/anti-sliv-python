@@ -25,22 +25,26 @@ const useChatStore = create((set, get) => ({
   setLoading: (loading) => set({ loading }),
 
   send: async (question) => {
-    const userMsg = { role: 'user', content: question }
+    if (!question?.trim()) return
+    const userMsg = { role: 'user', content: question.trim() }
     set(s => ({ messages: [...s.messages, userMsg], loading: true }))
     try {
       const res = await fetch(`${API_BASE}/api/v1/chat/ask`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ question }),
+        body: JSON.stringify({ question: question.trim() }),
       })
-      const data = await res.json()
-      set(s => ({
-        messages: [...s.messages, {
-          role: 'assistant',
-          content: data.answer || data.detail || 'Не удалось получить ответ.',
-        }],
-        loading: false,
-      }))
+      let data
+      try { data = await res.json() } catch { data = {} }
+      const answer = data?.answer || data?.detail || null
+      if (answer) {
+        set(s => ({
+          messages: [...s.messages, { role: 'assistant', content: answer }],
+          loading: false,
+        }))
+      } else {
+        throw new Error('Empty response')
+      }
     } catch {
       const fallbacks = [
         'Хороший вопрос! Давай подумаем вместе.',

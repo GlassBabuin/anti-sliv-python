@@ -87,7 +87,7 @@ class Essay(Base):
     result = Column(JSON, nullable=True)
     score = Column(Integer, nullable=True)
     max_score = Column(Integer, default=22)
-    is_exam = Column(Boolean, default=False)
+    is_exam = Column(Boolean, default=False, server_default="0")
     exam_id = Column(String, nullable=True, index=True)
     anti_cheat_risk = Column(Float, nullable=True)
     created_at = Column(DateTime, default=_utcnow, index=True)

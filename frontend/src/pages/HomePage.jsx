@@ -3,7 +3,6 @@ import { motion } from 'framer-motion'
 import { Link } from 'react-router-dom'
 import {
   ArrowRight,
-  BarChart3,
   BookOpen,
   Camera,
   CheckCircle2,
@@ -19,6 +18,10 @@ import {
   TrendingUp,
   Trophy,
   Zap,
+  MapPin,
+  GraduationCap,
+  Users,
+  Brain,
 } from 'lucide-react'
 
 import { Badge, Button, Card, ProgressBar } from '../components/ui'
@@ -34,15 +37,8 @@ const stagger = {
   visible: { opacity: 1, transition: { staggerChildren: 0.1, delayChildren: 0.1 } },
 }
 
-/* ===== HERO ===== */
+/* ===== HERO — honest, no fake numbers ===== */
 function HeroSection() {
-  const stats = [
-    { value: '50 000+', label: 'проверок' },
-    { value: '92%', label: 'совпадение с экспертами' },
-    { value: '15 000+', label: 'учеников' },
-    { value: '+4.2', label: 'средний рост балла' },
-  ]
-
   return (
     <section className="relative overflow-hidden">
       {/* Background effects */}
@@ -56,7 +52,7 @@ function HeroSection() {
             <motion.div variants={fadeUp}>
               <Badge variant="primary" className="px-4 py-2 text-xs">
                 <Sparkles className="w-3.5 h-3.5" />
-                AI-подготовка к ЕГЭ 2026
+                Проект из Самары • AI на базе Gemini
               </Badge>
             </motion.div>
 
@@ -66,12 +62,12 @@ function HeroSection() {
             >
               Проверяй сочинение
               <span className="block mt-2 bg-gradient-to-r from-primary via-accent to-primary bg-clip-text text-transparent bg-[length:200%_auto] animate-[gradient-shift_6s_ease_infinite]">
-                как строгий эксперт.
+                по критериям ФИПИ.
               </span>
             </motion.h1>
 
             <motion.p variants={fadeUp} className="mt-6 max-w-xl text-lg leading-relaxed text-text-secondary">
-              AI анализирует по критериям ФИПИ. Показывает где теряются баллы, какие ошибки исправить first, и как расти от проверки к проверке.
+              AI анализирует твоё сочинение по всем 10 критериям ЕГЭ. Показывает где теряются баллы, какие ошибки исправить, и как расти от проверки к проверке. Без вранья — только честная обратная связь.
             </motion.p>
 
             <motion.div variants={fadeUp} className="mt-10 flex flex-col gap-4 sm:flex-row">
@@ -81,19 +77,24 @@ function HeroSection() {
                   <ArrowRight className="w-4 h-4" />
                 </Button>
               </Link>
-              <Link to="/dashboard">
+              <Link to="/criteria">
                 <Button size="lg" variant="secondary" className="min-w-[240px]">
-                  Посмотреть прогресс
+                  <BookOpen className="w-4 h-4" />
+                  Критерии ФИПИ
                 </Button>
               </Link>
             </motion.div>
 
-            <motion.div variants={fadeUp} className="mt-14 grid grid-cols-2 gap-6 sm:grid-cols-4 border-t border-border-default pt-8">
-              {stats.map(({ value, label }) => (
-                <div key={label} className="space-y-1">
-                  <p className="text-2xl font-extrabold tracking-tight text-text-primary sm:text-3xl">{value}</p>
-                  <p className="text-sm text-text-tertiary">{label}</p>
-                </div>
+            <motion.div variants={fadeUp} className="mt-12 flex flex-wrap gap-3">
+              {[
+                { icon: Brain, label: 'Google Gemini AI' },
+                { icon: MapPin, label: 'Самара' },
+                { icon: GraduationCap, label: 'Для ЕГЭ 2026' },
+              ].map(({ icon: Icon, label }) => (
+                <span key={label} className="inline-flex items-center gap-2 rounded-full border border-border-default bg-bg-elevated/50 px-4 py-2 text-xs font-medium text-text-secondary">
+                  <Icon className="w-3.5 h-3.5 text-primary" />
+                  {label}
+                </span>
               ))}
             </motion.div>
           </motion.div>
@@ -135,8 +136,8 @@ function HeroSection() {
                 <div className="space-y-2">
                   {[
                     ['K1', 1, 1, 'Формулировка проблемы'],
-                    ['K2', 2, 3, 'Комментарий'],
-                    ['K4', 0, 2, 'Аргументация'],
+                    ['K2', 2, 5, 'Комментарий'],
+                    ['K4', 0, 3, 'Аргументация'],
                     ['K7', 3, 3, 'Орфография'],
                     ['K8', 2, 3, 'Пунктуация'],
                   ].map(([id, score, max, name]) => (
@@ -177,7 +178,7 @@ function FeaturesSection() {
     },
     {
       title: 'Отслеживание прогресса',
-      description: 'Графики роста, тепловая карта ошибок, streak, прогноз балла ЕГЭ.',
+      description: 'Графики роста, тепловая карта ошибок, серия дней, прогноз балла ЕГЭ.',
       icon: TrendingUp,
     },
     {
@@ -325,76 +326,79 @@ function WorkflowSection() {
   )
 }
 
-/* ===== PRICING ===== */
-function PricingSection() {
-  const plans = [
-    {
-      name: 'Free',
-      price: '0 ₽',
-      period: 'навсегда',
-      features: ['3 проверки в месяц', 'Русский язык', 'Базовый dashboard'],
-      featured: false,
-    },
-    {
-      name: 'Pro',
-      price: '199 ₽',
-      period: '/ мес',
-      features: ['50 проверок', 'Все предметы', 'AI tutor (50/день)', 'Diff, OCR, экзамен'],
-      featured: true,
-    },
-    {
-      name: 'Tutor',
-      price: '499 ₽',
-      period: '/ мес',
-      features: ['Безлимитные проверки', 'Групповая аналитика', 'Все функции'],
-      featured: false,
-    },
-  ]
-
+/* ===== HONEST ABOUT SECTION ===== */
+function AboutSection() {
   return (
     <section className="px-4 py-24 sm:px-6 lg:px-8">
-      <div className="mx-auto max-w-7xl space-y-16">
+      <div className="mx-auto max-w-5xl space-y-16">
         <div className="text-center space-y-4">
-          <Badge variant="accent" className="px-4 py-2">Тарифы</Badge>
+          <Badge variant="accent" className="px-4 py-2">О проекте</Badge>
           <h2 className="text-3xl font-bold tracking-tight text-text-primary sm:text-4xl">
-            Простая тарифная сетка
+            Честно о возможностях
           </h2>
         </div>
 
-        <div className="grid gap-6 lg:grid-cols-3 max-w-4xl mx-auto">
-          {plans.map((plan) => (
-            <Card
-              key={plan.name}
-              className={cn(
-                'relative p-8 flex flex-col',
-                plan.featured && 'border-primary/40 shadow-primary'
-              )}
-            >
-              {plan.featured && (
-                <div className="absolute -top-3 left-1/2 -translate-x-1/2">
-                  <Badge variant="primary" className="px-3 py-1 text-[10px]">Популярный</Badge>
+        <div className="grid gap-6 md:grid-cols-2">
+          <motion.div
+            initial={{ opacity: 0, x: -20 }}
+            whileInView={{ opacity: 1, x: 0 }}
+            viewport={{ once: true }}
+          >
+            <Card className="p-6 h-full">
+              <div className="flex items-center gap-3 mb-4">
+                <div className="w-10 h-10 rounded-xl bg-success/10 flex items-center justify-center">
+                  <CheckCircle2 className="w-5 h-5 text-success" />
                 </div>
-              )}
-              <h3 className="text-xl font-bold text-text-primary">{plan.name}</h3>
-              <div className="mt-4 flex items-baseline gap-1">
-                <span className="text-4xl font-extrabold tracking-tight text-text-primary">{plan.price}</span>
-                <span className="text-sm text-text-tertiary">{plan.period}</span>
+                <h3 className="text-lg font-bold text-text-primary">Что умеем</h3>
               </div>
-              <div className="mt-8 space-y-3 flex-1">
-                {plan.features.map(f => (
-                  <div key={f} className="flex items-start gap-3 text-sm text-text-secondary">
+              <ul className="space-y-2">
+                {[
+                  'Проверка по всем 10 критериям ФИПИ',
+                  'Поддержка 5 предметов ЕГЭ',
+                  'OCR рукописного текста по фото',
+                  'Режим экзамена с таймером',
+                  'AI-репетитор (Сократический метод)',
+                  'Тренажёр с 10 пошаговыми заданиями',
+                  'Казино E-баллов для развлечения',
+                ].map(item => (
+                  <li key={item} className="flex items-start gap-2 text-sm text-text-secondary">
                     <CheckCircle2 className="w-4 h-4 text-success flex-shrink-0 mt-0.5" />
-                    {f}
-                  </div>
+                    {item}
+                  </li>
                 ))}
-              </div>
-              <div className="mt-8">
-                <Button variant={plan.featured ? 'primary' : 'secondary'} className="w-full">
-                  {plan.featured ? 'Выбрать Pro' : 'Начать бесплатно'}
-                </Button>
-              </div>
+              </ul>
             </Card>
-          ))}
+          </motion.div>
+
+          <motion.div
+            initial={{ opacity: 0, x: 20 }}
+            whileInView={{ opacity: 1, x: 0 }}
+            viewport={{ once: true }}
+          >
+            <Card className="p-6 h-full border-warning/20">
+              <div className="flex items-center gap-3 mb-4">
+                <div className="w-10 h-10 rounded-xl bg-warning/10 flex items-center justify-center">
+                  <Sparkles className="w-5 h-5 text-warning" />
+                </div>
+                <h3 className="text-lg font-bold text-text-primary">Ограничения</h3>
+              </div>
+              <ul className="space-y-2">
+                {[
+                  'AI может дать неточную оценку',
+                  'Проверка приблизительная, не заменяет эксперта',
+                  'API может быть временно недоступен',
+                  'Результат зависит от качества текста',
+                  'Проект не заменяет учителя или репетитора',
+                  'Казино — только для развлечения (E-баллы не настоящие)',
+                ].map(item => (
+                  <li key={item} className="flex items-start gap-2 text-sm text-text-secondary">
+                    <Sparkles className="w-4 h-4 text-warning flex-shrink-0 mt-0.5" />
+                    {item}
+                  </li>
+                ))}
+              </ul>
+            </Card>
+          </motion.div>
         </div>
       </div>
     </section>
@@ -437,7 +441,7 @@ export function HomePage() {
       <HeroSection />
       <FeaturesSection />
       <WorkflowSection />
-      <PricingSection />
+      <AboutSection />
       <CTASection />
     </div>
   )

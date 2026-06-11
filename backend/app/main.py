@@ -147,6 +147,17 @@ app.include_router(argument_bank.router, prefix="/api/v1/arguments", tags=["Argu
 app.include_router(topics.router, prefix="/api/v1/topics", tags=["Topics"])
 
 
+@app.exception_handler(Exception)
+async def global_exception_handler(request, exc):
+    """Catch any unhandled exception and return a safe JSON response — never 500 HTML."""
+    logger.error(f"Unhandled exception: {exc}", exc_info=True)
+    from fastapi.responses import JSONResponse
+    return JSONResponse(
+        status_code=500,
+        content={"detail": "Внутренняя ошибка сервера. Попробуйте позже."},
+    )
+
+
 @app.get("/health")
 async def health():
     return {

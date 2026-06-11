@@ -7,7 +7,9 @@ import { useCasinoStore } from '../../stores/casinoStore.js'
 function generateCrashPoint() {
   const r = Math.random()
   if (r < 0.01) return 1.00
-  return Math.max(1.00, parseFloat((0.99 / (1 - r)).toFixed(2)))
+  const raw = 0.99 / (1 - r)
+  if (!isFinite(raw) || raw < 1) return 1.00
+  return parseFloat(raw.toFixed(2))
 }
 
 // ─── Canvas Graph Component ──────────────────────────────────────

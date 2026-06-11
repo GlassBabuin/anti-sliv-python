@@ -16,21 +16,28 @@ const GEMS = ['💎', '💠', '🔷', '✨', '⭐', '🌟']
 // ─── Multiplier calculation (provably fair, house edge ~3%) ──────
 function calcMultiplier(minesCount, revealedCount) {
   if (revealedCount === 0) return 1
-  // Fair multiplier: (25 / (25 - mines))^revealed * houseEdge
-  const safeRemaining = TOTAL - minesCount - revealedCount
+  const safeMines = Math.max(0, Math.min(minesCount, TOTAL - 1))
+  const safeRevealed = Math.max(0, revealedCount)
+  const safeRemaining = TOTAL - safeMines - safeRevealed
   if (safeRemaining < 0) return 0
   let mult = 1
-  for (let i = 0; i < revealedCount; i++) {
-    mult *= TOTAL - minesCount - i > 0 ? (TOTAL - i) / (TOTAL - minesCount - i) : 1
+  for (let i = 0; i < safeRevealed; i++) {
+    const divisor = TOTAL - safeMines - i
+    mult *= divisor > 0 ? (TOTAL - i) / divisor : 1
   }
-  return mult * 0.97 // 3% house edge
+  const result = mult * 0.97
+  return isFinite(result) ? result : 0
 }
 
 function nextMultiplier(minesCount, currentRevealed) {
-  if (currentRevealed >= TOTAL - minesCount) return 0
-  const safeLeft = TOTAL - minesCount - currentRevealed
-  const totalLeft = TOTAL - currentRevealed
-  return (totalLeft / safeLeft) * 0.97
+  const safeMines = Math.max(0, Math.min(minesCount, TOTAL - 1))
+  const safeRevealed = Math.max(0, currentRevealed)
+  if (safeRevealed >= TOTAL - safeMines) return 0
+  const safeLeft = TOTAL - safeMines - safeRevealed
+  const totalLeft = TOTAL - safeRevealed
+  if (safeLeft <= 0) return 0
+  const result = (totalLeft / safeLeft) * 0.97
+  return isFinite(result) ? result : 0
 }
 
 // ─── Explosion Particles ─────────────────────────────────────────

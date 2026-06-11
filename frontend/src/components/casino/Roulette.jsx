@@ -61,7 +61,7 @@ function ConfettiParticles({ active }) {
                 width: p.size,
                 height: p.size,
                 background: p.color,
-                borderRadius: i => [0, 2, 4, 6, 8][p.id % 5] + 'px',
+                borderRadius: [0, 2, 4, 6, 8][p.id % 5] + 'px',
                 left: 0,
               }}
             />

@@ -1,12 +1,14 @@
 import React, { useState, useEffect } from 'react'
 import { motion } from 'framer-motion'
+import { Link } from 'react-router-dom'
 import {
   Flame, TrendingUp, Trophy, Award, BarChart3, Target,
   Clock, BookOpen, Star, ChevronRight, Zap, ArrowUp, ArrowDown, Minus,
-  Sparkles, CheckCircle2, Lock,
+  Sparkles, CheckCircle2, Lock, FileText,
 } from 'lucide-react'
 import { Card, ProgressBar, Badge, Skeleton, StatCard } from '../components/ui'
 import { cn } from '../lib/utils.js'
+import { useUIStore } from '../stores/uiStore'
 
 const API_BASE = import.meta.env.VITE_API_URL || ''
 
@@ -23,42 +25,23 @@ const stagger = {
    DEMO DATA — displayed when API is unavailable or DB is empty
    ============================================================ */
 const DEMO = {
-  profile: { name: 'Ученик', total_checks: 14, average_score: 16.3, streak: 5, level: 7, xp: 840 },
+  profile: { name: 'Ученик', total_checks: 0, average_score: 0, streak: 0, level: 1, xp: 0 },
   progress: {
-    level: 7, xp: 840, xp_to_next_level: 1200,
-    progress_history: [
-      { date: '2026-05-28', total_score: 12, max_score: 22 },
-      { date: '2026-05-30', total_score: 14, max_score: 22 },
-      { date: '2026-06-01', total_score: 15, max_score: 22 },
-      { date: '2026-06-03', total_score: 13, max_score: 22 },
-      { date: '2026-06-05', total_score: 17, max_score: 22 },
-      { date: '2026-06-07', total_score: 16, max_score: 22 },
-      { date: '2026-06-09', total_score: 18, max_score: 22 },
-      { date: '2026-06-11', total_score: 19, max_score: 22 },
-    ],
+    level: 1, xp: 0, xp_to_next_level: 100,
+    progress_history: [],
   },
   achievements: [
-    { name: 'Первое сочинение', icon: 'CheckCircle2', xp: 50, is_unlocked: true },
-    { name: '5 проверок', icon: 'BookOpen', xp: 100, is_unlocked: true },
-    { name: 'Серия 3 дня', icon: 'Flame', xp: 75, is_unlocked: true },
+    { name: 'Первое сочинение', icon: 'CheckCircle2', xp: 50, is_unlocked: false },
+    { name: '5 проверок', icon: 'BookOpen', xp: 100, is_unlocked: false },
+    { name: 'Серия 3 дня', icon: 'Flame', xp: 75, is_unlocked: false },
     { name: 'Серия 7 дней', icon: 'Flame', xp: 150, is_unlocked: false },
-    { name: '15+ баллов', icon: 'TrendingUp', xp: 120, is_unlocked: true },
+    { name: '15+ баллов', icon: 'TrendingUp', xp: 120, is_unlocked: false },
     { name: '20+ баллов', icon: 'Trophy', xp: 200, is_unlocked: false },
     { name: 'Мастер слова', icon: 'Star', xp: 300, is_unlocked: false },
     { name: 'Эксперт', icon: 'Award', xp: 500, is_unlocked: false },
   ],
-  essays: [
-    { id: '1', created_at: '2026-06-11', subject: 'Русский', score: 19, max_score: 22 },
-    { id: '2', created_at: '2026-06-09', subject: 'Русский', score: 18, max_score: 22 },
-    { id: '3', created_at: '2026-06-07', subject: 'Русский', score: 16, max_score: 22 },
-    { id: '4', created_at: '2026-06-05', subject: 'Русский', score: 17, max_score: 22 },
-    { id: '5', created_at: '2026-06-03', subject: 'Русский', score: 13, max_score: 22 },
-  ],
-  focus: [
-    { criterion: 'K2: Комментарий', name: 'Комментарий к проблеме', potential_gain: 3, current_score: 1, max_score: 4 },
-    { criterion: 'K4: Аргументация', name: 'Обоснование позиции', potential_gain: 2, current_score: 1, max_score: 3 },
-    { criterion: 'K10: Речевые нормы', name: 'Речевые нормы', potential_gain: 1, current_score: 2, max_score: 3 },
-  ],
+  essays: [],
+  focus: [],
 }
 
 /* Safe fetch — never throws, returns fallback */
@@ -380,6 +363,7 @@ function PersonalPlan({ focusAreas }) {
    MAIN PAGE
    ============================================================ */
 export function DashboardPage() {
+  const userName = useUIStore(s => s.user?.name) || ''
   const [loading, setLoading] = useState(true)
   const [profile, setProfile] = useState(DEMO.profile)
   const [progress, setProgress] = useState(DEMO.progress)
@@ -416,7 +400,8 @@ export function DashboardPage() {
     return () => { cancelled = true }
   }, [])
 
-  // Extract safe values
+  // Override name from auth store if available
+  const displayName = userName || profile?.name || 'ученик'
   const safeProfile = profile || DEMO.profile
   const safeProgress = progress || DEMO.progress
   const safeHistory = Array.isArray(safeProgress?.progress_history) ? safeProgress.progress_history : DEMO.progress.progress_history
@@ -456,9 +441,13 @@ export function DashboardPage() {
             >
               👋
             </motion.span>
-            Привет, {safeProfile?.name || 'Ученик'}!
+            Привет, {displayName}!
           </h1>
-          <p className="text-text-tertiary mt-1">Продолжай подготовку — ты на правильном пути!</p>
+          <p className="text-text-tertiary mt-1">{
+            essays.length === 0
+              ? 'Начни первую проверку — здесь появится твой прогресс!'
+              : 'Продолжай подготовку — ты на правильном пути!'
+          }</p>
         </motion.div>
 
         {/* Stats */}
@@ -511,6 +500,39 @@ export function DashboardPage() {
         <motion.div variants={fadeUp}>
           <RecentWorkTable essays={essays} />
         </motion.div>
+
+        {/* First time CTA */}
+        {essays.length === 0 && !loading && (
+          <motion.div variants={fadeUp}>
+            <Card gradient className="p-8 text-center">
+              <motion.div
+                animate={{ y: [0, -6, 0] }}
+                transition={{ duration: 2, repeat: Infinity, ease: 'easeInOut' }}
+                className="w-16 h-16 rounded-2xl bg-gradient-primary flex items-center justify-center mx-auto mb-4 shadow-primary"
+              >
+                <FileText className="w-8 h-8 text-white" />
+              </motion.div>
+              <h3 className="text-xl font-bold text-text-primary mb-2">Проверь первое сочинение!</h3>
+              <p className="text-sm text-text-secondary mb-6 max-w-md mx-auto">
+                Здесь будет отображаться твой прогресс: графики, достижения, аналитика ошибок.
+                Но сначала нужно проверить хотя бы одно сочинение.
+              </p>
+              <div className="flex flex-col sm:flex-row gap-3 justify-center">
+                <Link to="/checker">
+                  <Button size="lg" className="shadow-primary">
+                    Проверить сочинение
+                    <ChevronRight className="w-4 h-4" />
+                  </Button>
+                </Link>
+                <Link to="/trainer">
+                  <Button size="lg" variant="secondary">
+                    Открыть тренажёр
+                  </Button>
+                </Link>
+              </div>
+            </Card>
+          </motion.div>
+        )}
       </div>
     </motion.div>
   )
