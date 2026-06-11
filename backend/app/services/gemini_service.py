@@ -17,7 +17,7 @@ from app.models import EssayResult
 from app.services.key_manager import RateLimitAllKeysError, get_key_manager
 
 CACHE_TTL = 86400  # 24 hours
-MAX_RETRIES = 6
+MAX_RETRIES = 10  # increased for 503 backoff retries
 MAX_OUTPUT_TOKENS = 8192  # increased to prevent JSON truncation
 
 
@@ -211,12 +211,15 @@ class GeminiService:
                         ) from all_keys_error
 
                 if self._is_temporary_overload_error(error):
-                    logger.warning(f"Gemini temporary overload on key #{key_index}: {error}")
-                    try:
-                        await self._key_manager.switch_to_next_available(reason="temporary overload")
-                    except RateLimitAllKeysError:
-                        pass
-                    await asyncio.sleep(min(2 + attempt, 6))
+                    # 503 = model overloaded (NOT key issue) — switching keys is useless.
+                    # Use exponential backoff: 5s, 10s, 20s, 30s...
+                    backoff = min(5 * (2 ** min(attempt, 3)), 30)
+                    logger.warning(
+                        f"Gemini 503 overload on key #{key_index} (model-level, not key). "
+                        f"Waiting {backoff}s before retry (attempt {attempt + 1}/{attempts}). "
+                        f"NOT switching key — same model for all keys."
+                    )
+                    await asyncio.sleep(backoff)
                     continue
 
                 logger.error(f"Gemini API error on key #{key_index}: {error}")
@@ -226,6 +229,14 @@ class GeminiService:
                     except RateLimitAllKeysError:
                         pass
                     await asyncio.sleep(min(1 + attempt, 4))
+
+        # If all 503 retries exhausted, check if it was overload
+        if last_error and self._is_temporary_overload_error(last_error):
+            raise RuntimeError(
+                "Gemini временно перегружен (503). Модель сейчас слишком загружена — "
+                "попробуйте через 1-2 минуты. Переключение ключей не поможет, так как "
+                "это ограничение на стороне Google."
+            )
 
         raise RuntimeError(f"AI check failed after {attempts} attempts: {last_error}")
 

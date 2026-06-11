@@ -12,15 +12,15 @@ export const Button = React.forwardRef(({
   icon: Icon,
   ...props
 }, ref) => {
-  const base = 'inline-flex items-center justify-center gap-2 font-semibold transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-bg-base disabled:pointer-events-none disabled:opacity-50 select-none active:scale-[0.97]'
+  const base = 'inline-flex items-center justify-center gap-2 font-semibold transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-bg-base disabled:pointer-events-none disabled:opacity-50 select-none active:translate-y-[1px]'
 
   const variants = {
-    primary: 'bg-gradient-primary text-white shadow-primary hover:shadow-lg hover:-translate-y-0.5 hover:brightness-110',
-    secondary: 'bg-bg-elevated border border-border-strong text-text-primary hover:bg-bg-active hover:border-primary/30',
+    primary: 'bg-gradient-primary text-white shadow-lg hover:shadow-xl hover:-translate-y-0.5 active:shadow-md active:translate-y-[2px] btn-primary-glow',
+    secondary: 'bg-bg-elevated border border-border-strong text-text-primary hover:bg-bg-active hover:border-primary/30 hover:-translate-y-0.5 shadow-sm',
     ghost: 'bg-transparent text-text-secondary hover:bg-bg-active hover:text-text-primary',
-    danger: 'bg-error-subtle text-error border border-error/20 hover:bg-error/20',
-    success: 'bg-success-subtle text-success border border-success/20 hover:bg-success/20',
-    warm: 'bg-gradient-warm text-white shadow-md hover:shadow-lg hover:-translate-y-0.5',
+    danger: 'bg-error-subtle text-error border border-error/20 hover:bg-error/20 shadow-sm hover:-translate-y-0.5',
+    success: 'bg-success-subtle text-success border border-success/20 hover:bg-success/20 shadow-sm hover:-translate-y-0.5',
+    warm: 'bg-gradient-warm text-white shadow-lg hover:shadow-xl hover:-translate-y-0.5 btn-primary-glow',
   }
 
   const sizes = {
