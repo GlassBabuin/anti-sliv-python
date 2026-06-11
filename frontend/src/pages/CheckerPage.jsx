@@ -7,9 +7,9 @@ import {
 } from 'lucide-react'
 
 import { Badge, Button, Card, ProgressBar, Skeleton, Textarea } from '../components/ui'
-import { AIChatModal } from '../components/ui/AIChatModal'
 import { PhotoUploader } from '../components/ui/PhotoUploader'
 import { cn } from '../lib/utils.js'
+import { useUIStore } from '../stores/uiStore'
 
 const API_BASE = import.meta.env.VITE_API_URL || ''
 
@@ -282,7 +282,6 @@ export function CheckerPage() {
   const [showResult, setShowResult] = useState(false)
   const [subjectOpen, setSubjectOpen] = useState(false)
   const [essayTypeOpen, setEssayTypeOpen] = useState(false)
-  const [chatOpen, setChatOpen] = useState(false)
   const [photoMode, setPhotoMode] = useState(false)
   const textareaRef = useRef(null)
 
@@ -351,12 +350,12 @@ export function CheckerPage() {
     } catch { setError('Не удалось прочитать буфер обмена') }
   }
 
+  const openChat = useUIStore((s) => s.openChat)
+
   const isDisabled = loading || text.trim().length < 100
 
   return (
     <div className="min-h-screen bg-bg-base">
-      <AIChatModal open={chatOpen} onClose={() => setChatOpen(false)} essayContext={result} />
-
       <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
         <motion.div
           initial={{ opacity: 0, y: -10 }}
@@ -566,7 +565,7 @@ export function CheckerPage() {
                     </Card>
                   </motion.div>
                 ) : result ? (
-                  <ResultPanel result={result} onRecheck={handleRecheck} onAskAI={() => setChatOpen(true)} />
+                  <ResultPanel result={result} onRecheck={handleRecheck} onAskAI={openChat} />
                 ) : (
                   <Card className="flex flex-col items-center justify-center p-12 text-center min-h-[400px]">
                     <motion.div
@@ -605,7 +604,7 @@ export function CheckerPage() {
                 </div>
                 {/* Scrollable content */}
                 <div className="flex-1 overflow-y-auto">
-                  <ResultPanel result={result} onRecheck={handleRecheck} onAskAI={() => setChatOpen(true)} />
+                  <ResultPanel result={result} onRecheck={handleRecheck} onAskAI={openChat} />
                 </div>
               </motion.div>
             )}

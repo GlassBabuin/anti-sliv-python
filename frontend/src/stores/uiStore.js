@@ -46,6 +46,13 @@ export const useUIStore = create(
 
       toggleSidebar: () => set((state) => ({ sidebarOpen: !state.sidebarOpen })),
 
+      _openChatFn: null,
+      setOpenChatFn: (fn) => set({ _openChatFn: fn }),
+      openChat: () => {
+        const fn = get()._openChatFn
+        if (fn) fn()
+      },
+
       addToast: (toast) => set((state) => ({
         toasts: [...state.toasts, { id: Date.now() + Math.random(), ...toast }],
       })),

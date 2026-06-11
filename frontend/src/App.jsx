@@ -2,6 +2,7 @@ import React, { useEffect } from 'react'
 import { Route, Routes } from 'react-router-dom'
 
 import { ToastContainer } from './components/ui/Toast'
+import { FloatingChatButton } from './components/ui/FloatingChatButton'
 import { useUIStore } from './stores/uiStore'
 
 import { Layout } from './components/layout/Layout'
@@ -36,6 +37,7 @@ function App() {
         </Route>
         <Route path="*" element={<NotFoundPage />} />
       </Routes>
+      <FloatingChatButton />
     </div>
   )
 }
