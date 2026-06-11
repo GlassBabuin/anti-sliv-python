@@ -9,7 +9,7 @@ python-multipart==0.0.9
 pydantic==2.9.0
 pydantic-settings==2.5.0
 
-# Google Gemini
+# Google Gemini (essay check + OCR via Gemini Vision)
 google-genai==1.0.0
 google-api-core==2.25.1
 
@@ -32,8 +32,7 @@ PySocks==1.7.1
 # Logging
 loguru==0.7.2
 
-# OCR
-pytesseract==0.3.10
+# Image processing (OCR preprocessing)
 Pillow==10.4.0
 
 # Testing

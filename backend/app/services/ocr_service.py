@@ -64,8 +64,8 @@ class OCRService:
         """
         img = Image.open(io.BytesIO(image_data))
         
-        # Validate format
-        if img.format not in ("JPEG", "PNG", "WEBP", "BMP", "GIF", "HEIC"):
+        # Validate format (img.format can be None when loading from bytes)
+        if img.format is not None and img.format not in ("JPEG", "PNG", "WEBP", "BMP", "GIF", "HEIC"):
             # Try to convert to JPEG
             img = img.convert("RGB")
         
@@ -119,7 +119,7 @@ class OCRService:
             images = images[:3]
             logger.warning(f"Truncated to 3 images (got {len(images)})")
 
-        result = OCRResult(page_count=len(images))
+        result = OCRResult(full_text="", page_count=len(images))
         gemini = self._get_gemini_service()
 
         all_texts = []
@@ -200,7 +200,8 @@ class OCRService:
     ) -> str:
         """Send one page image to Gemini Vision for text recognition."""
 
-        b64 = base64.standard_b64encode(image_data).decode("utf-8")
+        from google import genai
+        from google.genai import types
 
         lang_name = "русском" if language == "rus" else "Russian"
         
@@ -222,9 +223,6 @@ class OCRService:
             f"10. НЕ добавляй ничего от себя — только то, что видишь на фото."
         )
 
-        from google.genai import types
-        from google import genai as genai_lib
-
         config = types.GenerateContentConfig(
             temperature=0.0,
             max_output_tokens=4096,
@@ -237,28 +235,63 @@ class OCRService:
             ]
         )
 
-        try:
-            # Use the same rotation logic as gemini_service
+        max_retries = 3
+        last_error = None
+
+        for attempt in range(max_retries):
             api_key = gemini._key_manager.current_key
             if api_key == "demo-key-placeholder" or not api_key:
+                logger.warning("OCR: no API key available (demo mode)")
                 return ""
 
-            client = genai.Client(api_key=api_key)
-            response = await asyncio.to_thread(
-                client.models.generate_content,
-                model=gemini._model,
-                contents=contents,
-                config=config,
-            )
-            gemini._key_manager.increment_requests()
+            try:
+                client = genai.Client(api_key=api_key)
+                response = await asyncio.to_thread(
+                    client.models.generate_content,
+                    model=gemini._model,
+                    contents=contents,
+                    config=config,
+                )
+                gemini._key_manager.increment_requests()
 
-            text = response.text.strip() if response.text else ""
-            logger.info(f"Page {page_number} OCR: {len(text)} chars recognized")
-            return text
+                text = response.text.strip() if response.text else ""
+                logger.info(f"Page {page_number} OCR: {len(text)} chars recognized")
+                return text
 
-        except Exception as e:
-            logger.error(f"Gemini Vision OCR failed for page {page_number}: {e}")
-            return ""
+            except Exception as e:
+                last_error = e
+                error_text = str(e).lower()
+                logger.warning(
+                    f"OCR page {page_number} attempt {attempt + 1}/{max_retries} failed: {e}"
+                )
+
+                # Quota exhausted → rotate key
+                if any(m in error_text for m in (
+                    "quota exceeded", "resource_exhausted", "perday", "daily", "limit",
+                )):
+                    try:
+                        await gemini._key_manager.mark_current_exhausted()
+                    except Exception:
+                        logger.error("OCR: all keys exhausted")
+                        return ""
+                    continue
+
+                # Temporary overload (503) → backoff
+                if any(m in error_text for m in ("503", "unavailable", "overloaded", "try again")):
+                    backoff = 3 * (attempt + 1)
+                    logger.warning(f"OCR: 503 overload, waiting {backoff}s")
+                    await asyncio.sleep(backoff)
+                    continue
+
+                # Other error → try next key
+                try:
+                    await gemini._key_manager.switch_to_next_available(reason="ocr error")
+                except Exception:
+                    pass
+                await asyncio.sleep(1 + attempt)
+
+        logger.error(f"Gemini Vision OCR failed for page {page_number} after {max_retries} attempts: {last_error}")
+        return ""
 
     def _assess_quality(
         self,
