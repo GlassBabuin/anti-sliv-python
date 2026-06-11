@@ -548,7 +548,8 @@ export function ExamPage() {
     if (result && !result._recorded) {
       const totalScore = typeof result.result?.total_score === 'number' ? result.result.total_score : 0
       const maxScore = typeof result.result?.max_score === 'number' ? result.result.max_score : 22
-      progressStore.recordExam(totalScore, maxScore, result.time_taken_seconds || 0, store.exam?.topic || store.topic)
+      const criteria = result.result?.criteria || []
+      progressStore.recordExam(totalScore, maxScore, result.time_taken_seconds || 0, store.exam?.topic || store.topic, criteria)
       result._recorded = true
     }
   }, [result])

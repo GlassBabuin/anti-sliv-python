@@ -372,16 +372,46 @@ class GeminiService:
         logger.info(f"Essay checked: score={result.total_score}/{result.max_score}")
         return result
 
-    async def chat_ask(self, question: str, context: dict) -> str:
-        """Socratic AI tutor chat."""
+    async def chat_ask(self, question: str, context: dict, history: list | None = None) -> str:
+        """AI tutor chat with conversation history for context continuity."""
         api_key = self._key_manager.current_key
         if api_key == "demo-key-placeholder" or not api_key:
-            return self._get_demo_chat_response(question, context)
+            return self._get_demo_chat_response(question, context, history)
+
+        # Build conversation-aware prompt
+        history_text = ""
+        if history and len(history) > 0:
+            history_text = "\n\n=== ИСТОРИЯ РАЗГОВОРА ===\n"
+            for msg in history[-10:]:  # Last 10 messages
+                role_label = "Ученик" if msg.get("role") == "user" else "Репетитор"
+                history_text += f"{role_label}: {msg.get('content', '')}\n"
+            history_text += "\n(Продолжи разговор, учитывая историю выше)\n"
+
+        context_text = ""
+        if context:
+            # Only include key info, not the full huge JSON
+            summary = {}
+            if "total_score" in context:
+                summary["total_score"] = context["total_score"]
+            if "max_score" in context:
+                summary["max_score"] = context["max_score"]
+            if "criteria" in context and isinstance(context["criteria"], list):
+                summary["criteria"] = [
+                    {"id": c.get("id"), "name": c.get("name"), "score": c.get("score"), "max_score": c.get("max_score")}
+                    for c in context["criteria"][:10]
+                ]
+            if "strengths" in context:
+                summary["strengths"] = context["strengths"][:3]
+            if "weaknesses" in context:
+                summary["weaknesses"] = context["weaknesses"][:3]
+            context_text = f"\n\n=== КОНТЕКСТ ПОСЛЕДНЕЙ ПРОВЕРКИ ===\n{json.dumps(summary, ensure_ascii=False)}\n"
 
         prompt = (
-            f"{self._chat_prompt}\n\n"
-            f"Контекст проверки: {json.dumps(context, ensure_ascii=False)}\n\n"
-            f"Вопрос ученика: {question}"
+            f"{self._chat_prompt}\n"
+            f"{context_text}\n"
+            f"{history_text}\n"
+            f"Ученик: {question}\n\n"
+            f"Репетитор:"
         )
 
         response = await self._generate_content_with_rotation(
@@ -496,15 +526,32 @@ class GeminiService:
             motivational_message="Хорошая база уже есть. Следующий шаг — усилить аргументацию и точность формулировок.",
         )
 
-    def _get_demo_chat_response(self, question: str, context: dict) -> str:
+    def _get_demo_chat_response(self, question: str, context: dict, history: list | None = None) -> str:
         """Return a demo chat response for local development without API key."""
         import random
 
+        q = question.lower()
+
+        # Context-aware demo responses
+        if "к2" in q or "комментарий" in q:
+            return "К2 — комментарий к проблеме, макс. 5 баллов. Нужно: 2 примера-иллюстрации из текста + пояснения + смысловая связь между ними. Без всех трёх элементов баллы снижают. Покажи свой комментарий — разберём, чего не хватает?"
+        if "к1" in q or "проблем" in q:
+            return "К1 — формулировка проблемы (1 балл). Проблема должна быть сформулирована чётко, в 1-2 предложениях. Используй конструкцию «Автор поднимает проблему…» или «В тексте рассматривается проблема…». Какая проблема в твоём тексте?"
+        if "к4" in q or "аргумент" in q:
+            return "К4 — отношение к позиции автора (макс. 3 балла). Нужно: 1) выразить согласие/несогласие, 2) обосновать аргументом из литературы, истории или науки. Аргумент из жизни — максимум 1 балл. Какой аргумент ты используешь?"
+        if "орфограф" in q or "написани" in q:
+            return "Частые орфографические ошибки в ЕГЭ: НЕ с разными частями речи, Н/НН в суффиксах, чередующиеся гласные в корне, правописание приставок ПРЕ-/ПРИ-. Какое правило тебя интересует — разберём с примерами!"
+        if "структур" in q or "план" in q or "как писать" in q or "как написать" in q:
+            return "Структура сочинения ЕГЭ (5 абзацев):\n1. Формулировка проблемы (1-2 предложения)\n2. Комментарий: пример 1 → пояснение → пример 2 → пояснение → связь\n3. Позиция автора\n4. Собственная позиция + аргумент из литературы/истории\n5. Вывод (1-2 предложения)\n\nС каким пунктом нужна помощь?"
+        if "литератур" in q or "произведени" in q or "книг" in q:
+            return "Для аргументации К4 лучше всего подходят классические произведения из школьной программы. Какой период/тему ты изучаете сейчас? Подскажу подходящие произведения и конкретные эпизоды для аргумента."
+
+        # Default context-aware responses
         responses = [
-            "Хороший вопрос. Давай разберёмся по шагам: какая часть сочинения вызывает у тебя сомнение?",
-            "Попробуй посмотреть на это с другой стороны. Как эта мысль связана с позицией автора?",
-            "Ты движешься в правильную сторону. Какой литературный пример лучше всего подтвердит твою мысль?",
-            "Сильное наблюдение. А можешь сформулировать это короче и точнее?",
-            "Давай проверим структуру. У тебя точно есть проблема, комментарий, позиция автора и собственный аргумент?",
+            "Хороший вопрос! Давай разберёмся. Уточни: тебе нужно объяснить правило, помочь с сочинением или разобрать конкретную ошибку?",
+            "Слушай, давай по порядку. Сначала определим, в чём основная сложность — в содержании (аргументы, структура) или в грамотности (орфография, пунктуация)?",
+            "Разберём это! Если коротко: каждый критерий ФИПИ оценивает отдельный навык. Какой критерий или тема тебя интересует — расскажу подробно с примерами.",
+            "Давай я объясню простым языком. Что именно непонятно — формулировка проблемы, комментарий, аргументация или грамотность?",
+            "Отличный вопрос для подготовки! Могу помочь с любым аспектом сочинения: от выбора проблемы до проверки орфографии. Что разбираем?",
         ]
         return random.choice(responses)

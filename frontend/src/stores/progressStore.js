@@ -55,10 +55,10 @@ export const useProgressStore = create(
       // Criteria stats — aggregated across all checks
       criteriaStats: {},  // { K1: { total, max, count }, K2: ... }
 
-      // --- Derived ---
-      get level() { return calcLevel(get().totalXP) },
-      get xpToNext() { return calcXpToNext(get().totalXP) },
-      get xpInCurrentLevel() { return get().totalXP % XP_PER_LEVEL },
+      // --- Derived (use as functions, not getters) ---
+      getLevel: () => calcLevel(get().totalXP),
+      getXpToNext: () => calcXpToNext(get().totalXP),
+      getXpInCurrentLevel: () => get().totalXP % XP_PER_LEVEL,
 
       // --- Actions ---
 
@@ -136,7 +136,7 @@ export const useProgressStore = create(
       },
 
       /** Record a completed exam */
-      recordExam: (score, maxScore, timeTaken, topic) => {
+      recordExam: (score, maxScore, timeTaken, topic, criteria) => {
         const s = get()
         const id = 'exam_' + Date.now()
         const date = new Date().toISOString()
@@ -144,11 +144,45 @@ export const useProgressStore = create(
         const examEntry = { id, date, score, maxScore: maxScore || 22, timeTaken: timeTaken || 0, topic: topic || '' }
         const newExamHistory = [examEntry, ...s.examHistory].slice(0, 20)
 
+        // Also update criteria stats if criteria provided
+        const newCriteriaStats = { ...s.criteriaStats }
+        if (Array.isArray(criteria)) {
+          for (const c of criteria) {
+            const key = c.id || 'K?'
+            if (!newCriteriaStats[key]) {
+              newCriteriaStats[key] = { total: 0, max: 0, count: 0, name: c.name || key }
+            }
+            newCriteriaStats[key].total += (c.score || 0)
+            newCriteriaStats[key].max += (c.max_score || 0)
+            newCriteriaStats[key].count += 1
+          }
+        }
+
+        // Update best/avg score
+        const newTotalChecks = s.totalChecks  // exams also count toward total activity
+        const newBestScore = Math.max(s.bestScore, score)
+
+        // Update streak for exams too
+        const today = new Date().toISOString().slice(0, 10)
+        const yesterday = new Date(Date.now() - 86400000).toISOString().slice(0, 10)
+        let newStreak = s.streak
+        if (s.lastCheckDate === today) {
+          // Already checked in today
+        } else if (s.lastCheckDate === yesterday) {
+          newStreak = s.streak + 1
+        } else {
+          newStreak = 1
+        }
+
         const xpEarned = 30 + Math.round((score || 0) * 1.5)
 
         const newState = {
           examCount: s.examCount + 1,
           totalXP: s.totalXP + xpEarned,
+          bestScore: newBestScore,
+          streak: newStreak,
+          lastCheckDate: today,
+          criteriaStats: newCriteriaStats,
           examHistory: newExamHistory,
         }
 

@@ -27,12 +27,22 @@ const useChatStore = create((set, get) => ({
   send: async (question) => {
     if (!question?.trim()) return
     const userMsg = { role: 'user', content: question.trim() }
+    const prevMessages = get().messages
     set(s => ({ messages: [...s.messages, userMsg], loading: true }))
     try {
+      // Send last 10 messages as history for context
+      const chatHistory = prevMessages.slice(-10).map(m => ({
+        role: m.role,
+        content: m.content,
+      }))
+
       const res = await fetch(`${API_BASE}/api/v1/chat/ask`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ question: question.trim() }),
+        body: JSON.stringify({
+          question: question.trim(),
+          chat_history: chatHistory,
+        }),
       })
       let data
       try { data = await res.json() } catch { data = {} }
@@ -46,18 +56,28 @@ const useChatStore = create((set, get) => ({
         throw new Error('Empty response')
       }
     } catch {
-      const fallbacks = [
-        'Хороший вопрос! Давай подумаем вместе.',
-        'Попробуй подойти к этому с другой стороны.',
-        'Интересная мысль! Попробуй переформулировать.',
-        'Давай разберём по шагам.',
-        'Уточни, пожалуйста, что вызывает сложности.',
-      ]
+      // Smart fallback — context-aware local responses
+      const q = question.toLowerCase()
+      let fallback
+      if (q.includes('к2') || q.includes('комментарий')) {
+        fallback = 'К2 — комментарий к проблеме (макс. 5 баллов). Нужно: 2 примера из текста + пояснения + связь между ними. Покажи свой комментарий — разберём чего не хватает!'
+      } else if (q.includes('к1') || q.includes('проблем')) {
+        fallback = 'К1 — формулировка проблемы (1 балл). Используй «Автор поднимает проблему…» или «В тексте рассматривается проблема…». Какая проблема в твоём тексте?'
+      } else if (q.includes('аргумент') || q.includes('к4')) {
+        fallback = 'К4 — собственная позиция (макс. 3 балла). Нужен аргумент из литературы, истории или науки. Аргумент из быта — максимум 1 балл. Какой аргумент используешь?'
+      } else if (q.includes('структур') || q.includes('план') || q.includes('как писать')) {
+        fallback = 'Структура сочинения: 1) Проблема 2) Комментарий (2 примера+связь) 3) Позиция автора 4) Своя позиция+аргумент 5) Вывод. С каким пунктом помочь?'
+      } else {
+        const fallbacks = [
+          'Хороший вопрос! Уточни: объяснить правило, помочь с сочинением или разобрать ошибку?',
+          'Давай разберёмся! Что сложно — содержание (аргументы, структура) или грамотность?',
+          'Могу помочь с любым аспектом сочинения. Какой критерий или тема интересует?',
+          'Разберём это! Какой критерий ФИПИ или тема тебя интересует — расскажу с примерами.',
+        ]
+        fallback = fallbacks[Math.floor(Math.random() * fallbacks.length)]
+      }
       set(s => ({
-        messages: [...s.messages, {
-          role: 'assistant',
-          content: fallbacks[Math.floor(Math.random() * fallbacks.length)],
-        }],
+        messages: [...s.messages, { role: 'assistant', content: fallback }],
         loading: false,
       }))
     }

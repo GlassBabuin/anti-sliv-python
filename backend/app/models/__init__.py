@@ -135,6 +135,7 @@ class ChatRequest(BaseModel):
 
     question: str = Field(..., min_length=1, max_length=2000)
     context_essay_id: Optional[str] = Field(None, description="Related essay check ID")
+    chat_history: Optional[list[dict]] = Field(None, description="Recent chat messages for context")
 
 
 class TopicGenerateRequest(BaseModel):

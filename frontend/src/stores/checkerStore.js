@@ -95,9 +95,9 @@ export const useCheckerStore = create((set, get) => ({
       const result = normalizeResult(data)
       if (!result) throw new Error('Пустой ответ от сервера')
       
-      // Record to progress store
+      // Record to progress store — always record, never swallow errors silently
+      const { text: essayText, subject: essaySubject, topic: essayTopic } = get()
       try {
-        const { text: essayText, subject: essaySubject, topic: essayTopic } = get()
         useProgressStore.getState().recordCheck(
           result.total_score || 0,
           result.max_score || 22,
@@ -105,7 +105,7 @@ export const useCheckerStore = create((set, get) => ({
           essayTopic,
           result.criteria,
         )
-      } catch {}
+      } catch (e) { console.error('[ProgressStore] recordCheck failed:', e) }
       
       set({ result, loading: false, showReveal: true })
     } catch (e) {
@@ -139,9 +139,22 @@ export const useCheckerStore = create((set, get) => ({
       }
       // If OCR included full check result, show it directly
       if (data?.result) {
-        newState.result = normalizeResult(data.result)
+        const normalizedOcrResult = normalizeResult(data.result)
+        newState.result = normalizedOcrResult
         newState.showResult = true
         newState.showReveal = true
+
+        // Record OCR check result to progress store too
+        try {
+          const { subject: ocrSubject, topic: ocrTopic } = get()
+          useProgressStore.getState().recordCheck(
+            normalizedOcrResult.total_score || 0,
+            normalizedOcrResult.max_score || 22,
+            ocrSubject,
+            ocrTopic,
+            normalizedOcrResult.criteria,
+          )
+        } catch (e) { console.error('[ProgressStore] OCR recordCheck failed:', e) }
       }
       set(newState)
     } catch (e) {

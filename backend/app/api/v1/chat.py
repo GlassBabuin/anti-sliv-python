@@ -1,5 +1,5 @@
 """
-Chat API endpoint for AI tutor (Socratic method).
+Chat API endpoint for AI tutor.
 """
 
 from datetime import datetime, timezone
@@ -25,12 +25,12 @@ async def chat_ask(
     """
     Ask AI tutor a question about your essay.
     
-    Uses Socratic method — guides student to answer,
-    does not give direct answers.
+    Sends conversation history for context continuity.
     """
     try:
         context = {}
         essay_text = ""
+        history = []
 
         if request.context_essay_id:
             # Fetch essay result from DB for context
@@ -42,31 +42,50 @@ async def chat_ask(
                 essay_text = essay.text
                 context = essay.result or {}
 
-                # Save user message to DB
-                user_msg = ChatMessage(
-                    user_id=user_id,
-                    essay_id=request.context_essay_id,
-                    role="user",
-                    content=request.question,
-                )
-                db.add(user_msg)
-                await db.flush()
+        # Use chat_history from frontend (has full conversation context)
+        # Fallback to DB history if not provided
+        if request.chat_history and len(request.chat_history) > 0:
+            history = request.chat_history
+        else:
+            # Fetch recent chat history from DB as fallback
+            history_result = await db.execute(
+                select(ChatMessage)
+                .where(ChatMessage.user_id == user_id)
+                .order_by(ChatMessage.created_at.desc())
+                .limit(20)
+            )
+            db_messages = history_result.scalars().all()
+            for msg in reversed(db_messages):
+                history.append({
+                    "role": msg.role,
+                    "content": msg.content,
+                })
+
+        # Save user message to DB
+        user_msg = ChatMessage(
+            user_id=user_id,
+            essay_id=request.context_essay_id,
+            role="user",
+            content=request.question,
+        )
+        db.add(user_msg)
+        await db.flush()
 
         answer = await gemini_service.chat_ask(
             question=request.question,
             context=context,
+            history=history,
         )
 
         # Save assistant message to DB
-        if request.context_essay_id:
-            assistant_msg = ChatMessage(
-                user_id=user_id,
-                essay_id=request.context_essay_id,
-                role="assistant",
-                content=answer,
-            )
-            db.add(assistant_msg)
-            await db.flush()
+        assistant_msg = ChatMessage(
+            user_id=user_id,
+            essay_id=request.context_essay_id,
+            role="assistant",
+            content=answer,
+        )
+        db.add(assistant_msg)
+        await db.flush()
 
         return {
             "answer": answer,
