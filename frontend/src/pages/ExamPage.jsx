@@ -7,6 +7,7 @@ import {
 import { Card, Button, ProgressBar, Badge, Textarea } from '../components/ui'
 import { cn } from '../lib/utils.js'
 import { CasinoBanner } from '../components/casino/CasinoSuggestion'
+import { useExamStore } from '../stores/examStore'
 
 const API_BASE = import.meta.env.VITE_API_URL || ''
 
@@ -25,67 +26,45 @@ const EXAM_TOPICS = [
 ]
 
 export function ExamPage() {
-  const [examStarted, setExamStarted] = useState(false)
-  const [exam, setExam] = useState(null)
-  const [text, setText] = useState('')
-  const [timeRemaining, setTimeRemaining] = useState(0)
-  const [loading, setLoading] = useState(false)
-  const [result, setResult] = useState(null)
-  const [showWarning, setShowWarning] = useState(false)
-  const [subject, setSubject] = useState('russian')
-  const [topic] = useState(() => EXAM_TOPICS[Math.floor(Math.random() * EXAM_TOPICS.length)])
-  const [paused, setPaused] = useState(false)
+  const store = useExamStore()
+  const examStarted = store.examStarted
+  const exam = store.exam
+  const text = store.text
+  const loading = store.loading
+  const result = store.result
+  const subject = store.subject
+  const topic = store.topic || EXAM_TOPICS[Math.floor(Math.random() * EXAM_TOPICS.length)]
+  const paused = store.pausedRemaining !== null
+  const showWarning = store.showWarning
 
+  const [timeRemaining, setTimeRemaining] = useState(() => store.getTimeRemaining())
+
+  // Timer tick — recalculates from timestamps so it's always accurate
   useEffect(() => {
-    if (examStarted && timeRemaining > 0 && !paused) {
-      const timer = setInterval(() => {
-        setTimeRemaining((prev) => {
-          if (prev <= 1) {
-            clearInterval(timer)
-            return 0
-          }
-          if (prev === 1800 || prev === 900 || prev === 300) setShowWarning(true)
-          return prev - 1
-        })
+    if (examStarted && !paused) {
+      const tick = setInterval(() => {
+        const remaining = store.getTimeRemaining()
+        setTimeRemaining(remaining)
+        if (remaining <= 0) {
+          clearInterval(tick)
+        }
+        if (remaining === 1800 || remaining === 900 || remaining === 300) {
+          store.setShowWarning(true)
+        }
       }, 1000)
-      return () => clearInterval(timer)
+      return () => clearInterval(tick)
     }
-  }, [examStarted, timeRemaining, paused])
+  }, [examStarted, paused, store])
 
   // Auto-submit when time runs out
   useEffect(() => {
     if (examStarted && timeRemaining === 0 && text.trim()) {
-      submitExam()
+      store.submitExam()
     }
   }, [timeRemaining])
 
-  const startExam = async () => {
-    setLoading(true)
-    try {
-      const res = await fetch(`${API_BASE}/api/v1/exam/start`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ subject, duration_minutes: 210 }),
-      })
-      if (res.ok) {
-        const data = await res.json()
-        setExam(data)
-        setExamStarted(true)
-        setTimeRemaining(data.duration_minutes * 60)
-        setLoading(false)
-        return
-      }
-    } catch {}
-
-    // Fallback: local exam
-    setExam({
-      exam_id: 'local_' + Date.now(),
-      topic,
-      duration_minutes: 210,
-    })
-    setExamStarted(true)
-    setTimeRemaining(210 * 60)
-    setLoading(false)
+  const startExam = () => {
+    store.startExam()
   }
 
   const saveDraft = async () => {
@@ -99,47 +78,8 @@ export function ExamPage() {
     } catch {}
   }
 
-  const submitExam = async () => {
-    if (!exam || !text.trim()) return
-    setLoading(true)
-    try {
-      const res = await fetch(`${API_BASE}/api/v1/exam/submit`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ exam_id: exam.exam_id, text: text.trim() }),
-      })
-      if (res.ok) {
-        const data = await res.json()
-        setResult(data)
-        setExamStarted(false)
-        setLoading(false)
-        return
-      }
-    } catch {}
-
-    // Fallback: show local result
-    setResult({
-      exam_id: exam.exam_id,
-      time_taken_seconds: (exam.duration_minutes * 60) - timeRemaining,
-      result: {
-        total_score: '—',
-        max_score: 22,
-        criteria: [
-          { id: 'K1', name: 'Формулировка проблемы', max_score: 1, score: '?' },
-          { id: 'K2', name: 'Комментарий', max_score: 5, score: '?' },
-          { id: 'K3', name: 'Позиция автора', max_score: 1, score: '?' },
-          { id: 'K4', name: 'Аргументация', max_score: 3, score: '?' },
-          { id: 'K5', name: 'Речь', max_score: 3, score: '?' },
-          { id: 'K6', name: 'Грамотность', max_score: 10, score: '?' },
-        ],
-        strengths: ['Сочинение отправлено на проверку'],
-        weaknesses: [],
-        recommendations: ['Результат появится после AI-проверки'],
-        motivational_message: 'Ты молодец, что завершил экзамен! 🎉 Результат будет проверен автоматически.',
-      },
-    })
-    setExamStarted(false)
-    setLoading(false)
+  const submitExam = () => {
+    store.submitExam()
   }
 
   const formatTime = (seconds) => {
@@ -299,7 +239,7 @@ export function ExamPage() {
 
               <div className="flex gap-3">
                 <motion.div whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }} className="flex-1">
-                  <Button variant="secondary" className="w-full" onClick={() => { setResult(null); setExam(null); setExamStarted(false); setText(''); }}>
+                  <Button variant="secondary" className="w-full" onClick={() => { store.reset() }}>
                     <RotateCcw className="w-4 h-4" />
                     Новый экзамен
                   </Button>
@@ -339,7 +279,7 @@ export function ExamPage() {
                   {timeRemaining < 300 ? '⚠️ Осталось менее 5 минут!' : timeRemaining < 900 ? 'Осталось менее 15 минут!' : 'Осталось менее 30 минут!'}
                 </p>
               </div>
-              <button onClick={() => setShowWarning(false)} className="text-sm text-text-tertiary hover:text-text-primary px-3 py-1 rounded-lg hover:bg-bg-active transition-colors">
+              <button onClick={() => store.setShowWarning(false)} className="text-sm text-text-tertiary hover:text-text-primary px-3 py-1 rounded-lg hover:bg-bg-active transition-colors">
                 Закрыть
               </button>
             </div>
@@ -381,7 +321,7 @@ export function ExamPage() {
         <Card className="p-6 mb-4">
           <Textarea
             value={text}
-            onChange={(e) => setText(e.target.value)}
+            onChange={(e) => store.setText(e.target.value)}
             placeholder="Начни писать сочинение..."
             className="min-h-[400px] border-0 bg-transparent resize-none text-base leading-relaxed focus-visible:ring-0"
           />
@@ -407,10 +347,10 @@ export function ExamPage() {
               <motion.button
                 whileHover={{ scale: 1.05 }}
                 whileTap={{ scale: 0.95 }}
-                onClick={() => setPaused(!paused)}
+                onClick={() => paused ? store.resume() : store.pause()}
                 className="inline-flex items-center gap-2 rounded-xl border border-border-default bg-bg-elevated px-3 py-2 text-xs font-medium text-text-secondary hover:text-text-primary transition-all"
               >
-                {paused ? <><Play className="w-3 h-3" />Продолжить</> : <><Pause className="w-3 h-3" />Пауза</>}
+                  {paused ? <><Play className="w-3 h-3" />Продолжить</> : <><Pause className="w-3 h-3" />Пауза</>}
               </motion.button>
               <motion.button
                 whileHover={{ scale: 1.05 }}

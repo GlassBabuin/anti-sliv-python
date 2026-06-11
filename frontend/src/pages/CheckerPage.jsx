@@ -10,6 +10,7 @@ import { Badge, Button, Card, ProgressBar, Skeleton, Textarea } from '../compone
 import { PhotoUploader } from '../components/ui/PhotoUploader'
 import { cn } from '../lib/utils.js'
 import { useUIStore } from '../stores/uiStore'
+import { useCheckerStore } from '../stores/checkerStore'
 import { CasinoSuggestion, CasinoBanner } from '../components/casino/CasinoSuggestion'
 
 const API_BASE = import.meta.env.VITE_API_URL || ''
@@ -460,88 +461,62 @@ function ResultPanel({ result, onRecheck, onAskAI }) {
 }
 
 export function CheckerPage() {
-  const [text, setText] = useState('')
-  const [subject, setSubject] = useState('russian')
-  const [essayType, setEssayType] = useState('ege_27')
-  const [topic, setTopic] = useState('')
-  const [loading, setLoading] = useState(false)
-  const [result, setResult] = useState(null)
-  const [error, setError] = useState(null)
-  const [charCount, setCharCount] = useState(0)
-  const [wordCount, setWordCount] = useState(0)
-  const [showResult, setShowResult] = useState(false)
+  const store = useCheckerStore()
+  const text = store.text
+  const subject = store.subject
+  const essayType = store.essayType
+  const topic = store.topic
+  const loading = store.loading
+  const result = store.result
+  const error = store.error
+  const showResult = store.showResult
+  const showReveal = store.showReveal
+  const photoMode = store.photoMode
+
   const [subjectOpen, setSubjectOpen] = useState(false)
   const [essayTypeOpen, setEssayTypeOpen] = useState(false)
-  const [photoMode, setPhotoMode] = useState(false)
-  const [showReveal, setShowReveal] = useState(false)
   const textareaRef = useRef(null)
+
+  const charCount = text.length
+  const wordCount = text.trim() ? text.trim().split(/\s+/).length : 0
 
   const subjectConfig = useMemo(() => getSubjectConfig(subject), [subject])
   const currentEssayType = subjectConfig.essayTypes.find(t => t.id === essayType) || subjectConfig.essayTypes[0]
 
   // When OCR recognizes text, fill textarea and auto-check
   const handlePhotoReady = async (ocrText, ocrData) => {
-    setText(ocrText)
-    setCharCount(ocrText.length)
-    setWordCount(ocrText.trim() ? ocrText.trim().split(/\s+/).length : 0)
-    setPhotoMode(false)
+    store.setText(ocrText)
+    store.setPhotoMode(false)
 
     // If OCR included full check result, show it directly
     if (ocrData?.result) {
-      setResult(ocrData.result)
-      setShowResult(true)
-      setShowReveal(true)
+      useCheckerStore.setState({ result: ocrData.result, showResult: true, showReveal: true })
     }
   }
 
   const handleTextChange = (e) => {
-    const v = e.target.value
-    setText(v)
-    setCharCount(v.length)
-    setWordCount(v.trim() ? v.trim().split(/\s+/).length : 0)
+    store.setText(e.target.value)
   }
 
   const handleSubjectSelect = (id) => {
     const cfg = getSubjectConfig(id)
-    setSubject(id)
-    setEssayType(cfg.essayTypes[0].id)
+    store.setSubject(id)
+    store.setEssayType(cfg.essayTypes[0].id)
     setSubjectOpen(false)
     setEssayTypeOpen(false)
   }
 
-  const handleCheck = async () => {
-    if (text.trim().length < 100) { setError('Минимум 100 символов для проверки.'); return }
-    setLoading(true)
-    setError(null)
-    setShowResult(true)
-    try {
-      const res = await fetch(`${API_BASE}/api/v1/essay/check`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ text: text.trim(), subject, essay_type: essayType, topic: topic.trim() }),
-      })
-      if (!res.ok) {
-        const d = await res.json().catch(() => ({}))
-        throw new Error(d.detail || 'Ошибка проверки')
-      }
-      const data = await res.json()
-      setResult(data)
-      setShowReveal(true)
-    } catch (e) {
-      setError(e.message)
-      setShowResult(false)
-    } finally {
-      setLoading(false)
-    }
+  const handleCheck = () => {
+    store.check()
   }
 
-  const handleRecheck = () => { setResult(null); setShowResult(false); setShowReveal(false); textareaRef.current?.focus() }
+  const handleRecheck = () => { store.resetResult(); textareaRef.current?.focus() }
 
   const handlePaste = async () => {
     try {
       const t = await navigator.clipboard.readText()
-      setText(t); setCharCount(t.length); setWordCount(t.trim() ? t.trim().split(/\s+/).length : 0)
-    } catch { setError('Не удалось прочитать буфер обмена') }
+      store.setText(t)
+    } catch { store.setError('Не удалось прочитать буфер обмена') }
   }
 
   const openChat = useUIStore((s) => s.openChat)
@@ -555,7 +530,7 @@ export function CheckerPage() {
         <ScoreRevealOverlay
           score={result.total_score || 0}
           maxScore={result.max_score || 22}
-          onClose={() => setShowReveal(false)}
+          onClose={() => store.setShowReveal(false)}
         />
       )}
       <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
@@ -634,7 +609,7 @@ export function CheckerPage() {
                         className="absolute left-0 right-0 top-full z-20 mt-1 overflow-hidden rounded-xl border border-border-strong bg-bg-floating shadow-xl"
                       >
                         {subjectConfig.essayTypes.map(t => (
-                          <button key={t.id} onClick={() => { setEssayType(t.id); setEssayTypeOpen(false) }}
+                          <button key={t.id} onClick={() => { store.setEssayType(t.id); setEssayTypeOpen(false) }}
                             className={cn(
                               'w-full px-4 py-3 text-left text-sm transition-colors hover:bg-primary/5',
                               t.id === essayType ? 'text-primary font-semibold bg-primary/5' : 'text-text-secondary hover:text-text-primary',
@@ -652,7 +627,7 @@ export function CheckerPage() {
               <div>
                 <p className="mb-1.5 text-[10px] uppercase tracking-widest font-semibold text-text-tertiary">Тема сочинения</p>
                 <input
-                  value={topic} onChange={e => setTopic(e.target.value)}
+                  value={topic} onChange={e => store.setTopic(e.target.value)}
                   placeholder={subjectConfig.topicPlaceholder}
                   className="w-full rounded-xl border border-border-default bg-bg-base px-4 py-3 text-sm text-text-primary placeholder:text-text-tertiary transition-all focus-visible:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/10 hover:border-border-strong"
                 />
@@ -662,7 +637,7 @@ export function CheckerPage() {
             {/* Text input / Photo upload tabs */}
             <div className="flex gap-2 mb-2">
               <button
-                onClick={() => setPhotoMode(false)}
+                onClick={() => store.setPhotoMode(false)}
                 className={cn(
                   'flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-medium transition-all',
                   !photoMode
@@ -674,7 +649,7 @@ export function CheckerPage() {
                 Текст
               </button>
               <button
-                onClick={() => setPhotoMode(true)}
+                onClick={() => store.setPhotoMode(true)}
                 className={cn(
                   'flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-medium transition-all',
                   photoMode
@@ -797,7 +772,7 @@ export function CheckerPage() {
                 {/* Fixed header */}
                 <div className="flex-shrink-0 flex items-center justify-between p-4 border-b border-border-default bg-bg-base">
                   <h2 className="text-lg font-bold text-text-primary">Результат</h2>
-                  <button onClick={() => setShowResult(false)} className="flex h-10 w-10 items-center justify-center rounded-xl border border-border-default bg-bg-elevated text-text-tertiary hover:text-text-primary transition-all active:scale-95">
+                  <button onClick={() => store.setShowResult(false)} className="flex h-10 w-10 items-center justify-center rounded-xl border border-border-default bg-bg-elevated text-text-tertiary hover:text-text-primary transition-all active:scale-95">
                     <ArrowLeft className="w-5 h-5" />
                   </button>
                 </div>

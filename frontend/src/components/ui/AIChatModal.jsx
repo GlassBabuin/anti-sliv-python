@@ -1,6 +1,7 @@
 import React, { useState, useRef, useEffect, useCallback } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { useNavigate } from 'react-router-dom'
+import { create } from 'zustand'
 import {
   X, Send, Bot, User, Sparkles, Loader2, Brain, BookOpen,
   Lightbulb, GraduationCap, MessageCircle, Minimize2, Maximize2, ArrowDown, Gem,
@@ -9,6 +10,55 @@ import { cn } from '../../lib/utils.js'
 import { useCasinoStore } from '../../stores/casinoStore.js'
 
 const API_BASE = import.meta.env.VITE_API_URL || ''
+
+// Global chat state store — persists across navigation
+const useChatStore = create((set, get) => ({
+  messages: [
+    {
+      role: 'assistant',
+      content: 'Привет! 👋 Я AI-репетитор — помогаю с русским, литературой, обществознанием, историей и английским. Задай вопрос, и я помогу разобраться (но отвечать за тебя не буду — так ты научишься сам!).',
+    },
+  ],
+  loading: false,
+
+  addMessage: (msg) => set(s => ({ messages: [...s.messages, msg] })),
+  setLoading: (loading) => set({ loading }),
+
+  send: async (question) => {
+    const userMsg = { role: 'user', content: question }
+    set(s => ({ messages: [...s.messages, userMsg], loading: true }))
+    try {
+      const res = await fetch(`${API_BASE}/api/v1/chat/ask`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ question }),
+      })
+      const data = await res.json()
+      set(s => ({
+        messages: [...s.messages, {
+          role: 'assistant',
+          content: data.answer || data.detail || 'Не удалось получить ответ.',
+        }],
+        loading: false,
+      }))
+    } catch {
+      const fallbacks = [
+        'Хороший вопрос! Давай подумаем вместе.',
+        'Попробуй подойти к этому с другой стороны.',
+        'Интересная мысль! Попробуй переформулировать.',
+        'Давай разберём по шагам.',
+        'Уточни, пожалуйста, что вызывает сложности.',
+      ]
+      set(s => ({
+        messages: [...s.messages, {
+          role: 'assistant',
+          content: fallbacks[Math.floor(Math.random() * fallbacks.length)],
+        }],
+        loading: false,
+      }))
+    }
+  },
+}))
 
 const CASINO_FACTS = [
   'Пока AI думает —.spin the wheel! 🎡',
@@ -98,14 +148,9 @@ const THINKING_STEPS = [
 ]
 
 export function AIChatModal({ open, onClose, essayContext }) {
-  const [messages, setMessages] = useState([
-    {
-      role: 'assistant',
-      content: 'Привет! 👋 Я AI-репетитор — помогаю с русским, литературой, обществознанием, историей и английским. Задай вопрос, и я помогу разобраться (но отвечать за тебя не буду — так ты научишься сам!).',
-    },
-  ])
+  const messages = useChatStore(s => s.messages)
+  const loading = useChatStore(s => s.loading)
   const [input, setInput] = useState('')
-  const [loading, setLoading] = useState(false)
   const [thinkingStep, setThinkingStep] = useState(0)
   const [minimized, setMinimized] = useState(false)
   const [showScrollBtn, setShowScrollBtn] = useState(false)
@@ -164,43 +209,15 @@ export function AIChatModal({ open, onClose, essayContext }) {
     const q = input.trim()
     if (!q || loading) return
 
-    const userMsg = { role: 'user', content: q }
-    setMessages(prev => [...prev, userMsg])
     setInput('')
-    setLoading(true)
 
     // Reset textarea height
     if (inputRef.current) {
       inputRef.current.style.height = 'auto'
     }
 
-    try {
-      const res = await fetch(`${API_BASE}/api/v1/chat/ask`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          question: q,
-          context_essay_id: essayContext?.id || null,
-        }),
-      })
-      const data = await res.json()
-      setMessages(prev => [...prev, {
-        role: 'assistant',
-        content: data.answer || data.detail || 'Не удалось получить ответ. Попробуй ещё раз.',
-      }])
-    } catch {
-      const fallbacks = [
-        'Хороший вопрос! Давай подумаем вместе. С какой частью у тебя больше всего трудностей?',
-        'Попробуй подойти к этому с другой стороны. Представь, что ты — экзаменатор. Что бы ты отметил?',
-        'Интересная мысль! А теперь попробуй переформулировать это более точно.',
-        'Давай разберём по шагам: 1) В чём суть вопроса? 2) Что мы уже знаем? 3) К какому выводу приходим?',
-        'Уточни, пожалуйста, какой предмет и что именно вызывает сложности — разберём детально.',
-      ]
-      const fallback = fallbacks[Math.floor(Math.random() * fallbacks.length)]
-      setMessages(prev => [...prev, { role: 'assistant', content: fallback }])
-    } finally {
-      setLoading(false)
-    }
+    // Use global store — fetch continues in background
+    useChatStore.getState().send(q)
   }
 
   const handleKeyDown = (e) => {

@@ -1,8 +1,11 @@
 import React, { useState, useEffect } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
-import { Gem, TrendingUp, TrendingDown, RotateCcw, History } from 'lucide-react'
+import { Gem, TrendingUp, TrendingDown, RotateCcw, History, Loader2, CheckCircle2, FileText, Clock, MessageCircle } from 'lucide-react'
 import { cn } from '../lib/utils.js'
 import { useCasinoStore } from '../stores/casinoStore.js'
+import { useCheckerStore } from '../stores/checkerStore.js'
+import { useExamStore } from '../stores/examStore.js'
+import { useNavigate } from 'react-router-dom'
 import { SlotMachine } from '../components/casino/SlotMachine'
 import { Roulette } from '../components/casino/Roulette'
 import { Blackjack } from '../components/casino/Blackjack'
@@ -42,6 +45,61 @@ function Background() {
         style={{ top: '40%', left: '50%', background: 'radial-gradient(circle, #3B82F6, transparent 70%)' }}
       />
     </div>
+  )
+}
+
+// Background tasks notification — shows when checks/exams run in background
+function BackgroundTasksBanner() {
+  const navigate = useNavigate()
+  const checkerLoading = useCheckerStore(s => s.loading)
+  const checkerResult = useCheckerStore(s => s.result)
+  const ocrStatus = useCheckerStore(s => s.ocrStatus)
+  const examLoading = useExamStore(s => s.loading)
+  const examStarted = useExamStore(s => s.examStarted)
+  const examTimeLeft = useExamStore(s => s.getTimeRemaining())
+  const chatLoading = false // chat is in its own modal, just informational
+
+  const tasks = []
+  if (checkerLoading) tasks.push({ icon: FileText, label: 'Проверка сочинения...', color: 'text-blue-400', link: '/checker' })
+  if (ocrStatus === 'loading') tasks.push({ icon: FileText, label: 'OCR распознаёт текст...', color: 'text-purple-400', link: '/checker' })
+  if (checkerResult && !checkerLoading) tasks.push({ icon: CheckCircle2, label: 'Результат готов!', color: 'text-emerald-400', link: '/checker', done: true })
+  if (examLoading) tasks.push({ icon: Clock, label: 'Экзамен проверяется...', color: 'text-amber-400', link: '/exam' })
+  if (examStarted && !examLoading) tasks.push({ icon: Clock, label: `Экзамен — ${Math.floor(examTimeLeft / 60)}:${String(examTimeLeft % 60).padStart(2, '0')}`, color: 'text-orange-400', link: '/exam' })
+
+  if (tasks.length === 0) return null
+
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: -10 }}
+      animate={{ opacity: 1, y: 0 }}
+      className="mb-4 rounded-xl border border-amber-500/10 bg-gradient-to-r from-amber-950/15 via-[#0a0f1e] to-amber-950/15 overflow-hidden"
+    >
+      <div className="px-4 py-3 space-y-2">
+        {tasks.map((task, i) => (
+          <motion.button
+            key={i}
+            initial={{ opacity: 0, x: -10 }}
+            animate={{ opacity: 1, x: 0 }}
+            transition={{ delay: i * 0.08 }}
+            onClick={() => navigate(task.link)}
+            className="w-full flex items-center gap-2.5 group"
+          >
+            {task.done ? (
+              <task.icon className={cn('w-4 h-4 flex-shrink-0', task.color)} />
+            ) : (
+              <Loader2 className={cn('w-4 h-4 animate-spin flex-shrink-0', task.color)} />
+            )}
+            <span className={cn('text-xs font-medium', task.color, 'group-hover:underline')}>
+              {task.label}
+            </span>
+            <span className="ml-auto text-[10px] text-text-tertiary group-hover:text-text-secondary transition-colors">
+              Перейти →
+            </span>
+          </motion.button>
+        ))}
+      </div>
+      <div className="h-px bg-gradient-to-r from-transparent via-amber-400/10 to-transparent" />
+    </motion.div>
   )
 }
 
@@ -173,6 +231,9 @@ export function CasinoPage() {
             />
           </div>
         </motion.div>
+
+        {/* ── Background tasks banner ──── */}
+        <BackgroundTasksBanner />
 
         {/* ── Tabs ───────────────────────────────────── */}
         <div className="flex gap-1.5 sm:gap-2 mb-6 overflow-x-auto pb-1 scrollbar-none">
