@@ -1,0 +1,20 @@
+services:
+  - type: web
+    name: anti-sliv
+    runtime: python
+    buildCommand: bash render-build.sh
+    startCommand: cd backend && python -m uvicorn render_app:app --host 0.0.0.0 --port $PORT
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.12.4"
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: GEMINI_API_KEYS
+        sync: false
+      - key: APP_SECRET_KEY
+        generateValue: true
+      - key: CORS_ORIGINS
+        value: "*"
+      - key: APP_ENV
+        value: production
+    plan: free

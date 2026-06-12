@@ -125,14 +125,25 @@ app = FastAPI(
 # CORS
 from app.config import get_settings
 settings = get_settings()
-origins = [o.strip() for o in settings.cors_origins.split(",") if o.strip()]
-app.add_middleware(
-    CORSMiddleware,
-    allow_origins=origins,
-    allow_credentials=True,
-    allow_methods=["*"],
-    allow_headers=["*"],
-)
+origins_raw = settings.cors_origins.strip()
+if origins_raw == "*":
+    # Production: allow all origins (frontend is served from same domain on Render)
+    app.add_middleware(
+        CORSMiddleware,
+        allow_origins=["*"],
+        allow_credentials=False,
+        allow_methods=["*"],
+        allow_headers=["*"],
+    )
+else:
+    origins = [o.strip() for o in origins_raw.split(",") if o.strip()]
+    app.add_middleware(
+        CORSMiddleware,
+        allow_origins=origins,
+        allow_credentials=True,
+        allow_methods=["*"],
+        allow_headers=["*"],
+    )
 
 # Routes
 from app.api.v1 import essay, user, analytics, chat, trainer, exam, auth, argument_bank, topics

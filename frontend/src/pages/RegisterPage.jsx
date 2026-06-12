@@ -41,7 +41,7 @@ export function RegisterPage() {
       navigate('/dashboard')
     } catch (err) {
       // If server unavailable, allow demo registration
-      if (!API_BASE || err.message.includes('Failed to fetch') || err.message.includes('NetworkError')) {
+      if (err.message.includes('Failed to fetch') || err.message.includes('NetworkError') || err.message.includes('Network request failed')) {
         login('demo-token', { name: name || email.split('@')[0], email })
         navigate('/dashboard')
         return

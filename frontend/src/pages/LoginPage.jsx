@@ -36,7 +36,7 @@ export function LoginPage() {
       navigate('/dashboard')
     } catch (err) {
       // If server unavailable, allow demo login
-      if (!API_BASE || err.message.includes('Failed to fetch') || err.message.includes('NetworkError')) {
+      if (err.message.includes('Failed to fetch') || err.message.includes('NetworkError') || err.message.includes('Network request failed')) {
         login('demo-token', { name: email.split('@')[0] || 'Демо', email })
         navigate('/dashboard')
         return
