@@ -36,7 +36,7 @@ function Reel({ strip, targetIdx, spinning, delay }) {
   const [y, setY] = useState(0)
   const [settled, setSettled] = useState(false)
   const raf = useRef(null)
-  const snapY = -(targetIdx * CELL)
+  const snapY = -(targetIdx * CELL) + CELL // +CELL to center target in the middle row
 
   useEffect(() => {
     if (!spinning) { setY(snapY); setSettled(true); return }

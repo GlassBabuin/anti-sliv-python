@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useMemo } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import {
   ChevronRight, CheckCircle2, Lock, BookOpen, Pencil,
   Lightbulb, Star, Trophy, ArrowLeft, Zap, Sparkles,
@@ -342,10 +342,13 @@ export function TrainerPage() {
     setChecking(false)
   }
 
+  const navigate = useNavigate()
+
   const handleTopicStart = (topic, subject) => {
-    // Navigate to checker with the topic pre-filled
-    // For now, just go to checker page
-    window.location.href = `/checker?topic=${encodeURIComponent(topic)}&subject=${subject}`
+    // Map trainer subject keys to checker subject keys
+    const subjectMap = { social: 'social_studies' }
+    const checkerSubject = subjectMap[subject] || subject
+    navigate(`/checker?topic=${encodeURIComponent(topic)}&subject=${encodeURIComponent(checkerSubject)}`)
   }
 
   const totalSteps = LOCAL_STEPS.length

@@ -1,4 +1,5 @@
 import React, { useMemo, useRef, useState, useEffect } from 'react'
+import { useSearchParams } from 'react-router-dom'
 import { AnimatePresence, motion } from 'framer-motion'
 import {
   AlertTriangle, ArrowLeft, Camera, CheckCircle2, ChevronDown,
@@ -462,6 +463,7 @@ function ResultPanel({ result, onRecheck, onAskAI }) {
 
 export function CheckerPage() {
   const store = useCheckerStore()
+  const [searchParams] = useSearchParams()
   const text = store.text
   const subject = store.subject
   const essayType = store.essayType
@@ -472,6 +474,18 @@ export function CheckerPage() {
   const showResult = store.showResult
   const showReveal = store.showReveal
   const photoMode = store.photoMode
+
+  // Auto-fill topic & subject from URL params (e.g. from TrainerPage)
+  useEffect(() => {
+    const topicParam = searchParams.get('topic')
+    const subjectParam = searchParams.get('subject')
+    if (topicParam) store.setTopic(topicParam)
+    if (subjectParam) {
+      store.setSubject(subjectParam)
+      const cfg = getSubjectConfig(subjectParam)
+      store.setEssayType(cfg.essayTypes[0].id)
+    }
+  }, []) // eslint-disable-line react-hooks/exhaustive-deps
 
   const [subjectOpen, setSubjectOpen] = useState(false)
   const [essayTypeOpen, setEssayTypeOpen] = useState(false)
