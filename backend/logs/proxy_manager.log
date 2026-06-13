@@ -606,3 +606,42 @@ A unified platform for anti-censorship.
 2026/06/10 23:10:48.742426 from tcp:127.0.0.1:60787 accepted tcp:generativelanguage.googleapis.com:443 [socks-in >> proxy]
 2026/06/10 23:11:09.617841 from tcp:127.0.0.1:64959 accepted tcp:generativelanguage.googleapis.com:443 [socks-in >> proxy]
 2026/06/10 23:11:11.062134 from tcp:127.0.0.1:64967 accepted tcp:generativelanguage.googleapis.com:443 [socks-in >> proxy]
+Xray 26.3.27 (Xray, Penetrates Everything.) d2758a0 (go1.26.1 windows/amd64)
+A unified platform for anti-censorship.
+2026/06/13 07:11:10.713522 [Warning] core: Xray 26.3.27 started
+2026/06/13 07:11:10.690124 [Info] infra/conf/serial: Reading config: &{Name:C:\Users\User\AppData\Local\Temp\antisliv_proxy_runtime\probe_52884.json Format:json}
+Xray 26.3.27 (Xray, Penetrates Everything.) d2758a0 (go1.26.1 windows/amd64)
+A unified platform for anti-censorship.
+2026/06/13 07:11:11.349837 [Info] infra/conf/serial: Reading config: &{Name:C:\Users\User\AppData\Local\Temp\antisliv_proxy_runtime\probe_52889.json Format:json}
+2026/06/13 07:11:11.369794 [Warning] core: Xray 26.3.27 started
+2026/06/13 07:11:11.981513 from tcp:127.0.0.1:52896 accepted tcp:generativelanguage.googleapis.com:443 [socks-in >> proxy]
+Xray 26.3.27 (Xray, Penetrates Everything.) d2758a0 (go1.26.1 windows/amd64)
+A unified platform for anti-censorship.
+2026/06/13 07:11:12.031754 [Info] infra/conf/serial: Reading config: &{Name:C:\Users\User\AppData\Local\Temp\antisliv_proxy_runtime\probe_52895.json Format:json}
+2026/06/13 07:11:12.049188 [Warning] core: Xray 26.3.27 started
+2026/06/13 07:11:12.650827 from tcp:127.0.0.1:52901 accepted tcp:generativelanguage.googleapis.com:443 [socks-in >> proxy]
+Xray 26.3.27 (Xray, Penetrates Everything.) d2758a0 (go1.26.1 windows/amd64)
+A unified platform for anti-censorship.
+2026/06/13 07:11:12.702208 [Info] infra/conf/serial: Reading config: &{Name:C:\Users\User\AppData\Local\Temp\antisliv_proxy_runtime\probe_52900.json Format:json}
+2026/06/13 07:11:12.723701 [Warning] core: Xray 26.3.27 started
+2026/06/13 07:11:13.360348 from tcp:127.0.0.1:52907 accepted tcp:generativelanguage.googleapis.com:443 [socks-in >> proxy]
+Xray 26.3.27 (Xray, Penetrates Everything.) d2758a0 (go1.26.1 windows/amd64)
+A unified platform for anti-censorship.
+2026/06/13 07:11:13.396545 [Info] infra/conf/serial: Reading config: &{Name:C:\Users\User\AppData\Local\Temp\antisliv_proxy_runtime\probe_52908.json Format:json}
+2026/06/13 07:11:13.416285 [Warning] core: Xray 26.3.27 started
+2026/06/13 07:11:14.049689 from tcp:127.0.0.1:52913 accepted tcp:generativelanguage.googleapis.com:443 [socks-in >> proxy]
+Xray 26.3.27 (Xray, Penetrates Everything.) d2758a0 (go1.26.1 windows/amd64)
+A unified platform for anti-censorship.
+2026/06/13 07:11:14.096151 [Info] infra/conf/serial: Reading config: &{Name:C:\Users\User\AppData\Local\Temp\antisliv_proxy_runtime\probe_52912.json Format:json}
+2026/06/13 07:11:14.114072 [Warning] core: Xray 26.3.27 started
+2026/06/13 07:11:14.717423 from tcp:127.0.0.1:52918 accepted tcp:generativelanguage.googleapis.com:443 [socks-in >> proxy]
+Xray 26.3.27 (Xray, Penetrates Everything.) d2758a0 (go1.26.1 windows/amd64)
+A unified platform for anti-censorship.
+2026/06/13 07:11:25.419057 [Warning] core: Xray 26.3.27 started
+2026/06/13 07:11:25.410856 [Info] infra/conf/serial: Reading config: &{Name:C:\Users\User\AppData\Local\Temp\antisliv_proxy_runtime\xray_active.json Format:json}
+2026/06/13 07:11:26.038798 from tcp:127.0.0.1:52953 accepted tcp:generativelanguage.googleapis.com:443 [socks-in >> proxy]
+2026/06/13 07:11:27.082784 from tcp:127.0.0.1:52978 accepted tcp:generativelanguage.googleapis.com:443 [socks-in >> proxy]
+2026/06/13 07:11:28.080661 from tcp:127.0.0.1:52982 accepted tcp:generativelanguage.googleapis.com:443 [socks-in >> proxy]
+2026/06/13 07:11:28.887908 from tcp:127.0.0.1:52984 accepted tcp:generativelanguage.googleapis.com:443 [socks-in >> proxy]
+2026/06/13 07:11:29.666710 from tcp:127.0.0.1:52991 accepted tcp:generativelanguage.googleapis.com:443 [socks-in >> proxy]
+2026/06/13 07:11:35.543864 from tcp:127.0.0.1:53029 accepted tcp:generativelanguage.googleapis.com:443 [socks-in >> proxy]
