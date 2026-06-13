@@ -62,7 +62,7 @@ function HeroSection() {
             >
               Проверяй сочинение
               <span className="block mt-2 bg-gradient-to-r from-primary via-accent to-primary bg-clip-text text-transparent bg-[length:200%_auto] animate-[gradient-shift_6s_ease_infinite]">
-                по критериям ФИПИ.
+                по критериям ФИПИ
               </span>
             </motion.h1>
 

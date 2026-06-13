@@ -102,7 +102,7 @@ export function Footer() {
         {/* Bottom bar */}
         <div className="mt-12 flex flex-col gap-4 border-t border-border-default pt-6 text-xs text-text-tertiary sm:flex-row sm:items-center sm:justify-between">
           <p className="flex items-center gap-1.5">
-            © 2026 Anti-Sliv. Сделано с <Heart className="w-3 h-3 text-red-400 inline" /> в Самаре.
+            © 2026 Anti-Sliv. Сделано с <Heart className="w-3 h-3 text-red-400 inline" /> в Самаре
           </p>
           <div className="flex items-center gap-5">
             <Link to="/privacy" className="transition-colors hover:text-text-primary">Политика конфиденциальности</Link>

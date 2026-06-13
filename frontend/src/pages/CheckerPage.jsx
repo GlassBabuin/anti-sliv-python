@@ -545,7 +545,7 @@ export function CheckerPage() {
             </div>
             Проверка сочинения
           </h1>
-          <p className="mt-2 text-text-secondary">Укажи предмет и тип работы — AI проверит по подходящим критериям.</p>
+          <p className="mt-2 text-text-secondary">Укажи предмет и тип работы — AI проверит по подходящим критериям</p>
         </motion.div>
 
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-2 lg:items-start">

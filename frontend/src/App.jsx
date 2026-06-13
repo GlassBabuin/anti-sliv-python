@@ -3,6 +3,7 @@ import { Route, Routes } from 'react-router-dom'
 
 import { ToastContainer } from './components/ui/Toast'
 import { FloatingChatButton } from './components/ui/FloatingChatButton'
+import { ScrollToTop } from './components/ScrollToTop'
 import { useUIStore } from './stores/uiStore'
 
 import { Layout } from './components/layout/Layout'
@@ -31,6 +32,7 @@ function App() {
   return (
     <div className="min-h-screen bg-bg-base text-text-primary">
       <ToastContainer />
+      <ScrollToTop />
       <Routes>
         <Route path="/login" element={<LoginPage />} />
         <Route path="/register" element={<RegisterPage />} />
